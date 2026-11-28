@@ -113,7 +113,7 @@
     /* 출발지 ↔ 목적지: 좌우로 마주 보는 브래킷 프레임 (사이드바 = 성계 버튼) */
     .ant { font-family: 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
     .od-lbl { font: 600 14px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; text-transform: uppercase; }
-    .m-row { display: flex; flex-direction: column; gap: 0; }
+    .m-row { display: flex; flex-direction: column; gap: 6px; }
     .m-frame { --side: 112px; display: grid; grid-template-rows: 14px 1fr 4px; }
     .m-from { grid-template-columns: var(--side) minmax(0,1fr); }
     .m-to { grid-template-columns: minmax(0,1fr) var(--side); }
@@ -158,8 +158,6 @@
     .u1 .dn { flex: 0 0 32px; background: var(--bc); color: #000; display: flex; align-items: center; justify-content: center; font-size: 10px; border-radius: 0 17px 17px 0; pointer-events: none; }
 
     /* 가운데 연결부: 성계 내(줄어드는 세그먼트) · 성계 간(점프 게이트) · 미정(회색) */
-    .od-link { display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 14px; padding: 8px 2px; }
-    .od-link #odLinkVis { flex-direction: row; }
     /* 바 끝단 사선 컷: 위 바는 '\', 아래 바는 '/' (출발 끝단과 목적지 시작단이 같은 기울기로 마주 봄) */
     .cut-end-top { clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%); }
     .cut-end-bot { clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
@@ -247,10 +245,34 @@
     .cap-load { color: #E39D55; }
     .rt-row.sel .kg, .rt-row.sel .cap-load { color: #000 !important; }
     .rt-row.sel .bdg { background: #000 !important; color: var(--orange) !important; border-color: #000 !important; }
-    .pin-box { border: 2px solid var(--orange); border-radius: 12px 4px 4px 4px; margin-bottom: 10px; overflow: hidden; }
-    .pin-box .pin-cap { display: flex; align-items: center; gap: 8px; background: var(--orange); color: #000; font: 600 13px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; text-transform: uppercase; padding: 5px 10px; }
-    .pin-box .pin-cap .stale { margin-left: auto; font: 600 11px/1 'S-CoreDream', sans-serif; letter-spacing: 0; text-transform: none; }
-    .pin-box .rt-row { border-bottom: 0; }
+    .pin-elb { margin-bottom: 12px; --sw: 40px; --r: 20px; --th: 16px; }
+    .pin-elb .elb-title { font-size: 19px; }
+    .pin-elb .elb-body { padding: 12px 4px 12px calc(var(--ir) + 4px); cursor: pointer; }
+    .pin-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--gray-dk); }
+    .pin-comm { font: 500 26px/1.05 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .04em; color: #F1F3F7; text-transform: uppercase; }
+    .pin-path { margin-top: 5px; font-size: 13px; color: #C9CDD6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pin-path .arw { color: var(--orange); margin: 0 4px; }
+    .pin-path .jmp { color: var(--amber); font: 500 12px 'Antonio', sans-serif; letter-spacing: .08em; margin-left: 6px; }
+    .pin-net { text-align: right; flex-shrink: 0; }
+    .pin-net .pl, .pin-tile .pl { display: block; font: 500 11px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--gray-lt); }
+    .pin-net #pinProfit { display: block; margin-top: 4px; font: 500 32px/1 'Antonio', sans-serif; letter-spacing: .02em; }
+    .pin-net .pos { color: var(--ok); } .pin-net .neg { color: var(--orange); }
+    .pin-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.6fr); gap: 3px; margin-top: 10px; }
+    .pin-tile { background: var(--gray-dk); padding: 6px 9px 6px; text-align: right; min-width: 0; }
+    .pin-tile:first-child { border-radius: 12px 0 0 12px; }
+    .pin-tile:last-child { border-radius: 0 3px 3px 0; }
+    .pin-tile .pv { display: block; margin-top: 5px; font: 500 19px/1 'Antonio', sans-serif; letter-spacing: .04em; color: #F1F3F7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pin-tile .pv small { font-size: 11px; color: var(--gray-lt); margin-left: 3px; letter-spacing: .08em; }
+    .pin-prices { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .pin-to { color: var(--gray-lt); font-size: 13px; }
+    .pin-price { --pc: var(--orange); flex: 1 1 220px; display: flex; align-items: stretch; height: 34px; border: 2px solid var(--pc); border-radius: 17px; overflow: hidden; cursor: text; }
+    .pin-price .cap { display: flex; align-items: center; padding: 0 12px 0 14px; background: var(--pc); color: #000; font: 500 13px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+    .pin-price input { flex: 1; min-width: 0; background: #000; border: 0; outline: none; padding: 0 8px; color: #F8FAFC; text-align: right; font: 500 20px/1 'Antonio', sans-serif; letter-spacing: .04em; }
+    .pin-price input::placeholder { color: #626878; }
+    .pin-price .unit { display: flex; align-items: center; padding: 0 14px 0 4px; color: var(--gray-lt); font: 500 12px/1 'Antonio', sans-serif; letter-spacing: .1em; }
+    .pin-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+    .pin-foot a.sp-btn { text-decoration: none; }
+    .pin-foot .stale { margin-left: auto; font: 500 11px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--gray-lt); }
     .kq { display: inline-block; width: 1em; height: 1em; vertical-align: -0.14em; overflow: visible; }
     .bdg { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 3px; font-size: 11px; border: 1px solid var(--gray-dk); background: transparent; color: var(--gray-lt); }
 
@@ -351,10 +373,6 @@
                 <div id="fromInfo" class="readout"></div>
               </div>
               <div class="m-bot"><i class="cut-end-bot" style="flex:1"></i><i class="tick-end-bot"></i></div>
-            </div>
-            <div class="od-link">
-              <div id="odLinkVis" class="flex flex-col items-center gap-1.5"></div>
-              <button id="btnSwap" class="pill-btn">⇄ 교차</button>
             </div>
             <div class="m-frame m-to" style="--bc:var(--amber)">
               <div class="m-side"><span class="m-fill"></span><button class="m-btn ant" data-side="to" data-sys="Stanton">Stanton</button><button class="m-btn ant" data-side="to" data-sys="Pyro">Pyro</button><button class="m-btn ant" data-side="to" data-sys="Nyx">Nyx</button><span class="m-fill"></span></div>
@@ -584,7 +602,7 @@
 
     // 3. 상태 관리
     const ST = {
-      shipIdx: 0, manualScu: 0, qtSpeed: 295, tune: 1, loadMode: 'uex', budget: 0,
+      shipIdx: 0, manualScu: 0, qtSpeed: 295, tune: 1, budget: 0,
       fromSys: '', fromTerm: '', toSys: '', toTerm: '', routeClass: 'all',
       fromKinds: new Set(['space', 'city', 'ground']), toKinds: new Set(['space', 'city', 'ground']), tradeTids: new Set(),
       sort: 'profit', search: '', fullOnly: false, capMode: 'safe', priceMode: 'last', hideZero: true,
@@ -785,19 +803,6 @@
       };
       $('fromInfo').innerHTML = info(ST.fromTerm, fromL);
       $('toInfo').innerHTML = info(ST.toTerm, toL);
-
-      const tF = ST.fromTerm ? ST.terminals.get(Number(ST.fromTerm)) : null, tT = ST.toTerm ? ST.terminals.get(Number(ST.toTerm)) : null;
-      const sA = tF ? tF.sys : ST.fromSys, sB = tT ? tT.sys : ST.toSys;
-      let vis;
-      // '>' 모양 자체가 방향을 보여주므로 안쪽에는 항로 구분만 짧게
-      if (sA && sB && sA === sB) {
-        vis = `<div class="od-cls ant" style="color:var(--salmon)">In-System<br>${sA}</div>`;
-      } else if (sA && sB) {
-        vis = `<span class="od-gate ant">◇ Jump</span><div class="od-cls ant" style="color:#B7AEDC">Interstellar<br>${sA} ▸ ${sB}</div>`;
-      } else {
-        vis = `<div class="od-cls ant" style="color:var(--gray-lt)">Any Route<br>성계 미지정</div>`;
-      }
-      $('odLinkVis').innerHTML = vis;
     }
 
     // 5. 교차 수익 · 만선·1회완판 · 단계별 시간 계산
@@ -820,7 +825,7 @@
     function computeRoutes() {
       const targetScu = getTargetScu();
       $('lblFullOnly').textContent = `만선만 (${fmt(targetScu)})`;
-      const feePerScu = ST.loadMode === 'auto' ? 50 : 0;
+      const maxBoxNow = SHIPS[ST.shipIdx].box;
       const spd = ST.qtSpeed * ST.tune;
       const q = ST.search.trim().toLowerCase();
       const out = [];
@@ -833,7 +838,7 @@
           const tB = ST.terminals.get(b.tid);
           if (!tB || (ST.fromSys && tB.sys !== ST.fromSys) || !ST.fromKinds.has(tB.kind)) continue;
           if (ST.hideZero && b.stock <= 0) continue;
-          const buyUnit = (ST.priceMode === 'avg' ? b.pba : b.pb) + feePerScu;
+          const buyUnit = ST.priceMode === 'avg' ? b.pba : b.pb;
           if (buyUnit <= 0) continue;
 
           for (const s of sells) {
@@ -881,7 +886,9 @@
             const qtMin = (gm * 1000 / spd) / 60;
             const jumpMin = tB.sys !== tS.sys ? 4.0 : 0;
             const padMin = KIND[tB.kind].pad + KIND[tS.kind].pad;
-            const loadMin = ST.loadMode === 'atls' ? loadScu / 180 : ST.loadMode === 'auto' ? loadScu / 420 : loadScu / 280;
+            // 상차 시간은 자동 상차 기준 (하차 시간은 없다고 봄). 상자 수에 비례:
+            // 실측 Ironclad 32SCU×54 + 24SCU×18 (72상자) = 약 13분 → 상자당 약 10.8초
+            const loadMin = boxCount(loadScu, maxBoxNow) * LOAD_MIN_PER_BOX;
             const estMin = Math.max(6, qtMin + jumpMin + padMin + loadMin);
             const cph = (dispProfit / estMin) * 60;
 
@@ -930,6 +937,13 @@
     }
     const kindBdg = t => `<span class="bdg mr-1" style="color:${KIND[t.kind].c};border-color:${KIND[t.kind].c}">${kindIcon(t.kind)} ${KIND[t.kind].label}</span>`;
 
+    const LOAD_MIN_PER_BOX = 13 / 72;
+    // 큰 상자부터 채웠을 때 상자 개수
+    function boxCount(scu, maxBox) {
+      let rem = Math.max(0, Math.round(scu)), n = 0;
+      for (const sz of [32, 24, 16, 8, 4, 2, 1].filter(s => s <= maxBox)) { n += Math.floor(rem / sz); rem %= sz; }
+      return n;
+    }
     function boxSplit(scu, maxBox) {
       const sizes = [32, 24, 16, 8, 4, 2, 1].filter(s => s <= maxBox);
       let rem = scu, res = [];
@@ -958,6 +972,8 @@
           : !r.demandKnown ? `<span class="bdg">수요 ?</span>`
           : r.demand < r.targetScu ? `<span class="bdg !border-[#E0643B] !text-[#E0643B]">수요 부족</span>` : '';
         const m = Math.floor(r.estMin), s = String(Math.round((r.estMin - m) * 60)).padStart(2, '0');
+        const pc = pinned ? pinCalc(r) : null;
+        const shownProfit = pc ? pc.profit : r.profit;
         return `<div class="rt-row px-2.5 py-2 ${sel ? 'sel' : ''}" data-rk="${r.key}"${pinned ? ' data-pinrow="1"' : ''}>
           <div class="grid grid-cols-12 gap-2 items-center">
             <div class="col-span-3 min-w-0" title="${r.comm.en}">
@@ -971,11 +987,18 @@
             <div class="col-span-1 text-right mono text-xs ${capped ? 'cap-load' : ''}" title="${capped ? `${capWhy} 한도 · 목표 ${fmt(r.desired)} SCU` : ''}">${fmt(r.loadScu)}</div>
             <div class="col-span-1 text-right mono text-xs">${m}:${s}${r.tB.sys !== r.tS.sys ? '<div class="text-[10px] text-[#B7AEDC] muted">◇ JUMP</div>' : ''}</div>
             <div class="col-span-2 text-right mono">
-              <div class="text-sm font-bold ${sel ? '' : (r.profit >= 0 ? 'text-[#2FBF71]' : 'text-[#E0643B]')}">${r.profit >= 0 ? '+' : ''}${fmt(r.profit)}</div>
+              <div class="text-sm font-bold ${sel ? '' : (r.profit >= 0 ? 'text-[#2FBF71]' : 'text-[#E0643B]')}"${pinned ? ' id="pinProfit"' : ''}>${shownProfit >= 0 ? '+' : ''}${fmt(shownProfit)}</div>
             </div>
           </div>
           ${sel ? `<div class="mt-2 pt-2 border-t border-[#000000]/30 space-y-1.5 text-xs mono font-semibold">
-            <div>매입 ${fmt(r.buyUnit)} → 매각 ${fmt(r.sellUnit)} aUEC/SCU · ${boxSplit(r.loadScu, maxBox)}</div>
+            ${pinned ? `<div>공급 ${fmt(r.stock)} SCU · 수요 ${r.demand === null || r.demand === undefined ? '?' : `${r.demandEst ? '약 ' : ''}${fmt(r.demand)}`} SCU · ${boxSplit(r.loadScu, maxBox)}</div>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <label>산 가격 <input class="pin-inp" data-pinprice="buy" inputmode="numeric" autocomplete="off" placeholder="${fmt(r.buyUnit)}" value="${r.manBuy ? fmt(r.manBuy) : ''}"></label>
+              <span>→</span>
+              <label>판 가격 <input class="pin-inp" data-pinprice="sell" inputmode="numeric" autocomplete="off" placeholder="${fmt(r.sellUnit)}" value="${r.manSell ? fmt(r.manSell) : ''}"></label>
+              <span>aUEC/SCU</span>
+            </div>`
+              : `<div>매입 ${fmt(r.buyUnit)} → 매각 ${fmt(r.sellUnit)} aUEC/SCU · ${boxSplit(r.loadScu, maxBox)}</div>`}
             ${capped ? `<div>${capWhy} 한도로 ${fmt(r.desired)} SCU 중 ${fmt(r.loadScu)} SCU만 운송</div>` : ''}
             ${r.leftover > 0 ? `<div class="font-bold">⚠ 못 판 화물 ${fmt(r.leftover)} SCU (전량 판매 시 +${fmt(r.fullProfit)})</div>` : ''}
             <div class="flex flex-wrap gap-1.5 pt-0.5">
@@ -1002,21 +1025,61 @@
       try { const v = JSON.parse(localStorage.getItem(PIN_KEY) || 'null'); if (v && v.key) ST.pinned = { ...v, live: false }; } catch (_) {}
     }
     // 다시 계산할 때마다: 현재 조건 안에 같은 루트가 있으면 최신 값으로, 없으면 확정 당시 값 유지
+    // 확정 루트 순수익: 직접 입력한 산 가격·판 가격이 있으면 그 값으로 계산
+    function pinCalc(r) {
+      const buy = r.manBuy || r.buyUnit, sell = r.manSell || r.sellUnit;
+      return { buy, sell, profit: r.soldScu * sell - r.loadScu * buy };
+    }
     function syncPinned(out) {
       if (!ST.pinned) return;
       const fresh = out.find(r => r.key === ST.pinned.key);
-      if (fresh) { ST.pinned = { ...fresh, cid: fresh.key.split('_')[0], tbId: fresh.tB.id, tsId: fresh.tS.id, live: true }; savePinned(); return; }
+      if (fresh) { const { manBuy, manSell } = ST.pinned; ST.pinned = { ...fresh, manBuy, manSell, cid: fresh.key.split('_')[0], tbId: fresh.tB.id, tsId: fresh.tS.id, live: true }; savePinned(); return; }
       const p = ST.pinned;
       p.live = false;
       p.comm = p.comm || ST.commodities.get(Number(p.cid)) || ST.commodities.get(p.cid);
       p.tB = p.tB || ST.terminals.get(Number(p.tbId));
       p.tS = p.tS || ST.terminals.get(Number(p.tsId));
     }
+    // 확정 루트: 사이트의 다른 섹션과 같은 LCARS 엘보 프레임 안에 리드아웃 타일·알약 입력·LCARS 버튼으로 표시
     function renderPinned() {
       const el = $('pinnedRoute');
       const p = ST.pinned;
       if (!p || !p.comm || !p.tB || !p.tS) { el.innerHTML = ''; return; }
-      el.innerHTML = `<div class="pin-box"><div class="pin-cap">📌 확정 루트<span class="stale">${p.live ? '실시간 값' : '현재 조건 밖 · 확정 당시 값'}</span></div>${routeRowHtml(p, true, true)}</div>`;
+      const glyph = t => `<span style="color:${KIND[t.kind].c}">${kindIcon(t.kind)}</span>`;
+      const m = Math.floor(p.estMin), sec = String(Math.round((p.estMin - m) * 60)).padStart(2, '0');
+      const pf = pinCalc(p).profit;
+      const dem = p.demand === null || p.demand === undefined ? '?' : `${p.demandEst ? '약 ' : ''}${kpiNum(p.demand)}`;
+      const status = p.manBuy || p.manSell ? '직접 입력한 가격으로 계산' : p.live ? '실시간 값' : '현재 조건 밖 · 확정 당시 값';
+      const tile = (l, v, u = '', cls = '') => `<div class="pin-tile ${cls}"><span class="pl">${l}</span><span class="pv">${v}${u ? `<small>${u}</small>` : ''}</span></div>`;
+      const price = (k, l, v, ph) => `<label class="pin-price" style="--pc:${k === 'buy' ? 'var(--orange)' : 'var(--ok)'}"><span class="cap">${l}</span><input data-pinprice="${k}" inputmode="numeric" autocomplete="off" placeholder="${fmt(ph)}" value="${v ? fmt(v) : ''}"><span class="unit">aUEC</span></label>`;
+      el.innerHTML = `<section class="elb narrow pin-elb" style="--a:var(--orange)" data-pinrow="1">
+        <div class="elb-side"><div class="elb-seg s1">LK</div><div class="elb-seg s2">01</div><div class="elb-seg s3"></div></div>
+        <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h3 class="elb-title">확정 루트</h3></div>
+        <div class="elb-body">
+          <div class="pin-head">
+            <div class="min-w-0">
+              <div class="pin-comm" title="${p.comm.en}">${p.comm.kr}</div>
+              <div class="pin-path">${glyph(p.tB)} ${termLabel(p.tB)} <span class="arw">▸</span> ${glyph(p.tS)} ${termLabel(p.tS)}${p.tB.sys !== p.tS.sys ? ' <span class="jmp">◇ JUMP</span>' : ''}</div>
+            </div>
+            <div class="pin-net"><span class="pl">Net · 순수익</span><span id="pinProfit" class="${pf >= 0 ? 'pos' : 'neg'}">${kpiNum(pf, true)}</span></div>
+          </div>
+          <div class="pin-tiles">
+            ${tile('Load · 적재', kpiNum(p.loadScu), 'SCU')}
+            ${tile('Time · 소요', `${m}:${sec}`)}
+            ${tile('Supply · 공급', kpiNum(p.stock), 'SCU')}
+            ${tile('Demand · 수요', dem, 'SCU')}
+            ${tile('Boxes · 상자', boxSplit(p.loadScu, SHIPS[ST.shipIdx].box).replace(/SCU/g, ''), '', 'wide')}
+          </div>
+          <div class="pin-prices">${price('buy', 'Buy · 산 가격', p.manBuy, p.buyUnit)}<span class="pin-to">▸</span>${price('sell', 'Sell · 판 가격', p.manSell, p.sellUnit)}</div>
+          <div class="pin-foot">
+            <button class="sp-btn" style="--bc:var(--orange)" data-unpin="1"><span class="l">✕</span><span class="r"><span class="sc-r">확정 해제</span></span></button>
+            <button class="sp-btn" style="--bc:var(--amber)" data-chain="${p.tS.id}"><span class="l">⇄</span><span class="r"><span class="sc-r">도착지를 새 출발지로</span></span></button>
+            <a class="sp-btn" style="--bc:var(--sky)" href="https://uexcorp.space/commodities/info/name/${encodeURIComponent(p.comm.en.toLowerCase().replace(/\s+/g, '-'))}/" target="_blank" rel="noopener"><span class="l">↗</span><span class="r"><span class="sc-r">UEX</span></span></a>
+            <span class="stale">${status}</span>
+          </div>
+        </div>
+        <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
+      </section>`;
     }
     function pinRoute(key) {
       const r = ST.routes.find(x => x.key === key);
@@ -1360,11 +1423,6 @@
       $('selFromTerm').onchange = e => { ST.fromTerm = e.target.value; ST.selRouteKey = ''; computeRoutes(); fitSelection(); };
       $('selToTerm').onchange = e => { ST.toTerm = e.target.value; ST.selRouteKey = ''; computeRoutes(); fitSelection(); };
 
-      $('btnSwap').onclick = () => {
-        [ST.fromSys, ST.toSys] = [ST.toSys, ST.fromSys]; [ST.fromTerm, ST.toTerm] = [ST.toTerm, ST.fromTerm]; [ST.fromKinds, ST.toKinds] = [ST.toKinds, ST.fromKinds];
-        $('selFromSys').value = ST.fromSys; $('selToSys').value = ST.toSys; ST.selRouteKey = '';
-        populateTermDropdowns(); computeRoutes(); fitSelection();
-      };
       $('btnResetLoc').onclick = () => {
         ST.fromSys = ''; ST.toSys = ''; ST.fromTerm = ''; ST.toTerm = ''; ST.selRouteKey = '';
         ST.fromKinds = new Set(ALL_KINDS); ST.toKinds = new Set(ALL_KINDS);
@@ -1400,6 +1458,7 @@
       bindSeg('zeroBar', d => { ST.hideZero = d.zr === '1'; computeRoutes(); });
 
       const onRouteClick = e => {
+        if (e.target.closest('input, label')) return;
         if (e.target.closest('[data-pin]')) { e.stopPropagation(); pinRoute(e.target.closest('[data-pin]').dataset.pin); return; }
         if (e.target.closest('[data-unpin]')) { e.stopPropagation(); unpinRoute(); return; }
         const ch = e.target.closest('[data-chain]');
@@ -1410,6 +1469,7 @@
           return;
         }
         if (e.target.closest('a')) return;
+        if (e.target.closest('[data-pinrow]')) { ST.selRouteKey = ''; renderRoutes(); drawMap(); fitSelection(); return; }
         const row = e.target.closest('.rt-row');
         if (!row) return;
         // 확정 상자를 누르면 다른 선택을 풀고 확정 루트를 지도에 보여 줌
@@ -1418,6 +1478,19 @@
       };
       $('routeList').addEventListener('click', onRouteClick);
       $('pinnedRoute').addEventListener('click', onRouteClick);
+      // 확정 루트의 산 가격·판 가격 입력: 다시 그리지 않고 순수익 숫자만 갱신 (입력 중 커서 유지)
+      $('pinnedRoute').addEventListener('input', e => {
+        const inp = e.target.closest('[data-pinprice]');
+        if (!inp || !ST.pinned) return;
+        const n = Number(inp.value.replace(/[^0-9]/g, '').slice(0, 9) || 0);
+        inp.value = n ? n.toLocaleString('en-US') : '';
+        ST.pinned[inp.dataset.pinprice === 'buy' ? 'manBuy' : 'manSell'] = n || undefined;
+        savePinned();
+        const pf = pinCalc(ST.pinned).profit;
+        $('pinProfit').innerHTML = kpiNum(pf, true);
+        $('pinProfit').className = pf >= 0 ? 'pos' : 'neg';
+        document.querySelector('#pinnedRoute .stale').textContent = ST.pinned.manBuy || ST.pinned.manSell ? '직접 입력한 가격으로 계산' : ST.pinned.live ? '실시간 값' : '현재 조건 밖 · 확정 당시 값';
+      });
 
       const wrap = $('mapWrap');
       let drag = false, sx = 0, sy = 0, moved = 0;
