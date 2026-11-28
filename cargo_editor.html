@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cargo Layout Editor</title>
+<script src="ship_art.js"></script>
+<script src="ship_lines.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root { --orange:#E0643B; --amber:#E39D55; --sky:#9CCBEA; --gray:#5C6272; --gray-dk:#363A46; --line:#2A2E38; --cargo:#F2C46A; --bad:#FF5A5A; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #000; color: #E6E9EF; font: 14px/1.5 -apple-system, 'Apple SD Gothic Neo', sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 2px solid var(--gray-dk); }
+  h1 { margin: 0 12px 0 0; font: 500 22px/1 'Antonio', sans-serif; letter-spacing: .08em; color: var(--orange); }
+  select, input[type=number], button { height: 32px; background: #111318; color: #F1F3F7; border: 1px solid var(--line); border-radius: 4px; padding: 0 10px; font: inherit; }
+  button { cursor: pointer; } button:hover { border-color: var(--amber); }
+  button.pri { background: var(--amber); color: #000; border-color: var(--amber); font-weight: 600; }
+  label { display: inline-flex; align-items: center; gap: 6px; color: #C9CDD6; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; min-height: calc(100vh - 58px); }
+  #stage { position: relative; padding: 12px; }
+  svg { width: 100%; height: calc(100vh - 90px); display: block; background: #050608; border: 1px solid var(--line); border-radius: 6px; user-select: none; }
+  aside { border-left: 2px solid var(--gray-dk); padding: 12px 14px; overflow: auto; max-height: calc(100vh - 58px); }
+  aside h2 { margin: 6px 0 8px; font: 500 15px 'Antonio', sans-serif; letter-spacing: .1em; color: var(--sky); }
+  .blk { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; margin-bottom: 4px; cursor: pointer; font-size: 12.5px; }
+  .blk.sel { border-color: var(--amber); background: #1a150c; }
+  .blk .bad { color: var(--bad); }
+  .muted { color: #8A90A2; font-size: 12px; }
+  .help { font-size: 12px; color: #8A90A2; line-height: 1.7; }
+  kbd { background: #1B1E26; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; font-size: 11px; }
+  #toast { position: fixed; right: 16px; bottom: 16px; background: var(--amber); color: #000; padding: 8px 14px; border-radius: 4px; font-weight: 600; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cargo Layout Editor</h1>
+  <label>함선 <select id="ship"></select></label>
+  <label>회전 <input id="rot" type="number" step="0.5" style="width:80px" /> °</label>
+  <input id="rotRange" type="range" min="-45" max="45" step="0.5" style="width:180px" />
+  <label><input id="snap" type="checkbox" /> 1 SCU 격자에 맞춤</label>
+  <span style="flex:1"></span>
+  <button id="undo">되돌리기</button>
+  <button id="reset">이 함선 원래대로</button>
+  <button id="save" class="pri">ship_art.js 저장</button>
+</header>
+<main>
+  <div id="stage"><svg id="svg"></svg></div>
+  <aside>
+    <h2>화물 칸</h2>
+    <div id="list"></div>
+    <h2>사용법</h2>
+    <div class="help">
+      · 노란 칸이나 흰 고리(퀀텀 드라이브)를 마우스로 끌어 옮겨요.<br>
+      · 칸을 클릭해 고른 뒤 <kbd>←↑→↓</kbd> 로 1px, <kbd>Shift</kbd>+방향키로 10px 이동.<br>
+      · <kbd>휠</kbd> 확대·축소, 빈 곳을 끌면 화면 이동, <kbd>0</kbd> 화면 맞춤.<br>
+      · 회전은 함선 선 그림만 돌려요 (Railen 처럼 기울어진 함선을 바로 세울 때).<br>
+      · 선체 밖으로 나간 칸은 빨간 테두리로 표시돼요.<br>
+      · 저장하면 ship_art.js 를 덮어쓰거나(크롬) 내려받아요. 내려받았다면 이 폴더의 ship_art.js 를 바꿔 넣으세요.<br>
+      · 작업 중 내용은 이 브라우저에 자동 보관돼요.
+    </div>
+  </aside>
+</main>
+<div id="toast"></div>
+<script>
+const ART0 = JSON.parse(JSON.stringify(window.SHIP_ART || {}));
+const DRAFT_KEY = 'cargo_editor_draft_v1';
+let ART = JSON.parse(JSON.stringify(ART0));
+try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if (d) ART = d; } catch (_) {}
+const LINES = window.SHIP_LINES || {};
+const $ = id => document.getElementById(id);
+const svg = $('svg');
+const ships = Object.keys(LINES).filter(n => ART[n]).sort();
+let cur = ships[0], sel = -1, view = null, history = [];
+
+$('ship').innerHTML = ships.map(n => `<option>${n}</option>`).join('');
+try { const last = localStorage.getItem(DRAFT_KEY + '_ship'); if (last && ships.includes(last)) cur = last; } catch (_) {}
+$('ship').value = cur;
+
+const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 1800); };
+const keep = () => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(ART)); localStorage.setItem(DRAFT_KEY + '_ship', cur); } catch (_) {} };
+const pushHist = () => { history.push(JSON.stringify(ART[cur])); if (history.length > 100) history.shift(); };
+
+function geom() {
+  const L = LINES[cur], a = ART[cur];
+  return { W: L.w, H: L.h, sc: L.w / (a.L || 100), a, L };
+}
+// 데이터(기수 왼쪽) ↔ 화면(기수 오른쪽) 좌표
+function rectOf(b, g) {
+  const bw = b.l * g.sc, bh = b.h * g.sc;
+  return { x: g.W - b.x * g.W - bw, y: b.yb * g.H - bh, w: bw, h: bh };
+}
+function fitView(g) {
+  const pad = 60;
+  view = { x: -pad, y: -pad, w: g.W + pad * 2, h: g.H + pad * 2 };
+}
+function applyView() { svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`); }
+
+function insideHull(r) {
+  const p = svg.querySelector('#hull');
+  if (!p || !p.isPointInFill) return true;
+  const m = p.getCTM(), inv = svg.getCTM();
+  const pts = [[r.x + 1, r.y + 1], [r.x + r.w - 1, r.y + 1], [r.x + 1, r.y + r.h - 1], [r.x + r.w - 1, r.y + r.h - 1], [r.x + r.w / 2, r.y + r.h / 2]];
+  const toLocal = (x, y) => { const pt = new DOMPoint(x, y).matrixTransform(inv).matrixTransform(m.inverse()); return pt; };
+  return pts.every(([x, y]) => p.isPointInFill(toLocal(x, y)));
+}
+
+function draw() {
+  const g = geom(), a = g.a, rot = a.rot || 0;
+  $('rot').value = rot; $('rotRange').value = rot;
+  let h = `<g transform="rotate(${rot} ${g.W / 2} ${g.H / 2})"><g transform="translate(${g.W},0) scale(-1,1)">`;
+  h += `<g fill="none" stroke="#E39D55" stroke-width="1.2" opacity=".5">${g.L.details.map(d => `<path d="${d}"/>`).join('')}</g>`;
+  h += `<path id="hull" d="${g.L.outline.join(' ')}" fill="rgba(224,100,59,.06)" fill-rule="nonzero" stroke="#E0643B" stroke-width="2.4"/></g></g>`;
+  h += `<rect x="0" y="0" width="${g.W}" height="${g.H}" fill="none" stroke="#2A2E38" stroke-dasharray="6 6"/>`;
+  h += `<g id="blocks"></g>`;
+  if (a.qt) {
+    const qx = (1 - a.qt.x) * g.W, qy = a.qt.y * g.H;
+    h += `<g id="qt" style="cursor:move"><circle cx="${qx}" cy="${qy}" r="14" fill="rgba(255,255,255,.08)" stroke="#fff" stroke-width="2"/><circle cx="${qx}" cy="${qy}" r="4" fill="#fff"/><text x="${qx + 18}" y="${qy + 5}" fill="#fff" font-family="Antonio" font-size="16">QT</text></g>`;
+  }
+  svg.innerHTML = h;
+  drawBlocks();
+}
+
+function drawBlocks() {
+  const g = geom(), box = 1.25 * g.sc, gap = Math.min(1.4, box * .14);
+  let h = '', list = '';
+  (g.a.cargo || []).forEach((b, i) => {
+    const r = rectOf(b, g);
+    const cols = Math.max(1, Math.round(b.l / 1.25)), rows = Math.max(1, Math.round(b.h / 1.25));
+    let cells = '';
+    if (!b.behind) for (let rr = 0; rr < rows; rr++) for (let c = 0; c < cols; c++)
+      cells += `<rect x="${(r.x + c * box + gap / 2).toFixed(1)}" y="${(r.y + rr * box + gap / 2).toFixed(1)}" width="${(box - gap).toFixed(1)}" height="${(box - gap).toFixed(1)}"/>`;
+    h += `<g class="b" data-i="${i}" style="cursor:move"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${b.behind ? 'rgba(242,196,106,.06)' : 'rgba(242,196,106,.15)'}" stroke="var(--cargo)" stroke-width="${i === sel ? 3 : 1.2}" ${b.behind ? 'stroke-dasharray="5 4"' : ''}/><g fill="#F2C46A" opacity=".85">${cells}</g></g>`;
+  });
+  $('blocks').innerHTML = h;
+  // 선체 밖 표시 + 목록
+  (g.a.cargo || []).forEach((b, i) => {
+    const ok = insideHull(rectOf(b, g));
+    if (!ok) $('blocks').children[i].querySelector('rect').setAttribute('stroke', '#FF5A5A');
+    list += `<div class="blk ${i === sel ? 'sel' : ''}" data-i="${i}"><span>${b.g}${b.behind ? ' <span class="muted">(뒤)</span>' : ''}${b.n > 1 ? ` ×${b.n}` : ''}</span><span>${b.scu} SCU</span><span class="muted">${b.l}×${b.h} m · x ${b.x} · yb ${b.yb}</span><span class="${ok ? 'muted' : 'bad'}">${ok ? '선체 안' : '선체 밖'}</span></div>`;
+  });
+  $('list').innerHTML = list || '<div class="muted">화물 칸 데이터 없음</div>';
+}
+
+// 마우스 끌기
+let drag = null;
+const svgPt = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return p; };
+svg.addEventListener('pointerdown', e => {
+  const p = svgPt(e), g = geom();
+  const bEl = e.target.closest('.b'), qEl = e.target.closest('#qt');
+  if (bEl) {
+    sel = +bEl.dataset.i; pushHist();
+    const b = g.a.cargo[sel], r = rectOf(b, g);
+    drag = { kind: 'b', dx: p.x - r.x, dy: p.y - r.y };
+  } else if (qEl) {
+    pushHist(); drag = { kind: 'q' };
+  } else {
+    drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y };
+  }
+  svg.setPointerCapture(e.pointerId);
+  drawBlocks();
+});
+svg.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const g = geom();
+  if (drag.kind === 'pan') {
+    const k = view.w / svg.clientWidth;
+    view.x = drag.vx - (e.clientX - drag.sx) * k; view.y = drag.vy - (e.clientY - drag.sy) * k; applyView(); return;
+  }
+  const p = svgPt(e);
+  if (drag.kind === 'b') {
+    const b = g.a.cargo[sel], bw = b.l * g.sc, bh = b.h * g.sc;
+    let x = p.x - drag.dx, y = p.y - drag.dy;
+    if ($('snap').checked) { const s = 1.25 * g.sc; x = Math.round(x / s) * s; y = Math.round(y / s) * s; }
+    b.x = +((g.W - x - bw) / g.W).toFixed(4);
+    b.yb = +((y + bh) / g.H).toFixed(4);
+    drawBlocks();
+  } else if (drag.kind === 'q') {
+    g.a.qt = { x: +(1 - p.x / g.W).toFixed(4), y: +(p.y / g.H).toFixed(4) };
+    const q = $('qt'); if (q) { const [c1, c2] = q.querySelectorAll('circle'), t = q.querySelector('text'); c1.setAttribute('cx', p.x); c1.setAttribute('cy', p.y); c2.setAttribute('cx', p.x); c2.setAttribute('cy', p.y); t.setAttribute('x', p.x + 18); t.setAttribute('y', p.y + 5); }
+  }
+});
+svg.addEventListener('pointerup', () => { if (drag && drag.kind !== 'pan') keep(); drag = null; });
+svg.addEventListener('wheel', e => {
+  e.preventDefault();
+  const p = svgPt(e), k = e.deltaY < 0 ? 0.88 : 1.14;
+  view.x = p.x - (p.x - view.x) * k; view.y = p.y - (p.y - view.y) * k; view.w *= k; view.h *= k; applyView();
+}, { passive: false });
+
+$('list').addEventListener('click', e => { const d = e.target.closest('.blk'); if (d) { sel = +d.dataset.i; drawBlocks(); } });
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.key === '0') { fitView(geom()); applyView(); return; }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'z') { $('undo').click(); e.preventDefault(); return; }
+  const g = geom(), b = (g.a.cargo || [])[sel]; if (!b) return;
+  const st = e.shiftKey ? 10 : 1, d = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
+  if (!d) return;
+  e.preventDefault(); pushHist();
+  b.x = +(b.x - d[0] / g.W).toFixed(4); b.yb = +(b.yb + d[1] / g.H).toFixed(4);
+  drawBlocks(); keep();
+});
+
+const setRot = v => { const a = ART[cur]; v = Math.max(-180, Math.min(180, +v || 0)); if (v) a.rot = v; else delete a.rot; draw(); keep(); };
+$('rot').addEventListener('change', e => { pushHist(); setRot(e.target.value); });
+$('rotRange').addEventListener('input', e => setRot(e.target.value));
+$('rotRange').addEventListener('pointerdown', pushHist);
+$('ship').addEventListener('change', e => { cur = e.target.value; sel = -1; history = []; fitView(geom()); applyView(); draw(); keep(); });
+$('undo').addEventListener('click', () => { const s = history.pop(); if (!s) return toast('되돌릴 내용 없음'); ART[cur] = JSON.parse(s); draw(); keep(); });
+$('reset').addEventListener('click', () => { if (!confirm(`${cur} 를 저장된 파일 값으로 되돌릴까요?`)) return; pushHist(); ART[cur] = JSON.parse(JSON.stringify(ART0[cur])); draw(); keep(); });
+
+// 저장: ship_art.js 형식 그대로
+function fileText() {
+  return '// qt = 퀀텀 드라이브 위치, L = 선체 길이(m), rot = 선 그림 회전(화면 기준 도), cargo = 실제 화물 격자(Star Citizen Wiki API) 측면 배치: g 묶음, l·h 크기(m), n 좌우 겹침 수, x·yb 기수 쪽 끝·바닥 위치(외곽 상자 비율, 기수 왼쪽). cargo_editor.html 로 편집.\n'
+    + 'window.SHIP_ART = ' + JSON.stringify(ART) + ';\n';
+}
+$('save').addEventListener('click', async () => {
+  const text = fileText();
+  try {
+    if (window.showSaveFilePicker) {
+      const hnd = await window.showSaveFilePicker({ suggestedName: 'ship_art.js', types: [{ description: 'JavaScript', accept: { 'text/javascript': ['.js'] } }] });
+      const w = await hnd.createWritable(); await w.write(text); await w.close();
+      toast('ship_art.js 저장됨'); return;
+    }
+  } catch (err) { if (err && err.name === 'AbortError') return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/javascript' })); a.download = 'ship_art.js'; a.click();
+  toast('ship_art.js 내려받음 · 이 폴더 파일과 바꿔 넣으세요');
+});
+
+fitView(geom()); applyView(); draw();
+</script>
+</body>
+</html>

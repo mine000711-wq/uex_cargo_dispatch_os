@@ -229,6 +229,10 @@
     .cap-load { color: #E39D55; }
     .rt-row.sel .kg, .rt-row.sel .cap-load { color: #000 !important; }
     .rt-row.sel .bdg { background: #000 !important; color: var(--orange) !important; border-color: #000 !important; }
+    .pin-box { border: 2px solid var(--orange); border-radius: 12px 4px 4px 4px; margin-bottom: 10px; overflow: hidden; }
+    .pin-box .pin-cap { display: flex; align-items: center; gap: 8px; background: var(--orange); color: #000; font: 600 13px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; text-transform: uppercase; padding: 5px 10px; }
+    .pin-box .pin-cap .stale { margin-left: auto; font: 600 11px/1 'S-CoreDream', sans-serif; letter-spacing: 0; text-transform: none; }
+    .pin-box .rt-row { border-bottom: 0; }
     .bdg { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 3px; font-size: 11px; border: 1px solid var(--gray-dk); background: transparent; color: var(--gray-lt); }
 
     /* 스타맵 */
@@ -461,6 +465,9 @@
               </div>
             </div>
 
+            <!-- 확정(고정) 루트: 필터·정렬·동기화와 상관없이 항상 위에 표시 -->
+            <div id="pinnedRoute"></div>
+
             <!-- 테이블 헤더 -->
             <div class="th-row grid grid-cols-12 gap-2 px-2.5 py-2">
               <div class="col-span-3">Cargo · 화물</div>
@@ -571,7 +578,7 @@
       fromSys: '', fromTerm: '', toSys: '', toTerm: '', routeClass: 'all',
       fromKinds: new Set(['space', 'city', 'ground']), toKinds: new Set(['space', 'city', 'ground']), tradeTids: new Set(),
       sort: 'profit', search: '', fullOnly: false, capMode: 'safe', priceMode: 'last', hideZero: true,
-      selRouteKey: '', terminals: new Map(), commodities: new Map(), byComm: new Map(), routes: [],
+      selRouteKey: '', pinned: null, terminals: new Map(), commodities: new Map(), byComm: new Map(), routes: [],
       cam: { x: 15, y: 10, z: 0.42 }, targetCam: { x: 15, y: 10, z: 0.42 }, userPanned: false, popAnchor: null
     };
 
@@ -871,7 +878,9 @@
       }
 
       out.sort((a, b) => ST.sort === 'cph' ? b.cph - a.cph : ST.sort === 'margin' ? b.unitMargin - a.unitMargin : ST.sort === 'roi' ? b.roi - a.roi : b.profit - a.profit);
-      ST.routes = out.slice(0, 80);
+      syncPinned(out);
+      ST.routes = out.filter(r => !ST.pinned || r.key !== ST.pinned.key).slice(0, 80);
+      renderPinned();
       renderRoutes();
       drawMap();
       updateKpis();
@@ -925,10 +934,14 @@
         el.innerHTML = `<div class="p-8 text-center text-xs text-[#8A90A2]">조건에 일치하는 실시간 무역 루트가 없습니다. 필터를 완화해 보세요.</div>`;
         return;
       }
-      const maxBox = SHIPS[ST.shipIdx].box;
-      const glyph = t => `<span class="kg" style="color:${KIND[t.kind].c}">${KIND[t.kind].g}</span>`;
-      el.innerHTML = ST.routes.map(r => {
-        const sel = r.key === ST.selRouteKey;
+      el.innerHTML = ST.routes.map(r => routeRowHtml(r, r.key === ST.selRouteKey, false)).join('');
+    }
+
+    // 루트 한 줄. pinned=true 면 확정 상자 안에 항상 펼쳐서 표시
+    function routeRowHtml(r, sel, pinned) {
+        const maxBox = SHIPS[ST.shipIdx].box;
+        const glyph = t => `<span class="kg" style="color:${KIND[t.kind].c}">${KIND[t.kind].g}</span>`;
+        if (pinned) sel = true;
         const capped = r.loadScu < r.desired;
         const capWhy = r.stock < r.desired && (!r.demandKnown || r.stock <= r.demand) ? '매입 재고' : '판매 수요';
         // 문제가 있을 때만 표시
@@ -936,7 +949,7 @@
           : !r.demandKnown ? `<span class="bdg">수요 ?</span>`
           : r.demand < r.targetScu ? `<span class="bdg !border-[#E0643B] !text-[#E0643B]">수요 부족</span>` : '';
         const m = Math.floor(r.estMin), s = String(Math.round((r.estMin - m) * 60)).padStart(2, '0');
-        return `<div class="rt-row px-2.5 py-2 ${sel ? 'sel' : ''}" data-rk="${r.key}">
+        return `<div class="rt-row px-2.5 py-2 ${sel ? 'sel' : ''}" data-rk="${r.key}"${pinned ? ' data-pinrow="1"' : ''}>
           <div class="grid grid-cols-12 gap-2 items-center">
             <div class="col-span-3 min-w-0" title="${r.comm.en}">
               <div class="font-bold text-sm truncate">${r.comm.kr}</div>
@@ -958,16 +971,60 @@
             ${capped ? `<div>${capWhy} 한도로 ${fmt(r.desired)} SCU 중 ${fmt(r.loadScu)} SCU만 운송</div>` : ''}
             ${r.leftover > 0 ? `<div class="font-bold">⚠ 못 판 화물 ${fmt(r.leftover)} SCU (전량 판매 시 +${fmt(r.fullProfit)})</div>` : ''}
             <div class="flex flex-wrap gap-1.5 pt-0.5">
+              ${pinned ? `<button class="px-2.5 py-1 rounded bg-[#000000] text-[#E0643B] font-bold" data-unpin="1">✕ 확정 해제</button>`
+                : `<button class="px-2.5 py-1 rounded bg-[#000000] text-[#2FBF71] font-bold" data-pin="${r.key}">✓ 확정</button>`}
               <button class="px-2.5 py-1 rounded bg-[#000000] text-[#E39D55] font-bold" data-chain="${r.tS.id}">⇄ 도착지를 새 출발지로</button>
               <a href="https://uexcorp.space/commodities/info/name/${encodeURIComponent(r.comm.en.toLowerCase().replace(/\s+/g, '-'))}/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-[#000000] text-[#9CCBEA] font-bold">↗ UEX</a>
             </div>
           </div>` : ''}
         </div>`;
-      }).join('');
+    }
+
+    // 확정 루트: 고른 루트를 고정해서 목록 위에 계속 보여 줌 (브라우저에 저장, 새로고침해도 유지)
+    const PIN_KEY = 'uex_pinned_route_v1';
+    const selRoute = () => ST.routes.find(r => r.key === ST.selRouteKey) || (ST.pinned && ST.pinned.tB ? ST.pinned : null);
+    function savePinned() {
+      try {
+        if (!ST.pinned) { localStorage.removeItem(PIN_KEY); return; }
+        const { comm, tB, tS, ...rest } = ST.pinned;
+        localStorage.setItem(PIN_KEY, JSON.stringify(rest));
+      } catch (_) {}
+    }
+    function loadPinned() {
+      try { const v = JSON.parse(localStorage.getItem(PIN_KEY) || 'null'); if (v && v.key) ST.pinned = { ...v, live: false }; } catch (_) {}
+    }
+    // 다시 계산할 때마다: 현재 조건 안에 같은 루트가 있으면 최신 값으로, 없으면 확정 당시 값 유지
+    function syncPinned(out) {
+      if (!ST.pinned) return;
+      const fresh = out.find(r => r.key === ST.pinned.key);
+      if (fresh) { ST.pinned = { ...fresh, cid: fresh.key.split('_')[0], tbId: fresh.tB.id, tsId: fresh.tS.id, live: true }; savePinned(); return; }
+      const p = ST.pinned;
+      p.live = false;
+      p.comm = p.comm || ST.commodities.get(Number(p.cid)) || ST.commodities.get(p.cid);
+      p.tB = p.tB || ST.terminals.get(Number(p.tbId));
+      p.tS = p.tS || ST.terminals.get(Number(p.tsId));
+    }
+    function renderPinned() {
+      const el = $('pinnedRoute');
+      const p = ST.pinned;
+      if (!p || !p.comm || !p.tB || !p.tS) { el.innerHTML = ''; return; }
+      el.innerHTML = `<div class="pin-box"><div class="pin-cap">📌 확정 루트<span class="stale">${p.live ? '실시간 값' : '현재 조건 밖 · 확정 당시 값'}</span></div>${routeRowHtml(p, true, true)}</div>`;
+    }
+    function pinRoute(key) {
+      const r = ST.routes.find(x => x.key === key);
+      if (!r) return;
+      ST.pinned = { ...r, cid: r.key.split('_')[0], tbId: r.tB.id, tsId: r.tS.id, live: true };
+      ST.selRouteKey = '';
+      savePinned();
+      computeRoutes(); fitSelection();
+    }
+    function unpinRoute() {
+      ST.pinned = null; savePinned();
+      computeRoutes(); fitSelection();
     }
 
     // 6. STAR MAP 연속 월드맵 카메라 & 조건부 [화면 맞춤] 버튼
-    const hasSelection = () => !!(ST.selRouteKey || ST.fromTerm || ST.toTerm || ST.fromSys || ST.toSys);
+    const hasSelection = () => !!(ST.selRouteKey || ST.pinned || ST.fromTerm || ST.toTerm || ST.fromSys || ST.toSys);
     const syncRefitBtn = () => { $('btnRefit').style.display = hasSelection() && ST.userPanned ? 'inline-flex' : 'none'; };
 
     function fitSelection() {
@@ -976,7 +1033,7 @@
       const rect = $('mapWrap').getBoundingClientRect();
       const W = rect.width || 560, H = rect.height || 540;
       let pts = [];
-      const selR = ST.routes.find(r => r.key === ST.selRouteKey);
+      const selR = selRoute();
       const pushSys = s => { const c = SYS_CENTERS[s]; if (c) pts.push({ x: c.x - c.r, y: c.y - c.r }, { x: c.x + c.r, y: c.y + c.r }); };
 
       if (selR) {
@@ -1119,7 +1176,7 @@
       }
 
       // 4. 선택 루트: 곡선 화살표(QT) + 앰버 비드(점프)
-      const selR = ST.routes.find(r => r.key === ST.selRouteKey);
+      const selR = selRoute();
       if (selR) {
         const pts = getRouteWaypoints(selR.tB, selR.tS).map(p => ({ ...p, ...w2s(p.x, p.y, W, H) }));
         for (let i = 0; i < pts.length - 1; i++) {
@@ -1192,9 +1249,11 @@
       }
       const W = lines.w, H = lines.h, padT = 70, padB = 100, padX = 30;
       // 원본은 좌현(기수가 왼쪽) → 좌우 반전해 기수가 오른쪽을 보게
-      let h = `<title>Line art traced from a side view of the ship (design © Cloud Imperium Games)</title><g transform="translate(${W},0) scale(-1,1)">`;
+      // rot = 기울어진 렌더를 바로 세우는 회전 (화면 기준 도, cargo_editor.html 에서 조정)
+      const rot = (art && art.rot) || 0;
+      let h = `<title>Line art traced from a side view of the ship (design © Cloud Imperium Games)</title><g transform="rotate(${rot} ${W / 2} ${H / 2})"><g transform="translate(${W},0) scale(-1,1)">`;
       h += `<g fill="none" stroke="#E39D55" stroke-width="1.2" stroke-linejoin="round" opacity="0.55">${lines.details.map(d => `<path d="${d}"/>`).join('')}</g>`;
-      h += `<g fill="none" stroke="#E0643B" stroke-width="2.4" stroke-linejoin="round">${lines.outline.map(d => `<path d="${d}"/>`).join('')}</g></g>`;
+      h += `<g fill="none" stroke="#E0643B" stroke-width="2.4" stroke-linejoin="round">${lines.outline.map(d => `<path d="${d}"/>`).join('')}</g></g></g>`;
 
       // 화물 격자: 실제 격자 크기를 선체 길이에 비례해 그림. 칸 하나 = 1 SCU 상자(1.25 m)의 옆면
       const blocks = (art && art.cargo) || [];
@@ -1328,7 +1387,9 @@
       bindSeg('priceBar', d => { ST.priceMode = d.pr; computeRoutes(); });
       bindSeg('zeroBar', d => { ST.hideZero = d.zr === '1'; computeRoutes(); });
 
-      $('routeList').addEventListener('click', e => {
+      const onRouteClick = e => {
+        if (e.target.closest('[data-pin]')) { e.stopPropagation(); pinRoute(e.target.closest('[data-pin]').dataset.pin); return; }
+        if (e.target.closest('[data-unpin]')) { e.stopPropagation(); unpinRoute(); return; }
         const ch = e.target.closest('[data-chain]');
         if (ch) {
           e.stopPropagation();
@@ -1339,9 +1400,12 @@
         if (e.target.closest('a')) return;
         const row = e.target.closest('.rt-row');
         if (!row) return;
-        ST.selRouteKey = ST.selRouteKey === row.dataset.rk ? '' : row.dataset.rk;
+        // 확정 상자를 누르면 다른 선택을 풀고 확정 루트를 지도에 보여 줌
+        ST.selRouteKey = row.dataset.pinrow ? '' : ST.selRouteKey === row.dataset.rk ? '' : row.dataset.rk;
         renderRoutes(); drawMap(); fitSelection();
-      });
+      };
+      $('routeList').addEventListener('click', onRouteClick);
+      $('pinnedRoute').addEventListener('click', onRouteClick);
 
       const wrap = $('mapWrap');
       let drag = false, sx = 0, sy = 0, moved = 0;
@@ -1396,6 +1460,7 @@
       populateTermDropdowns();
     }
 
+    loadPinned();
     init();
     fitSelection();
     syncUEX(false);
