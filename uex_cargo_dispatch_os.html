@@ -532,6 +532,19 @@
       throw new Error(ep);
     }
 
+    // 판매 터미널이 더 받아줄 수 있는 SCU.
+    // UEX 데이터에서 scu_sell = 터미널 최대 보관량, scu_sell_stock = 현재 보관량 (status_sell 재고 구간과 대조해 확인).
+    // 최대 보관량이 보고되지 않았으면 재고 구간 상한으로 보수적으로 추정, 그것도 없으면 null(미확인).
+    const SELL_BAND_END = { 1: 0.14, 2: 0.28, 3: 0.43, 4: 0.57, 5: 0.71, 6: 0.85, 7: 1 };
+    function sellDemand(p) {
+      const held = Math.max(0, Number(p.scu_sell_stock || 0));
+      const cap = Math.max(0, Number(p.scu_sell || 0));
+      if (cap > 0) return { demand: Math.max(0, Math.round(cap - held)), demandEst: false };
+      const end = SELL_BAND_END[Number(p.status_sell)];
+      if (end && held > 0) return { demand: Math.max(0, Math.floor(held / end - held)), demandEst: true };
+      return { demand: null, demandEst: false };
+    }
+
     async function syncUEX(force = false) {
       const bdg = $('syncBdg');
       bdg.textContent = 'UEX 2.0 수신중...';
@@ -572,9 +585,9 @@
           const pb = Number(p.price_buy || 0), pba = Number(p.price_buy_avg || pb);
           const ps = Number(p.price_sell || 0), psa = Number(p.price_sell_avg || ps);
           const sb = Math.max(0, Math.round(Number(p.scu_buy || 0)));
-          const ss = Math.max(0, Math.round(Number(p.scu_sell_stock ?? p.scu_sell ?? 0)));
+          const { demand, demandEst } = sellDemand(p);
           if (pb > 0) bkt.buys.push({ tid, pb, pba: pba || pb, stock: sb });
-          if (ps > 0) bkt.sells.push({ tid, ps, psa: psa || ps, demand: ss });
+          if (ps > 0) bkt.sells.push({ tid, ps, psa: psa || ps, demand, demandEst });
         }
         populateTermDropdowns();
         computeRoutes();
@@ -644,7 +657,7 @@
             if (ST.toTerm && String(s.tid) !== String(ST.toTerm)) continue;
             const tS = ST.terminals.get(s.tid);
             if (!tS || (ST.toSys && tS.sys !== ST.toSys) || (ST.padFilter === 'ORB' && !tS.isOrbital)) continue;
-            if (ST.hideZero && s.demand <= 0) continue;
+            if (ST.hideZero && s.demand === 0) continue;
 
             const sellUnit = ST.priceMode === 'avg' ? s.psa : s.ps;
             const unitMargin = sellUnit - buyUnit;
@@ -655,24 +668,28 @@
             const desired = Math.min(targetScu, budgetCap);
             if (desired <= 0) continue;
 
-            if (ST.fullOnly && (b.stock < targetScu || s.demand < targetScu)) continue;
+            const demandKnown = s.demand !== null;
+            if (ST.fullOnly && (b.stock < targetScu || !demandKnown || s.demand < targetScu)) continue;
 
+            // 적재는 매입 재고를, 판매는 판매 터미널 수요를 넘을 수 없음 (수요 미확인이면 전량 판매로 가정하고 표시)
+            const sellCap = demandKnown ? s.demand : Infinity;
             let loadScu = desired, soldScu = desired, leftover = 0;
             if (ST.capMode === 'safe') {
-              loadScu = Math.min(desired, b.stock > 0 ? b.stock : desired, s.demand > 0 ? s.demand : desired);
+              loadScu = Math.min(desired, b.stock, sellCap);
               soldScu = loadScu;
             } else if (ST.capMode === 'force') {
-              loadScu = Math.min(desired, b.stock > 0 ? b.stock : desired);
-              soldScu = Math.min(loadScu, s.demand > 0 ? s.demand : loadScu);
-              leftover = Math.max(0, loadScu - soldScu);
+              loadScu = Math.min(desired, b.stock);
+              soldScu = Math.min(loadScu, sellCap);
+              leftover = loadScu - soldScu;
             }
             if (loadScu <= 0) continue;
 
+            // 순수익 = 실제로 판 만큼의 매출 − 실은 만큼의 매입비 (못 판 화물은 손실로 계산)
             const cost = loadScu * buyUnit;
             const immProfit = (soldScu * sellUnit) - cost;
             const fullProfit = loadScu * unitMargin;
-            const dispProfit = ST.capMode === 'force' ? immProfit : fullProfit;
-            const roi = cost > 0 ? (fullProfit / cost) * 100 : 0;
+            const dispProfit = immProfit;
+            const roi = cost > 0 ? (dispProfit / cost) * 100 : 0;
 
             const gm = Math.max(12, Math.hypot(tB.anchor.x - tS.anchor.x, tB.anchor.y - tS.anchor.y) * 0.22);
             const qtMin = (gm * 1000 / spd) / 60;
@@ -680,11 +697,11 @@
             const padMin = (!tB.isOrbital ? 3.5 : 1.6) + (!tS.isOrbital ? 3.5 : 1.6);
             const loadMin = ST.loadMode === 'atls' ? loadScu / 180 : ST.loadMode === 'auto' ? loadScu / 420 : loadScu / 280;
             const estMin = Math.max(6, qtMin + jumpMin + padMin + loadMin);
-            const cph = (fullProfit / estMin) * 60;
+            const cph = (dispProfit / estMin) * 60;
 
             out.push({
               key: `${cid}_${b.tid}_${s.tid}`, comm, tB, tS, buyUnit, sellUnit, unitMargin,
-              stock: b.stock, demand: s.demand, targetScu, loadScu, soldScu, leftover,
+              stock: b.stock, demand: s.demand, demandEst: s.demandEst, demandKnown, targetScu, desired, loadScu, soldScu, leftover,
               profit: dispProfit, fullProfit, roi, estMin, qtMin, jumpMin, padMin, loadMin, gm, cph
             });
           }
@@ -704,8 +721,10 @@
     // KPI 스트립: 필요 자본 · 목표 적재 · 시간당 최고 수익 · 최고 1회 순수익
     function updateKpis() {
       const sh = SHIPS[ST.shipIdx];
-      const best = ST.routes.reduce((m, r) => (!m || r.profit > m.profit ? r : m), null);
-      const fast = ST.routes.reduce((m, r) => (!m || r.cph > m.cph ? r : m), null);
+      // 판매 수요가 확인된 루트만 대상 (미확인 루트는 전량 판매를 가정한 값이라 KPI에서 제외)
+      const known = ST.routes.filter(r => r.demandKnown);
+      const best = known.reduce((m, r) => (!m || r.profit > m.profit ? r : m), null);
+      const fast = known.reduce((m, r) => (!m || r.cph > m.cph ? r : m), null);
       $('kpiCap').innerHTML = best ? kpiNum(best.loadScu * best.buyUnit) : '—';
       $('kpiCapFoot').textContent = best ? `ROI ${best.roi.toFixed(0)}% · ${fmt(best.loadScu)} SCU 매입` : '최고 순수익 루트 매입비';
       $('kpiTarget').innerHTML = kpiNum(getTargetScu());
@@ -719,7 +738,7 @@
         $('kpiCphFoot').textContent = 'aUEC / hr';
       }
       $('kpiBest').innerHTML = best ? kpiNum(best.profit, true) : '—';
-      $('kpiBestFoot').textContent = best ? `${best.comm.kr} · aUEC / 1회` : 'aUEC / 1회';
+      $('kpiBestFoot').textContent = best ? `${best.comm.kr} · ${fmt(best.soldScu)} SCU 판매${best.loadScu < best.desired ? ' (한도)' : ''}` : 'aUEC / 1회';
     }
 
     function boxSplit(scu, maxBox) {
@@ -741,9 +760,14 @@
         const sel = r.key === ST.selRouteKey;
         const badge = r.stock < r.targetScu
           ? `<span class="bdg !border-[#E39D55] !text-[#E39D55]">▲ 재고부족</span>`
+          : !r.demandKnown
+          ? `<span class="bdg">? 수요 미확인</span>`
           : r.demand < r.targetScu
           ? `<span class="bdg !border-[#E0643B] !text-[#E0643B]">⚠ 수요부족</span>`
           : `<span class="bdg !border-[#2FBF71] !text-[#2FBF71]">✓ 만선·완판</span>`;
+        const demandTxt = !r.demandKnown ? '수요 ?' : `수요 ${r.demandEst ? '≈' : ''}${fmt(r.demand)}`;
+        const capped = r.loadScu < r.desired;
+        const capWhy = r.stock < r.desired && (!r.demandKnown || r.stock <= r.demand) ? '매입 재고' : '판매 수요';
         const m = Math.floor(r.estMin), s = String(Math.round((r.estMin - m) * 60)).padStart(2, '0');
         return `<div class="rt-row px-2.5 py-2.5 ${sel ? 'sel' : ''}" data-rk="${r.key}">
           <div class="grid grid-cols-12 gap-2 items-center">
@@ -758,7 +782,7 @@
             </div>
             <div class="col-span-2 text-right mono text-xs space-y-0.5">
               <div class="${r.stock < r.targetScu ? 'text-[#E39D55]' : ''} muted">재고 ${fmt(r.stock)}</div>
-              <div class="${r.demand < r.targetScu ? 'text-[#E0643B]' : 'text-[#8A90A2]'} muted">수요 ${fmt(r.demand)}</div>
+              <div class="${r.demandKnown && r.demand < r.targetScu ? 'text-[#E0643B]' : 'text-[#8A90A2]'} muted">${demandTxt}</div>
             </div>
             <div class="col-span-1 text-right mono text-xs">
               <div>${m}:${s}</div>
@@ -774,6 +798,7 @@
               <span>매입 ${fmt(r.buyUnit)} → 매각 ${fmt(r.sellUnit)} aUEC · 컨테이너: ${boxSplit(r.loadScu, maxBox)}</span>
               <span>QT ${r.qtMin.toFixed(1)}m · 이착륙 ${r.padMin.toFixed(1)}m · 선적 ${r.loadMin.toFixed(1)}m${r.jumpMin ? ' · 웜홀 4.0m' : ''}</span>
             </div>
+            <div class="mono font-semibold">적재 ${fmt(r.loadScu)} SCU · 판매 ${fmt(r.soldScu)} SCU${capped ? ` — ${capWhy} 한도로 목표 ${fmt(r.desired)} SCU 중 일부만 운송` : ''}${!r.demandKnown ? ' · 판매 수요 미확인(전량 판매 가정)' : r.demandEst ? ' · 판매 수요는 재고 구간 기반 추정치' : ''}</div>
             ${r.leftover > 0 ? `<div class="mono font-bold text-[#000000]">⚠ 미판매 잔류 ${fmt(r.leftover)} SCU 발생 (1차 즉시정산 ${r.profit >= 0 ? '+' : ''}${fmt(r.profit)} / 전량 완판 시 +${fmt(r.fullProfit)} aUEC)</div>` : ''}
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="mono font-semibold">시간당 기대수익: +${fmt(r.cph)} aUEC/hr</span>
@@ -902,22 +927,35 @@
       }
       h = h.replace('</defs>', `</defs><path d="${grid}" stroke="${MAP_C.grid}" stroke-width="1" fill="none"/><path d="${ticks}" stroke="${MAP_C.tick}" stroke-width="2" fill="none" opacity="0.8"/>`);
 
-      // 2. 성계: 극좌표 링 + 방사선 + 상단 LCARS 필 라벨
+      // 2. 성계: 기울어진 와이어프레임 원반 띠 (안쪽으로 촘촘해지는 동심 타원 + 방사선, 가운데 구멍) + 모서리 라벨
+      const SYS_TILT = 0.72;                      // 원반 기울기 (세로 압축 비율)
+      const DISC_RINGS = [1, 0.84, 0.69, 0.55, 0.43, 0.33, 0.25];
+      const DISC_HOLE = 0.25;                     // 가운데 구멍 반지름 비율
+      const SYS_LABEL = { Stanton: 'br', Pyro: 'tl', Nyx: 'bl' };
+      const sysBoxes = [];
       for (const [sys, c] of Object.entries(SYS_CENTERS)) {
-        const sc = w2s(c.x, c.y, W, H), rr = c.r * z;
-        h += `<circle cx="${sc.x}" cy="${sc.y}" r="${rr}" fill="none" stroke="${c.c}66" stroke-width="1.5"/>`;
-        for (const f of [0.74, 0.48]) h += `<circle cx="${sc.x}" cy="${sc.y}" r="${rr * f}" fill="none" stroke="${c.c}26" stroke-width="1"/>`;
+        const sc = w2s(c.x, c.y, W, H), rx = c.r * z, ry = rx * SYS_TILT;
+        const small = rx < 160;                   // 축소 화면에서는 선을 솎아 내서 거점이 묻히지 않게
+        let rings = '';
+        for (const f of DISC_RINGS.slice(1, -1).filter((_, i) => !small || i % 2 === 1)) rings += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${rx * f}" ry="${ry * f}"/>`;
+        h += `<g fill="none" stroke="${c.c}" stroke-width="1.5" opacity="0.7">${rings}</g>`;
+        h += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${rx}" ry="${ry}" fill="none" stroke="${c.c}" stroke-width="1.5" opacity="0.7"/>`;
+        h += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${rx * DISC_HOLE}" ry="${ry * DISC_HOLE}" fill="none" stroke="${c.c}" stroke-width="1.5" opacity="0.7"/>`;
+        const n = small ? 16 : 28;
         let spokes = '';
-        for (let i = 0; i < 12; i++) {
-          const t = i * Math.PI / 6, cs = Math.cos(t), sn = Math.sin(t);
-          spokes += `M${sc.x + cs * rr * 0.2},${sc.y + sn * rr * 0.2} L${sc.x + cs * rr},${sc.y + sn * rr} `;
+        for (let i = 0; i < n; i++) {
+          const t = i * Math.PI * 2 / n, cs = Math.cos(t), sn = Math.sin(t);
+          spokes += `M${sc.x + cs * rx * DISC_HOLE},${sc.y + sn * ry * DISC_HOLE} L${sc.x + cs * rx},${sc.y + sn * ry} `;
         }
-        h += `<path d="${spokes}" stroke="${c.c}1C" stroke-width="1" fill="none"/>`;
-        const R = Math.max(9, rr * 0.08);
-        h += `${sparkle(sc.x, sc.y, R, '#F4F6FA')}`;
-        const pw = sys.length * 9 + 26;
-        h += `<rect x="${sc.x - pw / 2}" y="${sc.y - rr - 10}" width="${pw}" height="20" rx="10" fill="${c.c}"/>`;
-        h += `<text x="${sc.x + pw / 2 - 10}" y="${sc.y - rr + 5}" text-anchor="end" fill="#000" font-family="${MAP_FONT}" font-size="14" font-weight="600" letter-spacing="1.6">${sys.toUpperCase()}</text>`;
+        h += `<path d="${spokes}" stroke="${c.c}" stroke-width="1" opacity="0.2" fill="none"/>`;
+        h += sparkle(sc.x, sc.y, Math.max(9, rx * 0.08), '#F4F6FA');
+
+        // 이름: 원반 바깥 대각선 모서리 (Stanton 우하단 · Pyro 좌상단 · Nyx 좌하단), 알약 박스 없이
+        const pos = SYS_LABEL[sys] || 'br', right = pos[1] === 'r', below = pos[0] === 'b';
+        const tx = sc.x + (right ? 1 : -1) * (rx * 0.78 + 6), ty = sc.y + (below ? 1 : -1) * (ry * 0.78 + 6) + (below ? 14 : 0);
+        const tw = sys.length * 11 + 6;
+        sysBoxes.push({ x: right ? tx : tx - tw, y: ty - 16, w: tw, h: 20 });
+        h += `<text x="${tx}" y="${ty}" text-anchor="${right ? 'start' : 'end'}" fill="${c.c}" font-family="${MAP_FONT}" font-size="17" font-weight="500" letter-spacing="3">${sys.toUpperCase()}</text>`;
       }
 
       // 3. 웜홀 연결: 라벤더 점선 비드 곡선
@@ -949,7 +987,7 @@
       // 5. 거점: 핀(지형 터미널) · 다이아몬드(게이트웨이) · 레티클+콜아웃(BUY/SELL), 라벨 겹침 회피
       const fromT = ST.fromTerm ? ST.terminals.get(Number(ST.fromTerm)) : null;
       const toT = ST.toTerm ? ST.terminals.get(Number(ST.toTerm)) : null;
-      const placed = [];
+      const placed = [...sysBoxes];
       const claim = b => { if (placed.some(o => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y)) return false; placed.push(b); return true; };
       const hot = [], plain = [];
       for (const a of MAP_ANCHORS) {
