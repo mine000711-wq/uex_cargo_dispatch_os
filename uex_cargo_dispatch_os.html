@@ -214,12 +214,16 @@
     .seg-btn.on { background: var(--bc, var(--sky)); color: #000; font-weight: 700; }
 
     .lc-inp { height: 38px; background: var(--field); border: 1px solid var(--line); color: #F8FAFC; padding: 0 12px; border-radius: 3px; outline: none; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
-    .fund-pill { display: flex; align-items: center; height: 56px; border: 2px solid var(--amber); border-radius: 28px; overflow: hidden; background: var(--field); cursor: text; }
-    .fund-pill:focus-within { box-shadow: 0 0 0 2px #E39D5555; }
+    .fund-pill { --pc: var(--amber); display: flex; align-items: center; height: 56px; border: 2px solid var(--pc); border-radius: 28px; overflow: hidden; background: var(--field); cursor: text; }
+    .fund-pill:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--pc) 35%, transparent); }
     .fund-pill input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: none; padding: 0 18px 0 24px; color: #F8FAFC; text-align: right; font: 500 30px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .04em; -moz-appearance: textfield; }
     .fund-pill input::-webkit-outer-spin-button, .fund-pill input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .fund-pill input::placeholder { color: #626878; }
-    .fund-cap { align-self: stretch; display: flex; align-items: center; padding: 0 22px 0 18px; background: var(--amber); color: #000; font: 500 18px/1 'Antonio', sans-serif; letter-spacing: .08em; }
+    .fund-cap { align-self: stretch; display: flex; align-items: center; padding: 0 22px 0 18px; background: var(--pc); color: #000; font: 500 18px/1 'Antonio', sans-serif; letter-spacing: .08em; }
+    .fund-pill.sm { height: 38px; border-radius: 19px; }
+    .fund-pill.sm input { font-size: 20px; padding: 0 12px 0 16px; }
+    .fund-pill.sm .fund-cap { font-size: 14px; padding: 0 16px 0 12px; }
+    .kpi-u { font-size: 14px; color: var(--gray-lt); letter-spacing: .08em; margin-left: 5px; }
     .lc-inp:focus { border-color: var(--amber); }
     .lc-inp::placeholder { color: #626878; }
 
@@ -296,9 +300,9 @@
         <div id="kpiTargetFoot" class="kpi-foot">SCU</div>
       </div>
       <div class="kpi">
-        <div class="kpi-main"><div class="kpi-l">Per Hour · 시간당 수익</div><div id="kpiCph" class="kpi-v">—</div></div>
+        <div class="kpi-main"><div class="kpi-l">Margin · SCU당 마진</div><div id="kpiMargin" class="kpi-v">—</div></div>
         <div class="kpi-side"></div>
-        <div id="kpiCphFoot" class="kpi-foot">aUEC / hr</div>
+        <div id="kpiMarginFoot" class="kpi-foot">aUEC / SCU</div>
       </div>
       <div class="kpi hot">
         <div class="kpi-main"><div class="kpi-l">Best Run · 최고 순수익</div><div id="kpiBest" class="kpi-v">—</div></div>
@@ -367,14 +371,15 @@
             <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">운용 함선</h2></div>
             <div class="elb-body">
               <div class="flex flex-wrap items-center gap-2 mb-3">
-                <div class="lc-dd flex-1 min-w-[240px]" style="--bc:var(--sky)">
+                <div class="lc-dd min-w-[240px]" style="--bc:var(--sky);flex:1.6 1 0">
                   <span class="lc-dd-cap"></span>
                   <select id="selShip" class="lc-dd-sel"></select>
                   <span class="lc-dd-arr">▼</span>
                 </div>
-                <span class="kpi-l">Target</span>
-                <input id="inpScu" type="number" min="1" max="9999" placeholder="수동" class="lc-inp w-24 text-right !h-[38px]" />
-                <button id="btnGear" class="sp-btn" style="--bc:var(--gray)"><span class="l">⚙</span><span class="r"><span class="sc-r">튜닝·선적 ▾</span></span></button>
+                <label class="fund-pill sm" style="--pc:var(--sky);flex:1 1 0;min-width:150px">
+                  <input id="inpScu" type="text" inputmode="numeric" autocomplete="off" placeholder="수동" aria-label="목표 적재 (SCU)" />
+                  <span class="fund-cap">SCU</span>
+                </label>
               </div>
               <!-- 측면 화물 도식: 위 = 함선 등급 타이틀, 흰 지시선 = 화물칸 위치, 아래 오른쪽 = 함선 이름 -->
               <div class="shp-sch">
@@ -389,21 +394,6 @@
                 </div>
               </div>
               <!-- 접이식 튜닝·선적 설정 서랍 -->
-              <div id="gearDrawer" class="hidden mt-3 pnl space-y-2.5">
-                <div class="kpi-l !text-[#9CCBEA]">Tuning · Loading</div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <div class="seg-bar !h-7" style="--bc:var(--sky)" id="tuneBar">
-                    <button class="seg-btn !h-7 !text-xs on" data-tn="1"><span class="sc-c">튜닝 0%</span></button>
-                    <button class="seg-btn !h-7 !text-xs" data-tn="1.1"><span class="sc-c">+10%</span></button>
-                    <button class="seg-btn !h-7 !text-xs" data-tn="1.2"><span class="sc-c">+20%</span></button>
-                  </div>
-                  <div class="seg-bar !h-7" style="--bc:var(--sky)" id="loadBar">
-                    <button class="seg-btn !h-7 !text-xs on" data-ld="uex"><span class="sc-c">수수료 미차감(UEX)</span></button>
-                    <button class="seg-btn !h-7 !text-xs" data-ld="auto"><span class="sc-c">자동선적(50)</span></button>
-                    <button class="seg-btn !h-7 !text-xs" data-ld="atls"><span class="sc-c">수동 ATLS</span></button>
-                  </div>
-                </div>
-              </div>
             </div>
             <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
           </section>
@@ -413,9 +403,8 @@
             <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">보유 자본</h2></div>
             <div class="elb-body">
               <div class="space-y-2.5">
-                <div class="kpi-l">Available Budget</div>
                 <label class="fund-pill">
-                  <input id="inpBudget" type="text" inputmode="numeric" autocomplete="off" placeholder="무제한" aria-label="보유 자본 (aUEC)" />
+                  <input id="inpBudget" type="text" inputmode="numeric" autocomplete="off" placeholder="" aria-label="보유 자본 (aUEC), 비우면 무제한" />
                   <span class="fund-cap">aUEC</span>
                 </label>
               </div>
@@ -424,10 +413,10 @@
           </section>
         </div>
 
-        <!-- [04] 조건 매칭 무역 루트 -->
+        <!-- [04] 무역 루트 -->
         <section class="elb" style="--a:var(--orange)">
           <div class="elb-side"><div class="elb-seg s1">04</div><div class="elb-seg s2">RTE</div><div class="elb-seg s3"></div></div>
-          <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">조건 매칭 무역 루트 <span id="rtCount" class="bdg mono !text-[#9CCBEA] !border-[#363A46]">0건</span></h2></div>
+          <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">무역 루트</h2></div>
           <div class="elb-body">
             <div class="flex flex-wrap items-center gap-2 mb-2">
               <input id="inpSearch" type="text" placeholder="화물·터미널 검색 (헬륨, 꽃가루, Levski...)" class="lc-inp !h-[30px] flex-1 min-w-[200px] !text-xs" />
@@ -615,7 +604,7 @@
       if (/stanton gateway/i.test(nm)) return `Stanton Gateway (${sys || 'Pyro'})`;
       if (/nyx gateway/i.test(nm)) return `Nyx Gateway (${sys || 'Stanton'})`;
       if (/terra gateway/i.test(nm)) return `Terra Gateway (${sys || 'Stanton'})`;
-      return nm;
+      return stripAdmin(nm) || nm;
     }
     function resolveAnchor(term) {
       const s = `${term.dispName} ${term.planet || ''} ${term.moon || ''} ${term.station || ''}`.toLowerCase();
@@ -730,7 +719,7 @@
       } catch (_) {
         bdg.textContent = '연결 지연 — 우측 동기화 재시도';
         bdg.style.color = '#E0643B';
-        ['kpiCap', 'kpiCph', 'kpiBest'].forEach(id => { $(id).textContent = '—'; });
+        ['kpiCap', 'kpiMargin', 'kpiBest'].forEach(id => { $(id).textContent = '—'; });
         $('kpiBestFoot').textContent = 'UEX 연결 지연';
         $('routeList').innerHTML = `<div class="p-8 text-center text-xs text-[#8A90A2]">UEX 서버 응답이 지연되었습니다. 우측 상단 <b class="text-[#9CCBEA]">[⟳ 동기화]</b> 버튼을 눌러 다시 연결해 주세요.</div>`;
       }
@@ -903,28 +892,21 @@
       // 판매 수요가 확인된 루트만 대상 (미확인 루트는 전량 판매를 가정한 값이라 KPI에서 제외)
       const known = ST.routes.filter(r => r.demandKnown);
       const best = known.reduce((m, r) => (!m || r.profit > m.profit ? r : m), null);
-      const fast = known.reduce((m, r) => (!m || r.cph > m.cph ? r : m), null);
       $('kpiCap').innerHTML = best ? kpiNum(best.loadScu * best.buyUnit) : '—';
       $('kpiCapFoot').textContent = best ? `ROI ${best.roi.toFixed(0)}% · ${fmt(best.loadScu)} SCU 매입` : '최고 순수익 루트 매입비';
       $('kpiTarget').innerHTML = kpiNum(getTargetScu());
       $('kpiTargetFoot').textContent = ST.manualScu > 0 ? 'SCU · 수동 지정' : `SCU · ${sh.name}`;
-      if (fast) {
-        const m = Math.floor(fast.estMin), s = String(Math.round((fast.estMin - m) * 60)).padStart(2, '0');
-        $('kpiCph').innerHTML = kpiNum(fast.cph, true);
-        $('kpiCphFoot').textContent = `${fast.comm.kr} · ${m}:${s} · aUEC / hr`;
-      } else {
-        $('kpiCph').textContent = '—';
-        $('kpiCphFoot').textContent = 'aUEC / hr';
-      }
+      // 최고 순수익 루트의 SCU당 마진 (매각가 − 매입가, 시세 그대로라 어림값 아님)
+      $('kpiMargin').innerHTML = best ? `${kpiNum(best.unitMargin, true)}<span class="kpi-u">aUEC</span>` : '—';
+      $('kpiMarginFoot').textContent = best ? `${best.comm.kr} · ${fmt(best.buyUnit)} → ${fmt(best.sellUnit)} · aUEC / SCU` : 'aUEC / SCU';
       $('kpiBest').innerHTML = best ? kpiNum(best.profit, true) : '—';
       $('kpiBestFoot').textContent = best ? `${best.comm.kr} · ${fmt(best.soldScu)} SCU 판매${best.loadScu < best.desired ? ' (한도)' : ''}` : 'aUEC / 1회';
     }
 
-    // 터미널 표시 이름: 앞에 붙은 "Admin - " 를 뒤로 보냄 (예: "Admin - ARC-L1" → "ARC-L1 · Admin")
+    // 터미널 표시 이름: "Admin" 글자를 뺌 (예: "Admin - ARC-L1" → "ARC-L1")
+    const stripAdmin = n => String(n || '').replace(/^\s*admin\s*[-–·:]\s*/i, '').replace(/\s*[-–·:]\s*admin\s*$/i, '').replace(/\badmin\b\s*/ig, '').replace(/\s{2,}/g, ' ').trim();
     function termLabel(t) {
-      const n = String(t.rawName || t.dispName || '').trim();
-      const m = n.match(/^admin\s*-\s*(.+)$/i);
-      return m ? `${m[1]} · Admin` : n;
+      return stripAdmin(t.rawName || t.dispName) || String(t.rawName || t.dispName || '').trim();
     }
     const kindBdg = t => `<span class="bdg mr-1" style="color:${KIND[t.kind].c};border-color:${KIND[t.kind].c}">${kindIcon(t.kind)} ${KIND[t.kind].label}</span>`;
 
@@ -936,7 +918,6 @@
     }
 
     function renderRoutes() {
-      $('rtCount').textContent = `${ST.routes.length}건`;
       const el = $('routeList');
       if (!ST.routes.length) {
         el.innerHTML = `<div class="p-8 text-center text-xs text-[#8A90A2]">조건에 일치하는 실시간 무역 루트가 없습니다. 필터를 완화해 보세요.</div>`;
@@ -971,7 +952,6 @@
             <div class="col-span-1 text-right mono text-xs">${m}:${s}${r.tB.sys !== r.tS.sys ? '<div class="text-[10px] text-[#B7AEDC] muted">◇ JUMP</div>' : ''}</div>
             <div class="col-span-2 text-right mono">
               <div class="text-sm font-bold ${sel ? '' : (r.profit >= 0 ? 'text-[#2FBF71]' : 'text-[#E0643B]')}">${r.profit >= 0 ? '+' : ''}${fmt(r.profit)}</div>
-              <div class="text-[11px] text-[#8A90A2] muted">+${fmt(r.cph)}/hr</div>
             </div>
           </div>
           ${sel ? `<div class="mt-2 pt-2 border-t border-[#000000]/30 space-y-1.5 text-xs mono font-semibold">
@@ -1343,7 +1323,10 @@
 
       $('selShip').onchange = e => { ST.shipIdx = Number(e.target.value); ST.manualScu = 0; $('inpScu').value = ''; updateShipUI(); computeRoutes(); };
       $('selQt').onchange = e => { ST.qtSpeed = Number(e.target.value); drawShip(); computeRoutes(); };
-      $('inpScu').oninput = e => { ST.manualScu = Math.max(0, Number(e.target.value || 0)); $('kpiScu').innerHTML = `${kpiNum(getTargetScu())} SCU`; computeRoutes(); };
+      $('inpScu').oninput = e => {
+        const n = Number(e.target.value.replace(/[^0-9]/g, '').slice(0, 5) || 0);
+        e.target.value = n ? n.toLocaleString('en-US') : '';
+        ST.manualScu = n; $('kpiScu').innerHTML = `${kpiNum(getTargetScu())} SCU`; computeRoutes(); };
       $('inpBudget').oninput = e => {
         // 숫자만 받아서 쉼표를 넣어 보여 줌
         const n = Number(e.target.value.replace(/[^0-9]/g, '').slice(0, 12) || 0);
@@ -1368,7 +1351,6 @@
         $('selFromSys').value = ''; $('selToSys').value = ''; populateTermDropdowns(); computeRoutes(); fitSelection();
       };
       $('btnSync').onclick = () => syncUEX(true);
-      $('btnGear').onclick = () => $('gearDrawer').classList.toggle('hidden');
       $('btnAdv').onclick = () => $('advDrawer').classList.toggle('hidden');
       $('btnRefit').onclick = () => fitSelection();
 
@@ -1391,8 +1373,6 @@
         populateTermDropdowns(); computeRoutes();
       }));
       bindSeg('routeClassBar', d => { ST.routeClass = d.rc; computeRoutes(); });
-      bindSeg('tuneBar', d => { ST.tune = Number(d.tn); computeRoutes(); });
-      bindSeg('loadBar', d => { ST.loadMode = d.ld; computeRoutes(); });
       bindSeg('sortBar', d => { ST.sort = d.s; computeRoutes(); });
       bindSeg('fullOnlyBar', d => { ST.fullOnly = d.fo === '1'; computeRoutes(); });
       bindSeg('capModeBar', d => { ST.capMode = d.cm; computeRoutes(); });
