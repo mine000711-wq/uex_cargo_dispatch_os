@@ -178,6 +178,12 @@
     .shp-svg { display: block; width: 100%; height: auto; max-height: 320px; margin: 8px 0 6px; }
     .shp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .shp-pill { display: inline-flex; align-items: center; justify-content: flex-end; height: 26px; min-width: 96px; padding: 0 14px; border-radius: 13px; color: #000; font: 500 14px/1 'Antonio', sans-serif; letter-spacing: .06em; }
+    .shp-qt { position: relative; display: inline-flex; height: 26px; }
+    .shp-qt-sel { appearance: none; height: 26px; border: 0; border-radius: 13px; background: var(--salmon); color: #000; padding: 0 30px 0 14px; font: 500 14px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .05em; cursor: pointer; outline: none; }
+    .shp-qt-sel:hover { filter: brightness(1.1); }
+    .shp-qt-sel:focus-visible { box-shadow: 0 0 0 2px #FFFFFF; }
+    .shp-qt-sel option { background: #000; color: #F1F3F7; }
+    .shp-qt .dn { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); font-size: 9px; color: #000; pointer-events: none; }
     .shp-name { margin-left: auto; color: var(--amber); font-size: 24px; line-height: 1; letter-spacing: .08em; }
 
     /* 3단 LCARS 드롭다운 */
@@ -352,7 +358,7 @@
                 </div>
                 <span class="kpi-l">Target</span>
                 <input id="inpScu" type="number" min="1" max="9999" placeholder="수동" class="lc-inp w-24 text-right !h-[38px]" />
-                <button id="btnGear" class="sp-btn" style="--bc:var(--gray)"><span class="l">⚙</span><span class="r"><span class="sc-r">퀀텀·선적 ▾</span></span></button>
+                <button id="btnGear" class="sp-btn" style="--bc:var(--gray)"><span class="l">⚙</span><span class="r"><span class="sc-r">튜닝·선적 ▾</span></span></button>
               </div>
               <!-- 측면 화물 도식: 위 = 함선 등급 타이틀, 흰 지시선 = 화물칸 위치, 아래 오른쪽 = 함선 이름 -->
               <div class="shp-sch">
@@ -361,18 +367,13 @@
                 <div class="shp-foot">
                   <span id="kpiScu" class="shp-pill" style="background:var(--sky)">2,204 SCU</span>
                   <span id="kpiBox" class="shp-pill" style="background:#B7AEDC">32 SCU MAX</span>
-                  <span id="shpQt" class="shp-pill" style="background:var(--salmon)">S3 QT</span>
+                  <label class="shp-qt" title="퀀텀 드라이브"><select id="selQt" class="shp-qt-sel" aria-label="퀀텀 드라이브"></select><span class="dn">▼</span></label>
                   <span id="shpName" class="shp-name ant"></span>
                 </div>
               </div>
-              <!-- 접이식 퀀텀·선적 설정 서랍 -->
+              <!-- 접이식 튜닝·선적 설정 서랍 -->
               <div id="gearDrawer" class="hidden mt-3 pnl space-y-2.5">
-                <div class="kpi-l !text-[#9CCBEA]">Quantum · Loading</div>
-                <div class="lc-dd !h-9" style="--bc:var(--sky)">
-                  <span class="lc-dd-cap"></span>
-                  <select id="selQt" class="lc-dd-sel !text-xs"></select>
-                  <span class="lc-dd-arr">▼</span>
-                </div>
+                <div class="kpi-l !text-[#9CCBEA]">Tuning · Loading</div>
                 <div class="flex flex-wrap items-center gap-2">
                   <div class="seg-bar !h-7" style="--bc:var(--sky)" id="tuneBar">
                     <button class="seg-btn !h-7 !text-xs on" data-tn="1"><span class="sc-c">튜닝 0%</span></button>
@@ -1217,6 +1218,15 @@
         h += `<path d="M${ax} ${ay} V${ly} H${lx}" fill="none" stroke="#FFFFFF" stroke-width="1.6"/><circle cx="${ax}" cy="${ay}" r="4" fill="#FFFFFF"/>`;
         h += `<text x="${right ? lx + 8 : lx - 8}" y="${ly + 5}" text-anchor="${right ? 'start' : 'end'}" fill="#FFFFFF" font-family="Antonio,sans-serif" font-size="17" letter-spacing="1.4">${b.label.toUpperCase()} · ${fmt(share)} SCU</text>`;
       });
+      // 퀀텀 드라이브: 흰 지시선을 아래로 내려 화물칸 라벨보다 한 줄 아래에 표시
+      if (art.qt) {
+        const qx = (1 - art.qt.x) * W, qy = art.qt.y * H, qly = H + 56;
+        const drv = (QT_DRIVES[sh.qt] || []).find(d => d[1] === ST.qtSpeed);
+        const drvName = drv ? drv[0].split(' (')[0] : sh.qt;
+        h += `<circle cx="${qx}" cy="${qy}" r="9" fill="none" stroke="#FFFFFF" stroke-width="1.4"/><circle cx="${qx}" cy="${qy}" r="3.5" fill="#FFFFFF"/>`;
+        h += `<path d="M${qx} ${qy + 9} V${qly} H${qx + 130}" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>`;
+        h += `<text x="${qx + 138}" y="${qly + 5}" fill="#FFFFFF" font-family="Antonio,sans-serif" font-size="17" letter-spacing="1.4">QUANTUM DRIVE · ${sh.qt} ${drvName.toUpperCase()} · ${ST.qtSpeed} MM/S</text>`;
+      }
       // 오른쪽 눈금자
       for (let t = 0; t <= 6; t++) {
         const ty = (H / 6) * t;
@@ -1230,9 +1240,8 @@
       $('kpiScu').innerHTML = `${kpiNum(getTargetScu())} SCU`;
       $('kpiBox').textContent = `${sh.box} SCU MAX`;
       const list = QT_DRIVES[sh.qt] || QT_DRIVES.S3;
-      $('selQt').innerHTML = list.map(([nm, sp]) => `<option value="${sp}">${sh.qt} ${nm} — ${sp} Mm/s</option>`).join('');
+      $('selQt').innerHTML = list.map(([nm, sp]) => `<option value="${sp}">${sh.qt} QT · ${nm} · ${sp}</option>`).join('');
       ST.qtSpeed = Number($('selQt').value);
-      $('shpQt').textContent = `${sh.qt} QT ${ST.qtSpeed}`;
       drawShip();
     }
 
@@ -1245,7 +1254,7 @@
       $('kpiTargetFoot').textContent = `SCU · ${SHIPS[0].name}`;
 
       $('selShip').onchange = e => { ST.shipIdx = Number(e.target.value); ST.manualScu = 0; $('inpScu').value = ''; updateShipUI(); computeRoutes(); };
-      $('selQt').onchange = e => { ST.qtSpeed = Number(e.target.value); $('shpQt').textContent = `${SHIPS[ST.shipIdx].qt} QT ${ST.qtSpeed}`; drawShip(); computeRoutes(); };
+      $('selQt').onchange = e => { ST.qtSpeed = Number(e.target.value); drawShip(); computeRoutes(); };
       $('inpScu').oninput = e => { ST.manualScu = Math.max(0, Number(e.target.value || 0)); $('kpiScu').innerHTML = `${kpiNum(getTargetScu())} SCU`; computeRoutes(); };
       $('inpBudget').oninput = e => { ST.budget = Math.max(0, Number(e.target.value || 0)); document.querySelectorAll('#budgetBar .seg-btn').forEach(b => b.classList.remove('on')); computeRoutes(); };
       $('inpSearch').oninput = e => { ST.search = e.target.value; computeRoutes(); };
