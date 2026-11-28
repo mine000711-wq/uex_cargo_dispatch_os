@@ -104,19 +104,22 @@
     /* 출발지 ↔ 목적지: 좌우로 마주 보는 브래킷 프레임 (사이드바 = 성계 버튼) */
     .ant { font-family: 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
     .od-lbl { font: 600 14px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; text-transform: uppercase; }
-    .m-row { display: grid; grid-template-columns: minmax(0,1fr) 140px minmax(0,1fr); align-items: stretch; }
-    .m-frame { --side: 80px; display: grid; grid-template-rows: 14px 1fr 9px; }
+    .m-row { display: grid; grid-template-columns: minmax(0,1fr) 86px minmax(0,1fr); align-items: stretch; }
+    .m-frame { --side: 112px; display: grid; grid-template-rows: 14px 1fr 9px; }
     .m-from { grid-template-columns: var(--side) minmax(0,1fr); }
     .m-to { grid-template-columns: minmax(0,1fr) var(--side); }
     .m-side { grid-row: 1 / 4; display: flex; flex-direction: column; gap: 3px; }
+    
     .m-from .m-side { grid-column: 1; } .m-to .m-side { grid-column: 2; }
-    .m-btn { flex: 1; min-height: 34px; border: 0; cursor: pointer; background: var(--gray-dk); color: #9AA1B2; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; padding: 0 8px 4px; font-size: 14px; line-height: 1.05; transition: background .12s, color .12s; }
-    .m-btn small { font-size: 10px; opacity: .8; letter-spacing: .06em; }
-    .m-btn:hover { background: #454A58; }
-    .m-btn.on { background: var(--bc); color: #000; }
-    .m-from .m-btn:first-child { border-top-left-radius: 24px; } .m-from .m-btn:last-child { border-bottom-left-radius: 24px; }
-    .m-to .m-btn { align-items: flex-start; }
-    .m-to .m-btn:first-child { border-top-right-radius: 24px; } .m-to .m-btn:last-child { border-bottom-right-radius: 24px; }
+    .m-btn { flex: 1 1 0; min-height: 26px; border: 0; border-radius: 0; cursor: pointer; background: var(--bc); color: #000; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 9px 4px; font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; transition: background .12s; }
+    .m-to .m-btn { justify-content: flex-start; }
+    .m-btn:hover { filter: brightness(1.1); }
+    /* 선택된 칸만 밝은 톤으로 점등 (띠 색은 그대로 이어짐) */
+    .m-from .m-btn.on { background: #F7C4A6; } .m-to .m-btn.on { background: #F8DDB5; }
+    /* 버튼 위·아래는 띠 색 채움 칸이 엘보 모서리를 맡음 */
+    .m-fill { flex: 0 0 28px; background: var(--bc); }
+    .m-from .m-side > :first-child { border-top-left-radius: 24px; } .m-from .m-side > :last-child { border-bottom-left-radius: 24px; }
+    .m-to .m-side > :first-child { border-top-right-radius: 24px; } .m-to .m-side > :last-child { border-bottom-right-radius: 24px; }
     .m-top, .m-bot { display: flex; gap: 4px; }
     .m-from .m-top, .m-from .m-bot { grid-column: 2; } .m-to .m-top, .m-to .m-bot { grid-column: 1; }
     .m-top { grid-row: 1; } .m-bot { grid-row: 3; }
@@ -146,17 +149,22 @@
     .u1 .dn { flex: 0 0 32px; background: var(--bc); color: #000; display: flex; align-items: center; justify-content: center; font-size: 10px; border-radius: 0 17px 17px 0; pointer-events: none; }
 
     /* 가운데 연결부: 성계 내(줄어드는 세그먼트) · 성계 간(점프 게이트) · 미정(회색) */
-    .od-link { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 7px; padding: 0 8px; }
+    .od-link { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; padding: 0 2px; }
     /* 바 끝단 사선 컷: 위 바는 '\', 아래 바는 '/' (출발 끝단과 목적지 시작단이 같은 기울기로 마주 봄) */
     .cut-end-top { clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%); }
     .cut-end-bot { clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }
     .cut-start-top { clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%); }
     .cut-start-bot { clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%); }
+    /* 사선 컷 옆 얇은 평행선 (\\ · //): 음수 여백으로 컷 면에서 4px 떨어진 자리에 겹쳐 놓음 */
+    .tick-end-top, .tick-start-top { flex: 0 0 18px; clip-path: polygon(0 0, 4px 0, 100% 100%, calc(100% - 4px) 100%); }
+    .tick-end-bot, .tick-start-bot { flex: 0 0 12px; clip-path: polygon(9px 0, 12px 0, 3px 100%, 0 100%); }
+    .tick-end-top { margin-left: -14px; } .tick-end-bot { margin-left: -9px; }
+    .tick-start-top { margin-right: -14px; } .tick-start-bot { margin-right: -9px; }
     .od-segs { display: flex; align-items: center; gap: 4px; width: 100%; height: 16px; }
     .od-segs i { height: 16px; display: block; background: var(--salmon); }
     .od-segs.idle i { background: var(--gray-dk); }
     .od-gate { flex: 0 0 auto; height: 22px; padding: 0 8px; border-radius: 11px; background: #B7AEDC; color: #1E1440; display: flex; align-items: center; font-size: 12px; }
-    .od-cls { font-size: 12.5px; text-align: center; line-height: 1.35; white-space: nowrap; }
+    .od-cls { font-size: 11px; text-align: center; line-height: 1.3; white-space: nowrap; letter-spacing: .05em; }
     .pill-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 14px; border: 0; border-radius: 14px; background: var(--salmon); color: #000; font-size: 13px; font-weight: 600; cursor: pointer; }
     .pill-btn:hover { filter: brightness(1.12); }
 
@@ -279,8 +287,8 @@
           <select id="selToSys" class="hidden" aria-hidden="true"><option value=""></option><option value="Stanton"></option><option value="Pyro"></option><option value="Nyx"></option></select>
           <div class="m-row">
             <div class="m-frame m-from" style="--bc:var(--orange)">
-              <div class="m-side"><button class="m-btn ant" data-side="from" data-sys="Stanton">Stanton<small>01-4471</small></button><button class="m-btn ant" data-side="from" data-sys="Pyro">Pyro<small>02-1138</small></button><button class="m-btn ant" data-side="from" data-sys="Nyx">Nyx<small>03-0629</small></button></div>
-              <div class="m-top"><i style="flex:1"></i><i class="cut-end-top" style="flex:0 0 22%;background:var(--salmon)"></i></div>
+              <div class="m-side"><span class="m-fill"></span><button class="m-btn ant" data-side="from" data-sys="Stanton">Stanton</button><button class="m-btn ant" data-side="from" data-sys="Pyro">Pyro</button><button class="m-btn ant" data-side="from" data-sys="Nyx">Nyx</button><span class="m-fill"></span></div>
+              <div class="m-top"><i style="flex:1"></i><i class="cut-end-top" style="flex:0 0 22%;background:var(--salmon)"></i><i class="tick-end-top" style="background:var(--salmon)"></i></div>
               <div class="m-body">
                 <div class="m-hd"><span class="od-lbl" style="color:var(--orange)">01 · Buy Origin 출발</span><span id="fromCnt" class="cnt">3개 성계</span></div>
                 <div class="u1">
@@ -289,15 +297,15 @@
                 </div>
                 <div id="fromInfo" class="readout"></div>
               </div>
-              <div class="m-bot"><i class="cut-end-bot" style="flex:1"></i></div>
+              <div class="m-bot"><i class="cut-end-bot" style="flex:1"></i><i class="tick-end-bot"></i></div>
             </div>
             <div class="od-link">
               <div id="odLinkVis" class="flex flex-col items-center gap-1.5"></div>
               <button id="btnSwap" class="pill-btn">⇄ 교차</button>
             </div>
             <div class="m-frame m-to" style="--bc:var(--amber)">
-              <div class="m-side"><button class="m-btn ant" data-side="to" data-sys="Stanton">Stanton<small>01-4471</small></button><button class="m-btn ant" data-side="to" data-sys="Pyro">Pyro<small>02-1138</small></button><button class="m-btn ant" data-side="to" data-sys="Nyx">Nyx<small>03-0629</small></button></div>
-              <div class="m-top"><i class="cut-start-top" style="flex:0 0 22%;background:var(--salmon)"></i><i style="flex:1"></i></div>
+              <div class="m-side"><span class="m-fill"></span><button class="m-btn ant" data-side="to" data-sys="Stanton">Stanton</button><button class="m-btn ant" data-side="to" data-sys="Pyro">Pyro</button><button class="m-btn ant" data-side="to" data-sys="Nyx">Nyx</button><span class="m-fill"></span></div>
+              <div class="m-top"><i class="tick-start-top" style="background:var(--salmon)"></i><i class="cut-start-top" style="flex:0 0 22%;background:var(--salmon)"></i><i style="flex:1"></i></div>
               <div class="m-body">
                 <div class="m-hd"><span id="toCnt" class="cnt">전체 열림</span><span class="od-lbl" style="color:var(--amber)">02 · Sell Dest 목적지</span></div>
                 <div class="u1">
@@ -306,7 +314,7 @@
                 </div>
                 <div id="toInfo" class="readout justify-end"></div>
               </div>
-              <div class="m-bot"><i class="cut-start-bot" style="flex:1"></i></div>
+              <div class="m-bot"><i class="tick-start-bot"></i><i class="cut-start-bot" style="flex:1"></i></div>
             </div>
           </div>
         </div>
@@ -689,7 +697,12 @@
       const fill = (el, sys, kinds, cur, def) => {
         const inSys = list.filter(t => !sys || t.sys === sys);
         const arr = inSys.filter(t => kinds.has(t.kind));
-        el.innerHTML = `<option value="">${def} (${arr.length}곳)</option>` + arr.map(t => `<option value="${t.id}">${KIND[t.kind].g} [${t.sys}] ${t.dispName}${t.rawName !== t.dispName ? ' · ' + t.rawName : ''}</option>`).join('');
+        const opt = t => `<option value="${t.id}">${KIND[t.kind].g} ${termLabel(t)}</option>`;
+        const sorted = arr.slice().sort((a, b) => a.sys.localeCompare(b.sys) || termLabel(a).localeCompare(termLabel(b)));
+        const body = sys
+          ? sorted.map(opt).join('')
+          : ['Stanton', 'Pyro', 'Nyx'].map(g => { const xs = sorted.filter(t => t.sys === g); return xs.length ? `<optgroup label="${g}">${xs.map(opt).join('')}</optgroup>` : ''; }).join('');
+        el.innerHTML = `<option value="">${def} (${arr.length}곳)</option>` + body;
         el.value = cur && arr.some(t => String(t.id) === String(cur)) ? cur : '';
         return { inSys, arr };
       };
@@ -859,6 +872,12 @@
       $('kpiBestFoot').textContent = best ? `${best.comm.kr} · ${fmt(best.soldScu)} SCU 판매${best.loadScu < best.desired ? ' (한도)' : ''}` : 'aUEC / 1회';
     }
 
+    // 터미널 표시 이름: 앞에 붙은 "Admin - " 를 뒤로 보냄 (예: "Admin - ARC-L1" → "ARC-L1 · Admin")
+    function termLabel(t) {
+      const n = String(t.rawName || t.dispName || '').trim();
+      const m = n.match(/^admin\s*-\s*(.+)$/i);
+      return m ? `${m[1]} · Admin` : n;
+    }
     const kindBdg = t => `<span class="bdg mr-1" style="color:${KIND[t.kind].c};border-color:${KIND[t.kind].c}">${KIND[t.kind].g} ${KIND[t.kind].label}</span>`;
 
     function boxSplit(scu, maxBox) {
@@ -897,8 +916,8 @@
               <div class="mt-1">${badge}</div>
             </div>
             <div class="col-span-4 min-w-0 space-y-1 text-xs">
-              <div class="truncate">${kindBdg(r.tB)}<span class="font-semibold">${r.tB.dispName}</span></div>
-              <div class="truncate text-[#C9CDD6] muted">↳ ${kindBdg(r.tS)}<span>${r.tS.dispName}</span></div>
+              <div class="truncate">${kindBdg(r.tB)}<span class="font-semibold">${termLabel(r.tB)}</span></div>
+              <div class="truncate text-[#C9CDD6] muted">↳ ${kindBdg(r.tS)}<span>${termLabel(r.tS)}</span></div>
             </div>
             <div class="col-span-2 text-right mono text-xs space-y-0.5">
               <div class="${r.stock < r.targetScu ? 'text-[#E39D55]' : ''} muted">재고 ${fmt(r.stock)}</div>
