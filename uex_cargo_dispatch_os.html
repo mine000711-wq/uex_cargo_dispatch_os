@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UEX // CARGO DISPATCH OS</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="ship_art.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;500&family=Black+Han+Sans&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <style>
     @font-face {
       font-family: 'S-CoreDream';
@@ -29,175 +30,359 @@
       src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-7ExtraBold.woff') format('woff');
       font-weight: 700; font-display: swap;
     }
+
+    /* ── LCARS 팔레트: 회색 프레임이 주도하고 주황·하늘색은 포인트로만 ── */
     :root {
-      --bg: #070A0F; --in: #0F141D; --sub: #151C28; --line: #222E42;
-      --terra: #D9633B; --cyan: #4AA8D8; --amber: #D89A52; --slate: #5E7288; --ok: #46B886;
+      --bg: #000000; --panel: #000000; --field: #000000; --field2: #000000; --line: #2A2E38;
+      --gray: #5C6272; --gray-lt: #8A90A2; --gray-dk: #363A46;
+      --orange: #E0643B; --salmon: #E8876B; --amber: #E39D55; --sky: #9CCBEA; --blue: #4BA3E0;
+      --ok: #2FBF71; --red: #B83E28; --text: #E6E9EF; --muted: #8A90A2;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: #E8EEF5; font-family: 'S-CoreDream', sans-serif; overflow-x: hidden; }
-    .f-hd { font-family: 'Antonio', 'Black Han Sans', sans-serif; font-weight: 400; letter-spacing: 0.03em; paint-order: stroke fill; -webkit-text-stroke: 0.5px #0F141D; line-height: 1.1; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: 'S-CoreDream', sans-serif; overflow-x: hidden; }
+    .f-hd { font-family: 'Antonio', 'S-CoreDream', sans-serif; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.05; }
     .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
-    .sc-l, .sc-c, .sc-r { display: inline-block; transform: scaleX(0.75); white-space: nowrap; font-weight: 600; line-height: 1.15; }
+    .sc-l, .sc-c, .sc-r { display: inline-block; transform: scaleX(0.8); white-space: nowrap; font-weight: 600; line-height: 1.15; }
     .sc-l { transform-origin: left center; } .sc-c { transform-origin: center center; } .sc-r { transform-origin: right center; }
 
-    /* 사용자 일러스트 도면 정밀 구현: 동심원 C-브래킷 LCARS 섹션 프레임 */
-    .lcars-sec { background: var(--c); padding: 9px 0 3px 26px; border-radius: 18px 0 0 18px; }
-    .lcars-sec-in { background: var(--in); border-radius: 10px 0 0 10px; padding: 14px 16px; }
-    .sec-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; min-height: 28px; gap: 8px; flex-wrap: wrap; }
-    .sec-tw { display: flex; align-items: center; gap: 8px; }
-    .sec-dcap { width: 10px; height: 20px; border-radius: 10px 0 0 10px; background: var(--c); flex-shrink: 0; }
+    /* ── 상단 헤더 바 ── */
+    .hdr { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 10px; }
+    .hdr-cap { height: 40px; width: 92px; background: var(--orange); border-radius: 20px 0 0 20px; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 10px 3px; color: #000; font: 600 15px/1 'Antonio', sans-serif; letter-spacing: .08em; }
+    .hdr-bar { height: 14px; background: var(--gray); }
+    .hdr-bar.short { flex: 0 0 36px; }
+    .hdr-bar.grow { flex: 1 1 40px; min-width: 24px; }
+    .hdr-title { margin: 0; padding: 0 6px; font: 500 34px/1 'Antonio', sans-serif; letter-spacing: .06em; color: var(--orange); white-space: nowrap; }
+    .hdr-ctrl { display: flex; align-items: center; gap: 5px; }
+    .hdr-end { width: 36px; height: 14px; background: var(--sky); border-radius: 0 7px 7px 0; }
 
-    /* 3단 LCARS 드롭다운 래퍼 (40px) */
-    .lc-dd { display: flex; align-items: stretch; height: 40px; gap: 3px; width: 100%; }
-    .lc-dd-cap { width: 14px; border-radius: 20px 0 0 20px; background: var(--bc, var(--terra)); flex-shrink: 0; }
-    .lc-dd-sel { flex: 1; min-width: 0; background: var(--sub); border: 1px solid var(--line); color: #F1F5F9; padding: 0 10px; font-family: 'S-CoreDream', sans-serif; font-weight: 600; font-size: 13px; appearance: none; outline: none; cursor: pointer; }
-    .lc-dd-sel:focus { border-color: var(--bc, var(--terra)); }
-    .lc-dd-arr { width: 34px; border-radius: 0 20px 20px 0; background: var(--bc, var(--terra)); color: #070A0F; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; pointer-events: none; flex-shrink: 0; }
+    /* 그룹 라벨 (▮▮▮ DASHBOARD 스타일) */
+    .grp-lbl { display: flex; align-items: center; gap: 3px; margin: 4px 0 6px 2px; font: 500 13px/1 'Antonio', sans-serif; letter-spacing: .28em; color: var(--gray-lt); text-transform: uppercase; }
+    .grp-lbl i { width: 3px; height: 12px; background: var(--gray); display: inline-block; }
+    .grp-lbl i:last-of-type { margin-right: 8px; }
 
-    /* LCARS 스플릿 & 세그먼트 캡슐 버튼 (32px) */
-    .sp-btn { display: inline-flex; align-items: stretch; height: 32px; gap: 3px; cursor: pointer; user-select: none; border: none; background: transparent; padding: 0; }
-    .sp-btn .l { background: var(--bc, var(--slate)); color: #070A0F; border-radius: 16px 0 0 16px; padding: 0 9px; display: flex; align-items: center; font-weight: 700; font-size: 12px; }
-    .sp-btn .r { background: var(--sub); color: #E2E8F0; border: 1px solid var(--line); border-radius: 0 16px 16px 0; padding: 0 12px; display: flex; align-items: center; font-size: 13px; transition: background .15s; }
-    .sp-btn:hover .r { background: #1D2636; border-color: var(--bc, var(--slate)); }
+    /* ── KPI 카드 ── */
+    .kpi { display: grid; grid-template-columns: minmax(0, 1fr) 30px; grid-template-rows: 1fr auto; background: var(--field2); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; min-height: 86px; }
+    .kpi-main { padding: 8px 10px 6px; min-width: 0; }
+    .kpi-l { font: 500 11px/1.2 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--gray-lt); }
+    .kpi-v { font: 500 30px/1.1 'Antonio', sans-serif; letter-spacing: .02em; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cm { font-family: 'S-CoreDream', Arial, sans-serif; font-weight: 600; margin: 0 0.04em; }
+    .kpi-side { grid-row: 1 / 3; grid-column: 2; background: var(--gray-dk); }
+    .kpi-foot { grid-column: 1; background: var(--gray-dk); padding: 3px 10px; font: 500 11px/1.3 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #C9CDD6; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi.hot { background: var(--orange); border-color: var(--orange); color: #000; }
+    .kpi.hot .kpi-l { color: #3A1206; }
+    .kpi.hot .kpi-side { background: #B54A27; }
+    .kpi.hot .kpi-foot { background: #B54A27; color: #1E0802; }
 
-    .seg-bar { display: inline-flex; height: 32px; gap: 2px; background: #070A0F; border-radius: 16px; overflow: hidden; }
-    .seg-btn { height: 32px; padding: 0 11px; background: var(--sub); color: #94A3B8; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; transition: .12s; }
-    .seg-btn:first-child { border-radius: 16px 0 0 16px; padding-left: 13px; }
-    .seg-btn:last-child { border-radius: 0 16px 16px 0; padding-right: 13px; }
-    .seg-btn.on { background: var(--bc, var(--cyan)); color: #070A0F; font-weight: 700; }
+    /* ── LCARS 엘보 프레임: 사이드바 + 상단 바 + 하단 바, 안쪽 오목 모서리 ── */
+    .elb { --sw: 64px; --th: 18px; --bh: 10px; --r: 30px; --ir: 16px; --f: var(--gray); --a: var(--orange);
+      display: grid; grid-template-columns: var(--sw) minmax(0, 1fr); grid-template-rows: var(--th) 1fr var(--bh); }
+    .elb.narrow { --sw: 44px; --r: 24px; }
+    .elb-side { grid-column: 1; grid-row: 1 / 4; display: flex; flex-direction: column; gap: 3px; }
+    .elb-seg { background: var(--f); display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 7px 4px; color: #000; font: 600 11px/1 'Antonio', sans-serif; letter-spacing: .06em; overflow: hidden; }
+    .elb-seg.s1 { flex: 1 1 auto; min-height: 44px; border-top-left-radius: var(--r); }
+    .elb-seg.s2 { flex: 0 0 auto; min-height: 34px; background: var(--a); }
+    .elb-seg.s3 { flex: 0 0 34px; border-bottom-left-radius: var(--r); }
+    .elb-top, .elb-bot { grid-column: 2; display: flex; gap: 4px; min-width: 0; }
+    .elb-top { grid-row: 1; align-items: stretch; }
+    .elb-bot { grid-row: 3; }
+    .elb-bar { background: var(--f); }
+    .elb-bar.short { flex: 0 0 18px; }
+    .elb-bar.grow { flex: 1 1 auto; min-width: 12px; }
+    .elb-bar.acc { background: var(--a); flex: 0 0 22%; }
+    .elb-cap { flex: 0 0 26px; background: var(--a); border-radius: 0 9px 9px 0; }
+    .elb-bot .elb-cap { border-radius: 0 5px 5px 0; }
+    .elb-title { position: relative; z-index: 1; margin: 0; padding: 0 2px 0 10px; display: flex; align-items: center; gap: 8px; font: 500 23px/var(--th) 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--a); white-space: nowrap; }
+    .elb-body { grid-column: 2; grid-row: 2; position: relative; background: var(--bg); padding: 14px 2px 14px calc(var(--ir) + 2px); min-width: 0; }
+    .elb-body::before, .elb-body::after { content: ''; position: absolute; left: 0; width: var(--ir); height: var(--ir); pointer-events: none; }
+    .elb-body::before { top: 0; background: radial-gradient(circle at 100% 100%, transparent calc(var(--ir) - 0.5px), var(--f) var(--ir)); }
+    .elb-body::after { bottom: 0; background: radial-gradient(circle at 100% 0, transparent calc(var(--ir) - 0.5px), var(--f) var(--ir)); }
 
-    .lc-inp { height: 40px; background: var(--sub); border: 1px solid var(--line); color: #F8FAFC; padding: 0 12px; border-radius: 8px; outline: none; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+    /* 라벨 블록: 색 사각형 안 우측 정렬 텍스트 */
+    .tag { display: inline-flex; align-items: center; justify-content: flex-end; height: 22px; min-width: 150px; padding: 0 9px; background: var(--a); color: #000; font: 600 12px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    .tag-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tag-row .cnt { font: 500 12px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; color: var(--gray-lt); }
+
+    /* 출발지 ↔ 목적지: 좌우로 마주 보는 브래킷 프레임 (사이드바 = 성계 버튼) */
+    .ant { font-family: 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    .od-lbl { font: 600 14px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+    .m-row { display: grid; grid-template-columns: minmax(0,1fr) 86px minmax(0,1fr); align-items: stretch; }
+    .m-frame { --side: 112px; display: grid; grid-template-rows: 14px 1fr 9px; }
+    .m-from { grid-template-columns: var(--side) minmax(0,1fr); }
+    .m-to { grid-template-columns: minmax(0,1fr) var(--side); }
+    .m-side { grid-row: 1 / 4; display: flex; flex-direction: column; gap: 3px; }
+    
+    .m-from .m-side { grid-column: 1; } .m-to .m-side { grid-column: 2; }
+    .m-btn { flex: 1 1 0; min-height: 26px; border: 0; border-radius: 0; cursor: pointer; background: var(--bc); color: #000; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 9px 4px; font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; transition: background .12s; }
+    .m-to .m-btn { justify-content: flex-start; }
+    .m-btn:hover { filter: brightness(1.1); }
+    /* 선택된 칸만 밝은 톤으로 점등 (띠 색은 그대로 이어짐) */
+    .m-from .m-btn.on { background: #F7C4A6; } .m-to .m-btn.on { background: #F8DDB5; }
+    /* 버튼 위·아래는 띠 색 채움 칸이 엘보 모서리를 맡음 */
+    .m-fill { flex: 0 0 28px; background: var(--bc); }
+    .m-from .m-side > :first-child { border-top-left-radius: 24px; } .m-from .m-side > :last-child { border-bottom-left-radius: 24px; }
+    .m-to .m-side > :first-child { border-top-right-radius: 24px; } .m-to .m-side > :last-child { border-bottom-right-radius: 24px; }
+    .m-top, .m-bot { display: flex; gap: 4px; }
+    .m-from .m-top, .m-from .m-bot { grid-column: 2; } .m-to .m-top, .m-to .m-bot { grid-column: 1; }
+    .m-top { grid-row: 1; } .m-bot { grid-row: 3; }
+    .m-top i, .m-bot i { background: var(--bc); display: block; }
+    .m-body { grid-row: 2; position: relative; padding: 12px 14px; min-width: 0; }
+    .m-from .m-body { grid-column: 2; } .m-to .m-body { grid-column: 1; }
+    .m-body::before, .m-body::after { content: ''; position: absolute; width: 14px; height: 14px; pointer-events: none; }
+    .m-from .m-body::before { left: 0; top: 0; background: radial-gradient(circle at 100% 100%, transparent 13.5px, var(--bc) 14px); }
+    .m-from .m-body::after { left: 0; bottom: 0; background: radial-gradient(circle at 100% 0, transparent 13.5px, var(--bc) 14px); }
+    .m-to .m-body::before { right: 0; top: 0; background: radial-gradient(circle at 0 100%, transparent 13.5px, var(--bc) 14px); }
+    .m-to .m-body::after { right: 0; bottom: 0; background: radial-gradient(circle at 0 0, transparent 13.5px, var(--bc) 14px); }
+    .m-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 9px; }
+    .readout { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; font-size: 12.5px; color: var(--gray-lt); }
+    .readout b { color: #E6E9EF; font-weight: 500; font-family: 'Antonio', sans-serif; font-size: 15px; letter-spacing: .04em; margin-left: 4px; }
+
+    /* U1 바 스택: 유형 버튼 줄과 터미널 입력이 같은 높이 · 같은 캡 · 3px 틈, 둥근 곳은 줄 양 끝만 */
+    .u1 { display: flex; flex-direction: column; gap: 3px; }
+    .u1 .row { display: flex; gap: 3px; height: 34px; }
+    .u1 .cap { flex: 0 0 26px; background: var(--bc); border-radius: 17px 0 0 17px; }
+    .u1 .seg { flex: 1; min-width: 0; border: 0; cursor: pointer; background: var(--gray-dk); color: #9AA1B2; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 8px 4px; font-size: 12.5px; line-height: 1; white-space: nowrap; overflow: hidden; transition: background .12s, color .12s; }
+    .u1 .seg:hover { background: #454A58; }
+    .u1 .seg.on { background: var(--bc); color: #000; }
+    .u1 .row.top .seg:last-child { border-radius: 0 17px 17px 0; }
+    .u1 .field { flex: 1; min-width: 0; appearance: none; background: #000; border: 0; box-shadow: inset 0 0 0 2px var(--bc); color: #F1F3F7; padding: 0 12px; font-family: 'S-CoreDream', sans-serif; font-size: 13px; font-weight: 600; outline: none; cursor: pointer; text-overflow: ellipsis; }
+    .u1 .field:focus { box-shadow: inset 0 0 0 2px #FFFFFF; }
+    .u1 .field option { background: #000; }
+    .u1 .dn { flex: 0 0 32px; background: var(--bc); color: #000; display: flex; align-items: center; justify-content: center; font-size: 10px; border-radius: 0 17px 17px 0; pointer-events: none; }
+
+    /* 가운데 연결부: 성계 내(줄어드는 세그먼트) · 성계 간(점프 게이트) · 미정(회색) */
+    .od-link { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; padding: 0 2px; }
+    /* 바 끝단 사선 컷: 위 바는 '\', 아래 바는 '/' (출발 끝단과 목적지 시작단이 같은 기울기로 마주 봄) */
+    .cut-end-top { clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%); }
+    .cut-end-bot { clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }
+    .cut-start-top { clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%); }
+    .cut-start-bot { clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%); }
+    /* 사선 컷 옆 얇은 평행선 (\\ · //): 음수 여백으로 컷 면에서 4px 떨어진 자리에 겹쳐 놓음 */
+    .tick-end-top, .tick-start-top { flex: 0 0 18px; clip-path: polygon(0 0, 4px 0, 100% 100%, calc(100% - 4px) 100%); }
+    .tick-end-bot, .tick-start-bot { flex: 0 0 12px; clip-path: polygon(9px 0, 12px 0, 3px 100%, 0 100%); }
+    .tick-end-top { margin-left: -14px; } .tick-end-bot { margin-left: -9px; }
+    .tick-start-top { margin-right: -14px; } .tick-start-bot { margin-right: -9px; }
+    .od-segs { display: flex; align-items: center; gap: 4px; width: 100%; height: 16px; }
+    .od-segs i { height: 16px; display: block; background: var(--salmon); }
+    .od-segs.idle i { background: var(--gray-dk); }
+    .od-gate { flex: 0 0 auto; height: 22px; padding: 0 8px; border-radius: 11px; background: #B7AEDC; color: #1E1440; display: flex; align-items: center; font-size: 12px; }
+    .od-cls { font-size: 11px; text-align: center; line-height: 1.3; white-space: nowrap; letter-spacing: .05em; }
+    .pill-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 14px; border: 0; border-radius: 14px; background: var(--salmon); color: #000; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .pill-btn:hover { filter: brightness(1.12); }
+
+    /* 운용 함선: 측면 화물 도식 */
+    .shp-sch { border: 1px solid var(--line); border-radius: 14px 4px 4px 4px; padding: 12px 16px 10px; }
+    .shp-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; }
+    .shp-data { display: grid; grid-template-columns: repeat(3, auto); gap: 1px 16px; font: 500 11.5px/1.35 'Antonio', sans-serif; letter-spacing: .06em; color: var(--amber); white-space: nowrap; }
+    .shp-data span:nth-child(3n) { color: var(--sky); }
+    .shp-class { color: var(--amber); font-size: 22px; line-height: 1; text-align: right; }
+    .shp-svg { display: block; width: 100%; height: auto; max-height: 320px; margin: 8px 0 6px; }
+    .shp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .shp-pill { display: inline-flex; align-items: center; justify-content: flex-end; height: 26px; min-width: 96px; padding: 0 14px; border-radius: 13px; color: #000; font: 500 14px/1 'Antonio', sans-serif; letter-spacing: .06em; }
+    .shp-qt { position: relative; display: inline-flex; height: 26px; }
+    .shp-qt-sel { appearance: none; height: 26px; border: 0; border-radius: 13px; background: var(--salmon); color: #000; padding: 0 30px 0 14px; font: 500 14px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .05em; cursor: pointer; outline: none; }
+    .shp-qt-sel:hover { filter: brightness(1.1); }
+    .shp-qt-sel:focus-visible { box-shadow: 0 0 0 2px #FFFFFF; }
+    .shp-qt-sel option { background: #000; color: #F1F3F7; }
+    .shp-qt .dn { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); font-size: 9px; color: #000; pointer-events: none; }
+    .shp-name { margin-left: auto; color: var(--amber); font-size: 24px; line-height: 1; letter-spacing: .08em; }
+
+    /* 3단 LCARS 드롭다운 */
+    .lc-dd { display: flex; align-items: stretch; height: 38px; gap: 3px; width: 100%; }
+    .lc-dd-cap { width: 12px; border-radius: 19px 0 0 19px; background: var(--bc, var(--gray)); flex-shrink: 0; }
+    .lc-dd-sel { flex: 1; min-width: 0; background: var(--field); border: 1px solid var(--line); color: #F1F3F7; padding: 0 10px; font-family: 'S-CoreDream', sans-serif; font-weight: 600; font-size: 13px; appearance: none; outline: none; cursor: pointer; }
+    .lc-dd-sel:focus { border-color: var(--bc, var(--gray)); }
+    .lc-dd-sel optgroup, .lc-dd-sel option { background: #000; }
+    .lc-dd-arr { width: 30px; border-radius: 0 19px 19px 0; background: var(--bc, var(--gray)); color: #000; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; pointer-events: none; flex-shrink: 0; }
+
+    /* LCARS 캡슐 버튼: 좌측 둥근 아이콘 캡 + 평평한 라벨 블록 */
+    .sp-btn { display: inline-flex; align-items: stretch; height: 30px; gap: 3px; cursor: pointer; user-select: none; border: none; background: transparent; padding: 0; color: #000; }
+    .sp-btn .l { background: var(--bc, var(--gray)); border-radius: 15px 0 0 15px; padding: 0 8px 0 11px; display: flex; align-items: center; font-weight: 700; font-size: 13px; }
+    .sp-btn .r { background: var(--bc, var(--gray)); padding: 0 12px; display: flex; align-items: center; justify-content: flex-end; min-width: 64px; font-size: 13px; border-radius: 0 3px 3px 0; }
+    .sp-btn:hover .l, .sp-btn:hover .r { filter: brightness(1.15); }
+    .sp-btn:active .l, .sp-btn:active .r { filter: brightness(0.9); }
+
+    /* 탭형 세그먼트 */
+    .seg-bar { display: inline-flex; height: 30px; gap: 3px; }
+    .seg-btn { height: 30px; padding: 0 11px; background: var(--gray-dk); color: #C9CDD6; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; transition: background .12s, color .12s; }
+    .seg-btn:hover { background: #454A58; }
+    .seg-btn:first-child { border-radius: 15px 0 0 15px; padding-left: 14px; }
+    .seg-btn:last-child { border-radius: 0 15px 15px 0; padding-right: 14px; }
+    .seg-btn:only-child { border-radius: 15px; }
+    .seg-btn.on { background: var(--bc, var(--sky)); color: #000; font-weight: 700; }
+
+    .lc-inp { height: 38px; background: var(--field); border: 1px solid var(--line); color: #F8FAFC; padding: 0 12px; border-radius: 3px; outline: none; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
     .lc-inp:focus { border-color: var(--amber); }
+    .lc-inp::placeholder { color: #626878; }
 
-    /* 루트 리스트 행 */
-    .rt-row { border-bottom: 1px solid #172030; cursor: pointer; transition: background .12s; }
-    .rt-row:hover { background: #141C29; }
-    .rt-row.sel { background: var(--terra); color: #070A0F; }
-    .rt-row.sel .muted { color: #240D05 !important; }
-    .rt-row.sel .bdg { background: #070A0F !important; color: var(--terra) !important; border-color: #070A0F !important; }
-    .bdg { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 10px; font-size: 11px; border: 1px solid #2A384E; background: #111825; color: #94A3B8; }
+    /* 내부 서브 패널 */
+    .pnl { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 10px 12px 12px; }
 
-    /* 스타맵 격자 */
-    .map-box { position: relative; height: 540px; background-color: #080C12; background-image: linear-gradient(#111927 1px, transparent 1px), linear-gradient(90deg, #111927 1px, transparent 1px); background-size: 24px 24px; border: 1px solid #1E293B; border-radius: 8px; overflow: hidden; touch-action: none; }
+    /* 루트 테이블 */
+    .th-row { font: 500 12px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--gray-lt); border-top: 1px solid var(--line); border-bottom: 2px solid var(--gray-dk); }
+    .rt-row { border-bottom: 1px solid #16181F; cursor: pointer; transition: background .12s; }
+    .rt-row:hover { box-shadow: inset 3px 0 0 var(--gray); }
+    .rt-row.sel { background: var(--orange); color: #000; }
+    .rt-row.sel .muted { color: #3A1206 !important; }
+    .cap-load { color: #E39D55; }
+    .rt-row.sel .kg, .rt-row.sel .cap-load { color: #000 !important; }
+    .rt-row.sel .bdg { background: #000 !important; color: var(--orange) !important; border-color: #000 !important; }
+    .bdg { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 3px; font-size: 11px; border: 1px solid var(--gray-dk); background: transparent; color: var(--gray-lt); }
+
+    /* 스타맵 */
+    .map-box { position: relative; height: 440px; background: #000; border: 1px solid var(--line); border-radius: 14px 4px 4px 4px; overflow: hidden; touch-action: none; }
     @keyframes dash { to { stroke-dashoffset: -28; } }
+    @keyframes beads { to { stroke-dashoffset: -18; } }
     .qt-anim { stroke-dasharray: 8 6; animation: dash 0.9s linear infinite; }
+    .bead-anim { animation: beads 0.8s linear infinite; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: #263348; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb { background: var(--gray-dk); border-radius: 3px; }
+
+    @media (max-width: 640px) {
+      .elb, .elb.narrow { --sw: 30px; --r: 18px; --ir: 12px; }
+      .elb-seg { font-size: 0; padding: 0; }
+      .elb-title { font-size: 18px; }
+      .hdr-cap { width: 56px; }
+      .hdr-title { font-size: 24px; }
+      .hdr-bar.short { display: none; }
+      .tag { min-width: 0; }
+      .kpi { grid-template-columns: minmax(0, 1fr) 12px; min-height: 76px; }
+      .kpi-main { padding: 7px 8px 5px; }
+      .kpi-v { font-size: 22px; }
+      .cm { margin: 0; }
+    }
   </style>
 </head>
-<body class="p-2.5 sm:p-4">
+<body class="p-3 sm:p-5">
   <div class="max-w-[1660px] mx-auto">
-    <!-- 상단 LCARS 바코드 헤더 -->
-    <header class="flex flex-wrap items-center justify-between gap-3 mb-3 px-1">
-      <div class="flex items-center gap-2.5">
-        <div class="flex gap-1 h-6 items-center" aria-hidden="true">
-          <span class="w-2 h-full bg-[#D9633B] rounded-l-sm"></span>
-          <span class="w-1 h-full bg-[#D89A52]"></span>
-          <span class="w-3 h-full bg-[#4AA8D8]"></span>
-          <span class="w-1 h-full bg-[#5E7288]"></span>
-        </div>
-        <h1 class="f-hd text-2xl sm:text-[26px] tracking-wider text-[#F1F5F9]">UEX // CARGO DISPATCH OS</h1>
-        <span id="syncBdg" class="bdg mono text-xs !border-[#4AA8D8] !text-[#4AA8D8]">UEX 2.0 연결 대기</span>
+    <!-- 상단 LCARS 헤더 -->
+    <header class="hdr">
+      <div class="hdr-cap">UEX</div>
+      <div class="hdr-bar short" aria-hidden="true"></div>
+      <h1 class="hdr-title">Cargo Dispatch OS</h1>
+      <div class="hdr-bar grow" aria-hidden="true"></div>
+      <div class="hdr-ctrl">
+        <span id="syncBdg" class="bdg mono text-xs !h-[30px] !px-3" style="color:#9CCBEA">UEX 2.0 연결 대기</span>
+        <button id="btnSync" class="sp-btn" style="--bc:var(--sky)">
+          <span class="l">⟳</span><span class="r"><span class="sc-r">동기화</span></span>
+        </button>
       </div>
-      <button id="btnSync" class="sp-btn" style="--bc:var(--cyan)">
-        <span class="l">⟳</span><span class="r"><span class="sc-c">동기화</span></span>
-      </button>
+      <div class="hdr-end" aria-hidden="true"></div>
     </header>
 
-    <!-- 메인 2단 그리드: 좌측 7컬럼 워크플로우 / 우측 5컬럼 상시 STAR MAP -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-      <div class="lg:col-span-7 flex flex-col gap-[10px]">
+    <!-- KPI 스트립 -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-4">
+      <div class="kpi">
+        <div class="kpi-main"><div class="kpi-l">Capital · 필요 자본</div><div id="kpiCap" class="kpi-v">—</div></div>
+        <div class="kpi-side"></div>
+        <div id="kpiCapFoot" class="kpi-foot">최고 순수익 루트 매입비</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-main"><div class="kpi-l">Target · 목표 적재</div><div id="kpiTarget" class="kpi-v">—</div></div>
+        <div class="kpi-side"></div>
+        <div id="kpiTargetFoot" class="kpi-foot">SCU</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-main"><div class="kpi-l">Per Hour · 시간당 수익</div><div id="kpiCph" class="kpi-v">—</div></div>
+        <div class="kpi-side"></div>
+        <div id="kpiCphFoot" class="kpi-foot">aUEC / hr</div>
+      </div>
+      <div class="kpi hot">
+        <div class="kpi-main"><div class="kpi-l">Best Run · 최고 순수익</div><div id="kpiBest" class="kpi-v">—</div></div>
+        <div class="kpi-side"></div>
+        <div id="kpiBestFoot" class="kpi-foot">aUEC / 1회</div>
+      </div>
+    </div>
 
-        <!-- [1] 출발지 · 목적지 터미널 지정 (테라코타 오렌지 #D9633B) -->
-        <section class="lcars-sec" style="--c:#D9633B">
-          <div class="lcars-sec-in">
-            <div class="sec-hd">
-              <div class="sec-tw">
-                <span class="sec-dcap"></span>
-                <h2 class="f-hd text-[19px] text-[#F8FAFC]">출발지 · 목적지 터미널 지정</h2>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <div class="seg-bar" style="--bc:#D9633B" id="padFilterBar">
-                  <button class="seg-btn on" data-pad="ALL"><span class="sc-c">전체 거점</span></button>
-                  <button class="seg-btn" data-pad="ORB"><span class="sc-c">정거장·대도시만</span></button>
+    <div class="grp-lbl"><i></i><i></i><i></i>Route Planner</div>
+      <!-- [01] 출발지 · 목적지 터미널 지정 (전체 폭) -->
+      <section class="elb mb-4" style="--a:var(--orange)">
+        <div class="elb-side"><div class="elb-seg s1">01</div><div class="elb-seg s2">LOC</div><div class="elb-seg s3"></div></div>
+        <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">출발지 · 목적지 터미널</h2></div>
+        <div class="elb-body">
+          <div class="flex flex-wrap items-center justify-end gap-2 mb-3">
+            <button id="btnResetLoc" class="sp-btn" style="--bc:var(--gray-lt)"><span class="l">↺</span><span class="r"><span class="sc-r">초기화</span></span></button>
+          </div>
+          <!-- 성계 선택은 사이드바 버튼이 맡고, 기존 select는 상태 보관용으로 숨겨 둠 -->
+          <select id="selFromSys" class="hidden" aria-hidden="true"><option value=""></option><option value="Stanton"></option><option value="Pyro"></option><option value="Nyx"></option></select>
+          <select id="selToSys" class="hidden" aria-hidden="true"><option value=""></option><option value="Stanton"></option><option value="Pyro"></option><option value="Nyx"></option></select>
+          <div class="m-row">
+            <div class="m-frame m-from" style="--bc:var(--orange)">
+              <div class="m-side"><span class="m-fill"></span><button class="m-btn ant" data-side="from" data-sys="Stanton">Stanton</button><button class="m-btn ant" data-side="from" data-sys="Pyro">Pyro</button><button class="m-btn ant" data-side="from" data-sys="Nyx">Nyx</button><span class="m-fill"></span></div>
+              <div class="m-top"><i style="flex:1"></i><i class="cut-end-top" style="flex:0 0 22%;background:var(--salmon)"></i><i class="tick-end-top" style="background:var(--salmon)"></i></div>
+              <div class="m-body">
+                <div class="m-hd"><span class="od-lbl" style="color:var(--orange)">01 · Buy Origin 출발</span><span id="fromCnt" class="cnt">3개 성계</span></div>
+                <div class="u1">
+                  <div class="row top"><span class="cap"></span><button class="seg ant on" data-side="from" data-kind="space">◈ Space</button><button class="seg ant on" data-side="from" data-kind="city">▣ City</button><button class="seg ant on" data-side="from" data-kind="ground">▲ Ground</button></div>
+                  <div class="row"><span class="cap"></span><select id="selFromTerm" class="field"><option value="">출발 터미널 전체</option></select><span class="dn">▼</span></div>
                 </div>
-                <button id="btnSwap" class="sp-btn" style="--bc:#D9633B"><span class="l">⇄</span><span class="r"><span class="sc-c">교차</span></span></button>
-                <button id="btnResetLoc" class="sp-btn" style="--bc:#5E7288"><span class="l">↺</span><span class="r"><span class="sc-c">초기화</span></span></button>
+                <div id="fromInfo" class="readout"></div>
               </div>
+              <div class="m-bot"><i class="cut-end-bot" style="flex:1"></i><i class="tick-end-bot"></i></div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="space-y-2">
-                <div class="text-xs text-[#D9633B] flex justify-between"><span class="sc-l">출발 (BUY ORIGIN)</span><span id="fromCnt" class="mono text-[#94A3B8]">3개 성계</span></div>
-                <div class="lc-dd" style="--bc:#D9633B">
-                  <span class="lc-dd-cap"></span>
-                  <select id="selFromSys" class="lc-dd-sel"><option value="">출발 성계 전체 (Stanton·Pyro·Nyx)</option><option value="Stanton">Stanton 성계</option><option value="Pyro">Pyro 성계</option><option value="Nyx">Nyx 성계</option></select>
-                  <span class="lc-dd-arr">▼</span>
+            <div class="od-link">
+              <div id="odLinkVis" class="flex flex-col items-center gap-1.5"></div>
+              <button id="btnSwap" class="pill-btn">⇄ 교차</button>
+            </div>
+            <div class="m-frame m-to" style="--bc:var(--amber)">
+              <div class="m-side"><span class="m-fill"></span><button class="m-btn ant" data-side="to" data-sys="Stanton">Stanton</button><button class="m-btn ant" data-side="to" data-sys="Pyro">Pyro</button><button class="m-btn ant" data-side="to" data-sys="Nyx">Nyx</button><span class="m-fill"></span></div>
+              <div class="m-top"><i class="tick-start-top" style="background:var(--salmon)"></i><i class="cut-start-top" style="flex:0 0 22%;background:var(--salmon)"></i><i style="flex:1"></i></div>
+              <div class="m-body">
+                <div class="m-hd"><span id="toCnt" class="cnt">전체 열림</span><span class="od-lbl" style="color:var(--amber)">02 · Sell Dest 목적지</span></div>
+                <div class="u1">
+                  <div class="row top"><span class="cap"></span><button class="seg ant on" data-side="to" data-kind="space">◈ Space</button><button class="seg ant on" data-side="to" data-kind="city">▣ City</button><button class="seg ant on" data-side="to" data-kind="ground">▲ Ground</button></div>
+                  <div class="row"><span class="cap"></span><select id="selToTerm" class="field"><option value="">목적지 터미널 전체</option></select><span class="dn">▼</span></div>
                 </div>
-                <div class="lc-dd" style="--bc:#D9633B">
-                  <span class="lc-dd-cap"></span>
-                  <select id="selFromTerm" class="lc-dd-sel"><option value="">출발 터미널 전체 (단독 선택 가능)</option></select>
-                  <span class="lc-dd-arr">▼</span>
-                </div>
+                <div id="toInfo" class="readout justify-end"></div>
               </div>
-              <div class="space-y-2">
-                <div class="text-xs text-[#D89A52] flex justify-between"><span class="sc-l">목적지 (SELL DESTINATION)</span><span id="toCnt" class="mono text-[#94A3B8]">전체 열림</span></div>
-                <div class="lc-dd" style="--bc:#D89A52">
-                  <span class="lc-dd-cap"></span>
-                  <select id="selToSys" class="lc-dd-sel"><option value="">목적 성계 전체 (Stanton·Pyro·Nyx)</option><option value="Stanton">Stanton 성계</option><option value="Pyro">Pyro 성계</option><option value="Nyx">Nyx 성계</option></select>
-                  <span class="lc-dd-arr">▼</span>
-                </div>
-                <div class="lc-dd" style="--bc:#D89A52">
-                  <span class="lc-dd-cap"></span>
-                  <select id="selToTerm" class="lc-dd-sel"><option value="">목적지 터미널 전체</option></select>
-                  <span class="lc-dd-arr">▼</span>
-                </div>
-              </div>
+              <div class="m-bot"><i class="tick-start-bot"></i><i class="cut-start-bot" style="flex:1"></i></div>
             </div>
           </div>
-        </section>
+        </div>
+        <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><span class="elb-cap"></span></div>
+      </section>
 
-        <!-- [2] 운용 함선 (#4AA8D8) & 보유 자본 (#D89A52) 2분할 C-브래킷 -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-[10px]">
-          <section class="lcars-sec" style="--c:#4AA8D8">
-            <div class="lcars-sec-in">
-              <div class="sec-hd">
-                <div class="sec-tw">
-                  <span class="sec-dcap"></span>
-                  <h2 class="f-hd text-[19px] text-[#F8FAFC]">운용 함선</h2>
-                </div>
-                <button id="btnGear" class="sp-btn" style="--bc:#4AA8D8"><span class="l">⚙</span><span class="r"><span class="sc-c">퀀텀·선적 설정 ▾</span></span></button>
-              </div>
-              <div class="space-y-2.5">
-                <div class="lc-dd" style="--bc:#4AA8D8">
+    <!-- 메인 2단 그리드: 좌측 7컬럼 워크플로우 / 우측 5컬럼 상시 STAR MAP -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="lg:col-span-7 flex flex-col gap-3">
+
+
+        <!-- [02] 운용 함선 (측면 도식) & [03] 보유 자본 -->
+        <div class="grid grid-cols-1 gap-3">
+          <section class="elb" style="--a:var(--sky)">
+            <div class="elb-side"><div class="elb-seg s1">02</div><div class="elb-seg s2">SHP</div><div class="elb-seg s3"></div></div>
+            <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">운용 함선</h2></div>
+            <div class="elb-body">
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <div class="lc-dd flex-1 min-w-[240px]" style="--bc:var(--sky)">
                   <span class="lc-dd-cap"></span>
                   <select id="selShip" class="lc-dd-sel"></select>
                   <span class="lc-dd-arr">▼</span>
                 </div>
-                <div class="flex items-center justify-between gap-2 pt-0.5">
-                  <div>
-                    <div id="kpiScu" class="mono text-2xl font-bold text-[#4AA8D8]">2,204 SCU</div>
-                    <div id="kpiBox" class="text-xs text-[#94A3B8]">최대 32SCU 컨테이너 · S3 퀀텀</div>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-xs text-[#94A3B8]"><span class="sc-r">목표 SCU</span></span>
-                    <input id="inpScu" type="number" min="1" max="9999" placeholder="수동" class="lc-inp w-24 text-right !h-9" />
-                  </div>
+                <span class="kpi-l">Target</span>
+                <input id="inpScu" type="number" min="1" max="9999" placeholder="수동" class="lc-inp w-24 text-right !h-[38px]" />
+                <button id="btnGear" class="sp-btn" style="--bc:var(--gray)"><span class="l">⚙</span><span class="r"><span class="sc-r">튜닝·선적 ▾</span></span></button>
+              </div>
+              <!-- 측면 화물 도식: 위 = 함선 등급 타이틀, 흰 지시선 = 화물칸 위치, 아래 오른쪽 = 함선 이름 -->
+              <div class="shp-sch">
+                <div class="shp-head"><div id="shpData" class="shp-data"></div><div id="shpClass" class="shp-class ant"></div></div>
+                <svg id="shipSvg" class="shp-svg" role="img" aria-label="함선 측면 화물 도식"></svg>
+                <div class="shp-foot">
+                  <span id="kpiScu" class="shp-pill" style="background:var(--sky)">2,204 SCU</span>
+                  <span id="kpiBox" class="shp-pill" style="background:#B7AEDC">32 SCU MAX</span>
+                  <label class="shp-qt" title="퀀텀 드라이브"><select id="selQt" class="shp-qt-sel" aria-label="퀀텀 드라이브"></select><span class="dn">▼</span></label>
+                  <span id="shpName" class="shp-name ant"></span>
                 </div>
               </div>
-              <!-- 접이식 퀀텀·선적 설정 서랍 -->
-              <div id="gearDrawer" class="hidden mt-3 pt-3 border-t border-[#1E293B] space-y-2.5">
-                <div class="lc-dd !h-9" style="--bc:#4AA8D8">
-                  <span class="lc-dd-cap"></span>
-                  <select id="selQt" class="lc-dd-sel !text-xs"></select>
-                  <span class="lc-dd-arr">▼</span>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="seg-bar !h-7" style="--bc:#4AA8D8" id="tuneBar">
+              <!-- 접이식 튜닝·선적 설정 서랍 -->
+              <div id="gearDrawer" class="hidden mt-3 pnl space-y-2.5">
+                <div class="kpi-l !text-[#9CCBEA]">Tuning · Loading</div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="seg-bar !h-7" style="--bc:var(--sky)" id="tuneBar">
                     <button class="seg-btn !h-7 !text-xs on" data-tn="1"><span class="sc-c">튜닝 0%</span></button>
                     <button class="seg-btn !h-7 !text-xs" data-tn="1.1"><span class="sc-c">+10%</span></button>
                     <button class="seg-btn !h-7 !text-xs" data-tn="1.2"><span class="sc-c">+20%</span></button>
                   </div>
-                  <div class="seg-bar !h-7" style="--bc:#4AA8D8" id="loadBar">
+                  <div class="seg-bar !h-7" style="--bc:var(--sky)" id="loadBar">
                     <button class="seg-btn !h-7 !text-xs on" data-ld="uex"><span class="sc-c">수수료 미차감(UEX)</span></button>
                     <button class="seg-btn !h-7 !text-xs" data-ld="auto"><span class="sc-c">자동선적(50)</span></button>
                     <button class="seg-btn !h-7 !text-xs" data-ld="atls"><span class="sc-c">수동 ATLS</span></button>
@@ -205,23 +390,20 @@
                 </div>
               </div>
             </div>
+            <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
           </section>
 
-          <section class="lcars-sec" style="--c:#D89A52">
-            <div class="lcars-sec-in h-full flex flex-col justify-between">
-              <div class="sec-hd">
-                <div class="sec-tw">
-                  <span class="sec-dcap"></span>
-                  <h2 class="f-hd text-[19px] text-[#F8FAFC]">보유 자본</h2>
-                </div>
-                <span class="mono text-xs text-[#D89A52]">AVAILABLE BUDGET</span>
-              </div>
+          <section class="elb narrow" style="--a:var(--amber)">
+            <div class="elb-side"><div class="elb-seg s1">03</div><div class="elb-seg s2">FND</div><div class="elb-seg s3"></div></div>
+            <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">보유 자본</h2></div>
+            <div class="elb-body">
               <div class="space-y-2.5">
+                <div class="kpi-l">Available Budget</div>
                 <div class="flex items-center gap-2">
-                  <input id="inpBudget" type="number" min="0" step="50000" placeholder="무제한 (함선 최대 적재)" class="lc-inp flex-1" />
-                  <span class="bdg mono !h-10 !px-3 text-xs !text-[#D89A52] !border-[#D89A52]">aUEC</span>
+                  <input id="inpBudget" type="number" min="0" step="50000" placeholder="무제한 (함선 최대 적재)" class="lc-inp flex-1 min-w-0" />
+                  <span class="tag !min-w-0 !h-[38px]" style="--a:var(--amber)">aUEC</span>
                 </div>
-                <div class="seg-bar w-full flex" style="--bc:#D89A52" id="budgetBar">
+                <div class="seg-bar w-full flex" style="--bc:var(--amber)" id="budgetBar">
                   <button class="seg-btn flex-1" data-b="500000"><span class="sc-c">50만</span></button>
                   <button class="seg-btn flex-1" data-b="2000000"><span class="sc-c">200만</span></button>
                   <button class="seg-btn flex-1" data-b="10000000"><span class="sc-c">1,000만</span></button>
@@ -229,90 +411,93 @@
                 </div>
               </div>
             </div>
+            <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
           </section>
         </div>
 
-        <!-- [3] 조건 매칭 무역 루트 (슬레이트 블루 #5E7288) -->
-        <section class="lcars-sec" style="--c:#5E7288">
-          <div class="lcars-sec-in">
-            <div class="sec-hd">
-              <div class="sec-tw">
-                <span class="sec-dcap"></span>
-                <h2 class="f-hd text-[19px] text-[#F8FAFC]">조건 매칭 무역 루트</h2>
-                <span id="rtCount" class="bdg mono !text-[#4AA8D8] !border-[#4AA8D8]">0건</span>
-              </div>
-              <div class="seg-bar" style="--bc:#D9633B" id="sortBar">
-                <button class="seg-btn on" data-s="profit"><span class="sc-c">총수익순</span></button>
-                <button class="seg-btn" data-s="cph"><span class="sc-c">시간당순</span></button>
-                <button class="seg-btn" data-s="margin"><span class="sc-c">단가차익순</span></button>
-                <button class="seg-btn" data-s="roi"><span class="sc-c">ROI순</span></button>
+        <!-- [04] 조건 매칭 무역 루트 -->
+        <section class="elb" style="--a:var(--orange)">
+          <div class="elb-side"><div class="elb-seg s1">04</div><div class="elb-seg s2">RTE</div><div class="elb-seg s3"></div></div>
+          <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">조건 매칭 무역 루트 <span id="rtCount" class="bdg mono !text-[#9CCBEA] !border-[#363A46]">0건</span></h2></div>
+          <div class="elb-body">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <input id="inpSearch" type="text" placeholder="화물·터미널 검색 (헬륨, 꽃가루, Levski...)" class="lc-inp !h-[30px] flex-1 min-w-[200px] !text-xs" />
+              <div class="seg-bar" style="--bc:var(--orange)" id="sortBar">
+                <button class="seg-btn on" data-s="profit"><span class="sc-c">순수익</span></button>
+                <button class="seg-btn" data-s="cph"><span class="sc-c">시간당</span></button>
+                <button class="seg-btn" data-s="roi"><span class="sc-c">ROI</span></button>
               </div>
             </div>
-
-            <!-- 검색 + 만선·1회완판 및 시세 계산 토글 -->
             <div class="flex flex-wrap items-center gap-2 mb-3">
-              <input id="inpSearch" type="text" placeholder="화물·터미널 한/영 검색 (헬륨, 꽃가루, Levski...)" class="lc-inp !h-8 flex-1 min-w-[200px] !text-xs" />
-              <div class="seg-bar" style="--bc:#46B886" id="fullOnlyBar">
-                <button class="seg-btn on" data-fo="0"><span class="sc-c">전체 루트 표시</span></button>
-                <button class="seg-btn" data-fo="1"><span class="sc-c" id="lblFullOnly">만선·1회완판만</span></button>
+              <div class="seg-bar" style="--bc:#B7AEDC" id="routeClassBar">
+                <button class="seg-btn on" data-rc="all"><span class="sc-c">전체 항로</span></button>
+                <button class="seg-btn" data-rc="in"><span class="sc-c">성계 내</span></button>
+                <button class="seg-btn" data-rc="inter"><span class="sc-c">◇ 성계 간</span></button>
               </div>
-              <div class="seg-bar" style="--bc:#D89A52" id="capModeBar">
-                <button class="seg-btn on" data-cm="safe"><span class="sc-c">1회완판 안전캡</span></button>
-                <button class="seg-btn" data-cm="force"><span class="sc-c">만선강행(잔류계산)</span></button>
-                <button class="seg-btn" data-cm="uex"><span class="sc-c">함선최대(UEX기본)</span></button>
+              <div class="seg-bar" style="--bc:var(--ok)" id="fullOnlyBar">
+                <button class="seg-btn on" data-fo="0"><span class="sc-c">전체</span></button>
+                <button class="seg-btn" data-fo="1"><span class="sc-c" id="lblFullOnly">만선만</span></button>
               </div>
-              <div class="seg-bar" style="--bc:#4AA8D8" id="priceBar">
-                <button class="seg-btn on" data-pr="last"><span class="sc-c">최신가(Last)</span></button>
-                <button class="seg-btn" data-pr="avg"><span class="sc-c">평균가(Avg)</span></button>
+              <button id="btnAdv" class="sp-btn ml-auto" style="--bc:var(--gray)"><span class="l">⚙</span><span class="r"><span class="sc-r">계산 옵션 ▾</span></span></button>
+            </div>
+            <!-- 자주 안 바꾸는 계산 옵션 -->
+            <div id="advDrawer" class="hidden flex flex-wrap items-center gap-2 mb-3 pnl">
+              <div class="seg-bar" style="--bc:var(--amber)" id="capModeBar">
+                <button class="seg-btn on" data-cm="safe"><span class="sc-c">완판 가능만큼</span></button>
+                <button class="seg-btn" data-cm="force"><span class="sc-c">만선 강행</span></button>
+                <button class="seg-btn" data-cm="uex"><span class="sc-c">한도 무시(UEX)</span></button>
               </div>
-              <div class="seg-bar" style="--bc:#5E7288" id="zeroBar">
-                <button class="seg-btn on" data-zr="1"><span class="sc-c">품절(0 SCU) 제외</span></button>
+              <div class="seg-bar" style="--bc:var(--sky)" id="priceBar">
+                <button class="seg-btn on" data-pr="last"><span class="sc-c">최신가</span></button>
+                <button class="seg-btn" data-pr="avg"><span class="sc-c">평균가</span></button>
+              </div>
+              <div class="seg-bar" style="--bc:var(--gray-lt)" id="zeroBar">
+                <button class="seg-btn on" data-zr="1"><span class="sc-c">품절 제외</span></button>
                 <button class="seg-btn" data-zr="0"><span class="sc-c">품절 포함</span></button>
               </div>
             </div>
 
             <!-- 테이블 헤더 -->
-            <div class="grid grid-cols-12 gap-2 px-2.5 py-2 text-xs text-[#94A3B8] border-y border-[#1E293B]">
-              <div class="col-span-3"><span class="sc-l">화물명 (KR / EN)</span></div>
-              <div class="col-span-4"><span class="sc-l">출발 터미널 ↳ 목적지 터미널</span></div>
-              <div class="col-span-2 text-right"><span class="sc-r">구매재고 / 판매수요</span></div>
-              <div class="col-span-1 text-right"><span class="sc-r">시간</span></div>
-              <div class="col-span-2 text-right"><span class="sc-r">1회 순수익</span></div>
+            <div class="th-row grid grid-cols-12 gap-2 px-2.5 py-2">
+              <div class="col-span-3">Cargo · 화물</div>
+              <div class="col-span-5">Route · 경로</div>
+              <div class="col-span-1 text-right">Load</div>
+              <div class="col-span-1 text-right">Time</div>
+              <div class="col-span-2 text-right">Net · 순수익</div>
             </div>
 
             <!-- 루트 원장 리스트 -->
-            <div id="routeList" class="max-h-[540px] overflow-y-auto divide-y divide-[#151D2B]"></div>
+            <div id="routeList" class="max-h-[560px] overflow-y-auto"></div>
           </div>
+          <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><span class="elb-cap"></span></div>
         </section>
       </div>
 
-      <!-- [4] STAR MAP (우측 sticky 고정 컬럼 · 슬레이트 블루 #5E7288) -->
-      <aside class="lg:col-span-5 lg:sticky lg:top-4">
-        <section class="lcars-sec" style="--c:#5E7288">
-          <div class="lcars-sec-in">
-            <div class="sec-hd">
-              <div class="sec-tw">
-                <span class="sec-dcap"></span>
-                <h2 class="f-hd text-[20px] text-[#F8FAFC]">STAR MAP</h2>
-              </div>
-              <button id="btnRefit" class="sp-btn" style="--bc:#D89A52; display:none;">
-                <span class="l">⌖</span><span class="r"><span class="sc-c">화면 맞춤</span></span>
-              </button>
-            </div>
-
+      <!-- [05] STAR MAP (우측 sticky 고정 컬럼) -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-4 flex flex-col gap-3">
+        <div class="grp-lbl"><i></i><i></i><i></i>Navigation</div>
+        <section class="elb" style="--a:var(--sky)">
+          <div class="elb-side"><div class="elb-seg s1">05</div><div class="elb-seg s2">NAV</div><div class="elb-seg s3"></div></div>
+          <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">Star Map</h2></div>
+          <div class="elb-body">
             <div id="mapWrap" class="map-box">
               <svg id="starSvg" class="w-full h-full block select-none"></svg>
+              <!-- 사용자가 지도를 움직였을 때만 나타나는 화면 맞춤 버튼 -->
+              <button id="btnRefit" class="sp-btn absolute z-10 top-6 right-6" style="--bc:var(--amber); display:none;">
+                <span class="l">⌖</span><span class="r"><span class="sc-r">화면 맞춤</span></span>
+              </button>
               <!-- 거점 클릭 시 미니 팝업 -->
-              <div id="nodePop" class="hidden absolute z-20 bg-[#0F141D]/95 border border-[#D89A52] rounded-lg p-2 shadow-xl min-w-[185px]">
-                <div id="popTitle" class="mono text-xs text-[#F8FAFC] font-bold mb-1.5 truncate"></div>
-                <div class="flex gap-1.5">
-                  <button id="popSetFrom" class="flex-1 h-7 rounded bg-[#D9633B] text-[#070A0F] text-xs font-bold"><span class="sc-c">출발지로 지정</span></button>
-                  <button id="popSetTo" class="flex-1 h-7 rounded bg-[#D89A52] text-[#070A0F] text-xs font-bold"><span class="sc-c">목적지로 지정</span></button>
-                  <button id="popClear" class="px-2 h-7 rounded bg-[#1A2332] text-[#94A3B8] text-xs"><span class="sc-c">해제</span></button>
+              <div id="nodePop" class="hidden absolute z-20 bg-black/95 border border-[#5C6272] rounded-md p-2 shadow-xl min-w-[200px]">
+                <div id="popTitle" class="f-hd text-[13px] text-[#9CCBEA] mb-1.5 truncate"></div>
+                <div class="flex gap-1">
+                  <button id="popSetFrom" class="flex-1 h-7 rounded-l-full bg-[#E0643B] text-black text-xs font-bold"><span class="sc-c">출발지로 지정</span></button>
+                  <button id="popSetTo" class="flex-1 h-7 bg-[#E39D55] text-black text-xs font-bold"><span class="sc-c">목적지로 지정</span></button>
+                  <button id="popClear" class="px-2.5 h-7 rounded-r-full bg-[#363A46] text-[#C9CDD6] text-xs"><span class="sc-c">해제</span></button>
                 </div>
               </div>
             </div>
           </div>
+          <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><span class="elb-cap"></span></div>
         </section>
       </aside>
     </div>
@@ -344,7 +529,7 @@
     };
 
     // 2. 연속 월드맵 성계 및 7개 독립 게이트웨이 좌표계
-    const SYS_CENTERS = { Stanton: { x: -430, y: 260, c: '#4AA8D8', r: 290 }, Pyro: { x: 40, y: -270, c: '#D9633B', r: 295 }, Nyx: { x: 490, y: 120, c: '#D89A52', r: 220 } };
+    const SYS_CENTERS = { Stanton: { x: -430, y: 260, c: '#9CCBEA', r: 290 }, Pyro: { x: 40, y: -270, c: '#E0643B', r: 295 }, Nyx: { x: 490, y: 120, c: '#E39D55', r: 220 } };
     const MAP_ANCHORS = [
       { k: 'Hurston', s: 'Stanton', x: -340, y: 290, label: 'Hurston / Lorville' },
       { k: 'Everus', s: 'Stanton', x: -322, y: 268, label: 'Everus Harbor' },
@@ -373,11 +558,20 @@
     // 3. 상태 관리
     const ST = {
       shipIdx: 0, manualScu: 0, qtSpeed: 295, tune: 1, loadMode: 'uex', budget: 0,
-      fromSys: '', fromTerm: '', toSys: '', toTerm: '', padFilter: 'ALL',
+      fromSys: '', fromTerm: '', toSys: '', toTerm: '', routeClass: 'all',
+      fromKinds: new Set(['space', 'city', 'ground']), toKinds: new Set(['space', 'city', 'ground']), tradeTids: new Set(),
       sort: 'profit', search: '', fullOnly: false, capMode: 'safe', priceMode: 'last', hideZero: true,
       selRouteKey: '', terminals: new Map(), commodities: new Map(), byComm: new Map(), routes: [],
       cam: { x: 15, y: 10, z: 0.42 }, targetCam: { x: 15, y: 10, z: 0.42 }, userPanned: false, popAnchor: null
     };
+
+    // 위치 유형: UEX 터미널의 id_space_station / id_city / id_outpost 로 구분. pad = 접근(도킹·착륙) 예상 분
+    const KIND = {
+      space: { g: '◈', label: 'Space', ko: '우주 정거장', c: '#9CCBEA', pad: 1.6 },
+      city: { g: '▣', label: 'City', ko: '대도시', c: '#E39D55', pad: 3.0 },
+      ground: { g: '▲', label: 'Ground', ko: '지상 거점', c: '#E8876B', pad: 3.5 }
+    };
+    const ALL_KINDS = ['space', 'city', 'ground'];
 
     const $ = id => document.getElementById(id);
     const fmt = n => Math.round(n).toLocaleString('ko-KR');
@@ -443,10 +637,23 @@
       throw new Error(ep);
     }
 
+    // 판매 터미널이 더 받아줄 수 있는 SCU.
+    // UEX 데이터에서 scu_sell = 터미널 최대 보관량, scu_sell_stock = 현재 보관량 (status_sell 재고 구간과 대조해 확인).
+    // 최대 보관량이 보고되지 않았으면 재고 구간 상한으로 보수적으로 추정, 그것도 없으면 null(미확인).
+    const SELL_BAND_END = { 1: 0.14, 2: 0.28, 3: 0.43, 4: 0.57, 5: 0.71, 6: 0.85, 7: 1 };
+    function sellDemand(p) {
+      const held = Math.max(0, Number(p.scu_sell_stock || 0));
+      const cap = Math.max(0, Number(p.scu_sell || 0));
+      if (cap > 0) return { demand: Math.max(0, Math.round(cap - held)), demandEst: false };
+      const end = SELL_BAND_END[Number(p.status_sell)];
+      if (end && held > 0) return { demand: Math.max(0, Math.floor(held / end - held)), demandEst: true };
+      return { demand: null, demandEst: false };
+    }
+
     async function syncUEX(force = false) {
       const bdg = $('syncBdg');
       bdg.textContent = 'UEX 2.0 수신중...';
-      bdg.style.color = '#D89A52';
+      bdg.style.color = '#E39D55';
       try {
         let rawT, rawC, rawP;
         const cached = !force && sessionStorage.getItem('uex_live_v10');
@@ -456,7 +663,7 @@
           [rawT, rawC, rawP] = await Promise.all([fetchWithFallback('terminals'), fetchWithFallback('commodities'), fetchWithFallback('commodities_prices_all')]);
           try { sessionStorage.setItem('uex_live_v10', JSON.stringify({ rawT, rawC, rawP })); } catch (_) {}
         }
-        ST.terminals.clear(); ST.commodities.clear(); ST.byComm.clear();
+        ST.terminals.clear(); ST.commodities.clear(); ST.byComm.clear(); ST.tradeTids.clear();
         for (const c of rawC) {
           if (c.is_available === 0) continue;
           const en = String(c.name || '').trim();
@@ -466,8 +673,10 @@
           const sys = normSys(t.star_system_name || t.system_name);
           if (!sys) continue;
           const id = Number(t.id), dispName = normTermName(t);
-          const isOrbital = !!(t.space_station_name || t.city_name || /station|gateway|harbor|point|tressler|seraphim|orbituary|ruin|checkmate|levski|tdd|city/i.test(`${dispName} ${t.type || ''}`));
-          const obj = { id, sys, dispName, rawName: t.name, isOrbital, planet: t.planet_name, moon: t.moon_name, station: t.space_station_name };
+          const looksOrbital = /station|gateway|harbor|point|tressler|seraphim|orbituary|ruin|checkmate|levski|tdd|city/i.test(`${dispName} ${t.type || ''}`);
+          const kind = Number(t.id_space_station) > 0 ? 'space' : Number(t.id_city) > 0 ? 'city' : Number(t.id_outpost) > 0 ? 'ground' : looksOrbital ? 'space' : 'ground';
+          const isOrbital = kind !== 'ground';
+          const obj = { id, sys, dispName, rawName: t.name, kind, isOrbital, planet: t.planet_name, moon: t.moon_name, station: t.space_station_name };
           obj.anchor = resolveAnchor(obj);
           ST.terminals.set(id, obj);
         }
@@ -483,33 +692,78 @@
           const pb = Number(p.price_buy || 0), pba = Number(p.price_buy_avg || pb);
           const ps = Number(p.price_sell || 0), psa = Number(p.price_sell_avg || ps);
           const sb = Math.max(0, Math.round(Number(p.scu_buy || 0)));
-          const ss = Math.max(0, Math.round(Number(p.scu_sell_stock ?? p.scu_sell ?? 0)));
+          const { demand, demandEst } = sellDemand(p);
           if (pb > 0) bkt.buys.push({ tid, pb, pba: pba || pb, stock: sb });
-          if (ps > 0) bkt.sells.push({ tid, ps, psa: psa || ps, demand: ss });
+          if (ps > 0) bkt.sells.push({ tid, ps, psa: psa || ps, demand, demandEst });
+          if (pb > 0 || ps > 0) ST.tradeTids.add(tid);
         }
         populateTermDropdowns();
         computeRoutes();
         bdg.textContent = `UEX LIVE (${ST.terminals.size}개 터미널)`;
-        bdg.style.color = '#46B886';
+        bdg.style.color = '#2FBF71';
       } catch (_) {
         bdg.textContent = '연결 지연 — 우측 동기화 재시도';
-        bdg.style.color = '#D9633B';
-        $('routeList').innerHTML = `<div class="p-8 text-center text-xs text-[#94A3B8]">UEX 서버 응답이 지연되었습니다. 우측 상단 <b class="text-[#4AA8D8]">[⟳ 동기화]</b> 버튼을 눌러 다시 연결해 주세요.</div>`;
+        bdg.style.color = '#E0643B';
+        ['kpiCap', 'kpiCph', 'kpiBest'].forEach(id => { $(id).textContent = '—'; });
+        $('kpiBestFoot').textContent = 'UEX 연결 지연';
+        $('routeList').innerHTML = `<div class="p-8 text-center text-xs text-[#8A90A2]">UEX 서버 응답이 지연되었습니다. 우측 상단 <b class="text-[#9CCBEA]">[⟳ 동기화]</b> 버튼을 눌러 다시 연결해 주세요.</div>`;
       }
     }
 
     function populateTermDropdowns() {
-      const list = Array.from(ST.terminals.values()).sort((a, b) => a.sys.localeCompare(b.sys) || a.dispName.localeCompare(b.dispName));
-      const fill = (el, sys, cur, def) => {
-        const arr = list.filter(t => (!sys || t.sys === sys) && (ST.padFilter === 'ALL' || t.isOrbital));
-        el.innerHTML = `<option value="">${def} (${arr.length}곳)</option>` + arr.map(t => `<option value="${t.id}">[${t.sys}] ${t.dispName}${t.rawName !== t.dispName ? ' · ' + t.rawName : ''}</option>`).join('');
+      // 시세가 있는 터미널만 (음식점·상점 등 제외)
+      const list = Array.from(ST.terminals.values())
+        .filter(t => ST.tradeTids.has(t.id))
+        .sort((a, b) => a.sys.localeCompare(b.sys) || a.dispName.localeCompare(b.dispName));
+      const fill = (el, sys, kinds, cur, def) => {
+        const inSys = list.filter(t => !sys || t.sys === sys);
+        const arr = inSys.filter(t => kinds.has(t.kind));
+        const opt = t => `<option value="${t.id}">${KIND[t.kind].g} ${termLabel(t)}</option>`;
+        const sorted = arr.slice().sort((a, b) => a.sys.localeCompare(b.sys) || termLabel(a).localeCompare(termLabel(b)));
+        const body = sys
+          ? sorted.map(opt).join('')
+          : ['Stanton', 'Pyro', 'Nyx'].map(g => { const xs = sorted.filter(t => t.sys === g); return xs.length ? `<optgroup label="${g}">${xs.map(opt).join('')}</optgroup>` : ''; }).join('');
+        el.innerHTML = `<option value="">${def} (${arr.length}곳)</option>` + body;
         el.value = cur && arr.some(t => String(t.id) === String(cur)) ? cur : '';
+        return { inSys, arr };
       };
-      fill($('selFromTerm'), ST.fromSys, ST.fromTerm, '출발 터미널 전체 (단독 선택 가능)');
-      fill($('selToTerm'), ST.toSys, ST.toTerm, '목적지 터미널 전체');
+      const fromL = fill($('selFromTerm'), ST.fromSys, ST.fromKinds, ST.fromTerm, '출발 터미널 전체');
+      const toL = fill($('selToTerm'), ST.toSys, ST.toKinds, ST.toTerm, '목적지 터미널 전체');
       ST.fromTerm = $('selFromTerm').value; ST.toTerm = $('selToTerm').value;
       $('fromCnt').textContent = ST.fromTerm ? '단일 거점 지정됨' : (ST.fromSys || '3개 성계');
       $('toCnt').textContent = ST.toTerm ? '단일 거점 지정됨' : (ST.toSys || '전체 열림');
+      syncOdUI(fromL, toL);
+    }
+
+    // 출발·목적지 프레임의 버튼 점등 · 리드아웃 · 가운데 항로 구분
+    function syncOdUI(fromL, toL) {
+      document.querySelectorAll('.m-btn[data-side]').forEach(b => b.classList.toggle('on', ST[`${b.dataset.side}Sys`] === b.dataset.sys));
+      document.querySelectorAll('.u1 .seg[data-side]').forEach(b => {
+        const side = b.dataset.side, k = b.dataset.kind;
+        const n = (side === 'from' ? fromL : toL).inSys.filter(t => t.kind === k).length;
+        b.classList.toggle('on', ST[`${side}Kinds`].has(k));
+        b.title = `${KIND[k].ko} ${n}곳`;
+      });
+      const info = (term, L) => {
+        const t = term ? ST.terminals.get(Number(term)) : null;
+        const head = `<span>터미널<b>${fmt(L.arr.length)}</b>곳</span>`;
+        return t ? head + `<span>${KIND[t.kind].g} ${KIND[t.kind].ko}<b>${KIND[t.kind].pad.toFixed(1)} m</b></span>` : head;
+      };
+      $('fromInfo').innerHTML = info(ST.fromTerm, fromL);
+      $('toInfo').innerHTML = info(ST.toTerm, toL);
+
+      const tF = ST.fromTerm ? ST.terminals.get(Number(ST.fromTerm)) : null, tT = ST.toTerm ? ST.terminals.get(Number(ST.toTerm)) : null;
+      const sA = tF ? tF.sys : ST.fromSys, sB = tT ? tT.sys : ST.toSys;
+      let vis;
+      // '>' 모양 자체가 방향을 보여주므로 안쪽에는 항로 구분만 짧게
+      if (sA && sB && sA === sB) {
+        vis = `<div class="od-cls ant" style="color:var(--salmon)">In-System<br>${sA}</div>`;
+      } else if (sA && sB) {
+        vis = `<span class="od-gate ant">◇ Jump</span><div class="od-cls ant" style="color:#B7AEDC">Interstellar<br>${sA} ▸ ${sB}</div>`;
+      } else {
+        vis = `<div class="od-cls ant" style="color:var(--gray-lt)">Any Route<br>성계 미지정</div>`;
+      }
+      $('odLinkVis').innerHTML = vis;
     }
 
     // 5. 교차 수익 · 만선·1회완판 · 단계별 시간 계산
@@ -531,7 +785,7 @@
 
     function computeRoutes() {
       const targetScu = getTargetScu();
-      $('lblFullOnly').textContent = `만선·1회완판만 (${fmt(targetScu)} SCU)`;
+      $('lblFullOnly').textContent = `만선만 (${fmt(targetScu)})`;
       const feePerScu = ST.loadMode === 'auto' ? 50 : 0;
       const spd = ST.qtSpeed * ST.tune;
       const q = ST.search.trim().toLowerCase();
@@ -543,7 +797,7 @@
         for (const b of buys) {
           if (ST.fromTerm && String(b.tid) !== String(ST.fromTerm)) continue;
           const tB = ST.terminals.get(b.tid);
-          if (!tB || (ST.fromSys && tB.sys !== ST.fromSys) || (ST.padFilter === 'ORB' && !tB.isOrbital)) continue;
+          if (!tB || (ST.fromSys && tB.sys !== ST.fromSys) || !ST.fromKinds.has(tB.kind)) continue;
           if (ST.hideZero && b.stock <= 0) continue;
           const buyUnit = (ST.priceMode === 'avg' ? b.pba : b.pb) + feePerScu;
           if (buyUnit <= 0) continue;
@@ -552,8 +806,10 @@
             if (b.tid === s.tid) continue;
             if (ST.toTerm && String(s.tid) !== String(ST.toTerm)) continue;
             const tS = ST.terminals.get(s.tid);
-            if (!tS || (ST.toSys && tS.sys !== ST.toSys) || (ST.padFilter === 'ORB' && !tS.isOrbital)) continue;
-            if (ST.hideZero && s.demand <= 0) continue;
+            if (!tS || (ST.toSys && tS.sys !== ST.toSys) || !ST.toKinds.has(tS.kind)) continue;
+            const inter = tB.sys !== tS.sys;
+            if ((ST.routeClass === 'in' && inter) || (ST.routeClass === 'inter' && !inter)) continue;
+            if (ST.hideZero && s.demand === 0) continue;
 
             const sellUnit = ST.priceMode === 'avg' ? s.psa : s.ps;
             const unitMargin = sellUnit - buyUnit;
@@ -564,36 +820,40 @@
             const desired = Math.min(targetScu, budgetCap);
             if (desired <= 0) continue;
 
-            if (ST.fullOnly && (b.stock < targetScu || s.demand < targetScu)) continue;
+            const demandKnown = s.demand !== null;
+            if (ST.fullOnly && (b.stock < targetScu || !demandKnown || s.demand < targetScu)) continue;
 
+            // 적재는 매입 재고를, 판매는 판매 터미널 수요를 넘을 수 없음 (수요 미확인이면 전량 판매로 가정하고 표시)
+            const sellCap = demandKnown ? s.demand : Infinity;
             let loadScu = desired, soldScu = desired, leftover = 0;
             if (ST.capMode === 'safe') {
-              loadScu = Math.min(desired, b.stock > 0 ? b.stock : desired, s.demand > 0 ? s.demand : desired);
+              loadScu = Math.min(desired, b.stock, sellCap);
               soldScu = loadScu;
             } else if (ST.capMode === 'force') {
-              loadScu = Math.min(desired, b.stock > 0 ? b.stock : desired);
-              soldScu = Math.min(loadScu, s.demand > 0 ? s.demand : loadScu);
-              leftover = Math.max(0, loadScu - soldScu);
+              loadScu = Math.min(desired, b.stock);
+              soldScu = Math.min(loadScu, sellCap);
+              leftover = loadScu - soldScu;
             }
             if (loadScu <= 0) continue;
 
+            // 순수익 = 실제로 판 만큼의 매출 − 실은 만큼의 매입비 (못 판 화물은 손실로 계산)
             const cost = loadScu * buyUnit;
             const immProfit = (soldScu * sellUnit) - cost;
             const fullProfit = loadScu * unitMargin;
-            const dispProfit = ST.capMode === 'force' ? immProfit : fullProfit;
-            const roi = cost > 0 ? (fullProfit / cost) * 100 : 0;
+            const dispProfit = immProfit;
+            const roi = cost > 0 ? (dispProfit / cost) * 100 : 0;
 
             const gm = Math.max(12, Math.hypot(tB.anchor.x - tS.anchor.x, tB.anchor.y - tS.anchor.y) * 0.22);
             const qtMin = (gm * 1000 / spd) / 60;
             const jumpMin = tB.sys !== tS.sys ? 4.0 : 0;
-            const padMin = (!tB.isOrbital ? 3.5 : 1.6) + (!tS.isOrbital ? 3.5 : 1.6);
+            const padMin = KIND[tB.kind].pad + KIND[tS.kind].pad;
             const loadMin = ST.loadMode === 'atls' ? loadScu / 180 : ST.loadMode === 'auto' ? loadScu / 420 : loadScu / 280;
             const estMin = Math.max(6, qtMin + jumpMin + padMin + loadMin);
-            const cph = (fullProfit / estMin) * 60;
+            const cph = (dispProfit / estMin) * 60;
 
             out.push({
               key: `${cid}_${b.tid}_${s.tid}`, comm, tB, tS, buyUnit, sellUnit, unitMargin,
-              stock: b.stock, demand: s.demand, targetScu, loadScu, soldScu, leftover,
+              stock: b.stock, demand: s.demand, demandEst: s.demandEst, demandKnown, targetScu, desired, loadScu, soldScu, leftover,
               profit: dispProfit, fullProfit, roi, estMin, qtMin, jumpMin, padMin, loadMin, gm, cph
             });
           }
@@ -604,7 +864,42 @@
       ST.routes = out.slice(0, 80);
       renderRoutes();
       drawMap();
+      updateKpis();
     }
+
+    // KPI 큰 숫자: Antonio의 쉼표가 마침표처럼 보여서 쉼표만 다른 글꼴로 렌더링
+    const kpiNum = (n, sign = false) => `${sign && n >= 0 ? '+' : ''}${fmt(n)}`.replace(/,/g, '<span class="cm">,</span>');
+
+    // KPI 스트립: 필요 자본 · 목표 적재 · 시간당 최고 수익 · 최고 1회 순수익
+    function updateKpis() {
+      const sh = SHIPS[ST.shipIdx];
+      // 판매 수요가 확인된 루트만 대상 (미확인 루트는 전량 판매를 가정한 값이라 KPI에서 제외)
+      const known = ST.routes.filter(r => r.demandKnown);
+      const best = known.reduce((m, r) => (!m || r.profit > m.profit ? r : m), null);
+      const fast = known.reduce((m, r) => (!m || r.cph > m.cph ? r : m), null);
+      $('kpiCap').innerHTML = best ? kpiNum(best.loadScu * best.buyUnit) : '—';
+      $('kpiCapFoot').textContent = best ? `ROI ${best.roi.toFixed(0)}% · ${fmt(best.loadScu)} SCU 매입` : '최고 순수익 루트 매입비';
+      $('kpiTarget').innerHTML = kpiNum(getTargetScu());
+      $('kpiTargetFoot').textContent = ST.manualScu > 0 ? 'SCU · 수동 지정' : `SCU · ${sh.name}`;
+      if (fast) {
+        const m = Math.floor(fast.estMin), s = String(Math.round((fast.estMin - m) * 60)).padStart(2, '0');
+        $('kpiCph').innerHTML = kpiNum(fast.cph, true);
+        $('kpiCphFoot').textContent = `${fast.comm.kr} · ${m}:${s} · aUEC / hr`;
+      } else {
+        $('kpiCph').textContent = '—';
+        $('kpiCphFoot').textContent = 'aUEC / hr';
+      }
+      $('kpiBest').innerHTML = best ? kpiNum(best.profit, true) : '—';
+      $('kpiBestFoot').textContent = best ? `${best.comm.kr} · ${fmt(best.soldScu)} SCU 판매${best.loadScu < best.desired ? ' (한도)' : ''}` : 'aUEC / 1회';
+    }
+
+    // 터미널 표시 이름: 앞에 붙은 "Admin - " 를 뒤로 보냄 (예: "Admin - ARC-L1" → "ARC-L1 · Admin")
+    function termLabel(t) {
+      const n = String(t.rawName || t.dispName || '').trim();
+      const m = n.match(/^admin\s*-\s*(.+)$/i);
+      return m ? `${m[1]} · Admin` : n;
+    }
+    const kindBdg = t => `<span class="bdg mr-1" style="color:${KIND[t.kind].c};border-color:${KIND[t.kind].c}">${KIND[t.kind].g} ${KIND[t.kind].label}</span>`;
 
     function boxSplit(scu, maxBox) {
       const sizes = [32, 24, 16, 8, 4, 2, 1].filter(s => s <= maxBox);
@@ -617,54 +912,44 @@
       $('rtCount').textContent = `${ST.routes.length}건`;
       const el = $('routeList');
       if (!ST.routes.length) {
-        el.innerHTML = `<div class="p-8 text-center text-xs text-[#94A3B8]">조건에 일치하는 실시간 무역 루트가 없습니다. 필터를 완화해 보세요.</div>`;
+        el.innerHTML = `<div class="p-8 text-center text-xs text-[#8A90A2]">조건에 일치하는 실시간 무역 루트가 없습니다. 필터를 완화해 보세요.</div>`;
         return;
       }
       const maxBox = SHIPS[ST.shipIdx].box;
+      const glyph = t => `<span class="kg" style="color:${KIND[t.kind].c}">${KIND[t.kind].g}</span>`;
       el.innerHTML = ST.routes.map(r => {
         const sel = r.key === ST.selRouteKey;
-        const badge = r.stock < r.targetScu
-          ? `<span class="bdg !border-[#D89A52] !text-[#D89A52]">▲ 재고부족</span>`
-          : r.demand < r.targetScu
-          ? `<span class="bdg !border-[#D9633B] !text-[#D9633B]">⚠ 수요부족</span>`
-          : `<span class="bdg !border-[#46B886] !text-[#46B886]">✓ 만선·완판</span>`;
+        const capped = r.loadScu < r.desired;
+        const capWhy = r.stock < r.desired && (!r.demandKnown || r.stock <= r.demand) ? '매입 재고' : '판매 수요';
+        // 문제가 있을 때만 표시
+        const flag = r.stock < r.targetScu ? `<span class="bdg !border-[#E39D55] !text-[#E39D55]">재고 부족</span>`
+          : !r.demandKnown ? `<span class="bdg">수요 ?</span>`
+          : r.demand < r.targetScu ? `<span class="bdg !border-[#E0643B] !text-[#E0643B]">수요 부족</span>` : '';
         const m = Math.floor(r.estMin), s = String(Math.round((r.estMin - m) * 60)).padStart(2, '0');
-        return `<div class="rt-row px-2.5 py-2.5 ${sel ? 'sel' : ''}" data-rk="${r.key}">
+        return `<div class="rt-row px-2.5 py-2 ${sel ? 'sel' : ''}" data-rk="${r.key}">
           <div class="grid grid-cols-12 gap-2 items-center">
-            <div class="col-span-3 min-w-0">
+            <div class="col-span-3 min-w-0" title="${r.comm.en}">
               <div class="font-bold text-sm truncate">${r.comm.kr}</div>
-              <div class="text-[11px] text-[#94A3B8] muted truncate">${r.comm.en}</div>
-              <div class="mt-1">${badge}</div>
+              ${flag ? `<div class="mt-1">${flag}</div>` : ''}
             </div>
-            <div class="col-span-4 min-w-0 space-y-1 text-xs">
-              <div class="truncate"><span class="bdg mr-1">${r.tB.isOrbital ? '◈ 정거장' : '▲ 지상'}</span><span class="font-semibold">${r.tB.dispName}</span></div>
-              <div class="truncate text-[#CBD5E1] muted">↳ <span class="bdg mr-1">${r.tS.isOrbital ? '◈ 정거장' : '▲ 지상'}</span><span>${r.tS.dispName}</span></div>
+            <div class="col-span-5 min-w-0 text-xs leading-[1.55]">
+              <div class="truncate">${glyph(r.tB)} <span class="font-semibold">${termLabel(r.tB)}</span></div>
+              <div class="truncate text-[#C9CDD6] muted">→ ${glyph(r.tS)} ${termLabel(r.tS)}</div>
             </div>
-            <div class="col-span-2 text-right mono text-xs space-y-0.5">
-              <div class="${r.stock < r.targetScu ? 'text-[#D89A52]' : ''} muted">재고 ${fmt(r.stock)}</div>
-              <div class="${r.demand < r.targetScu ? 'text-[#D9633B]' : 'text-[#94A3B8]'} muted">수요 ${fmt(r.demand)}</div>
-            </div>
-            <div class="col-span-1 text-right mono text-xs">
-              <div>${m}:${s}</div>
-              <div class="text-[10px] text-[#94A3B8] muted">${r.tB.sys !== r.tS.sys ? '점프포함' : r.gm.toFixed(0) + 'Gm'}</div>
-            </div>
+            <div class="col-span-1 text-right mono text-xs ${capped ? 'cap-load' : ''}" title="${capped ? `${capWhy} 한도 · 목표 ${fmt(r.desired)} SCU` : ''}">${fmt(r.loadScu)}</div>
+            <div class="col-span-1 text-right mono text-xs">${m}:${s}${r.tB.sys !== r.tS.sys ? '<div class="text-[10px] text-[#B7AEDC] muted">◇ JUMP</div>' : ''}</div>
             <div class="col-span-2 text-right mono">
-              <div class="text-sm font-bold ${sel ? '' : (r.profit >= 0 ? 'text-[#46B886]' : 'text-[#D9633B]')}">${r.profit >= 0 ? '+' : ''}${fmt(r.profit)}</div>
-              <div class="text-[11px] text-[#94A3B8] muted">+${fmt(r.unitMargin)}/SCU · ${r.roi.toFixed(0)}%</div>
+              <div class="text-sm font-bold ${sel ? '' : (r.profit >= 0 ? 'text-[#2FBF71]' : 'text-[#E0643B]')}">${r.profit >= 0 ? '+' : ''}${fmt(r.profit)}</div>
+              <div class="text-[11px] text-[#8A90A2] muted">+${fmt(r.cph)}/hr</div>
             </div>
           </div>
-          ${sel ? `<div class="mt-2.5 pt-2 border-t border-[#070A0F]/30 space-y-2 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2 mono font-semibold">
-              <span>매입 ${fmt(r.buyUnit)} → 매각 ${fmt(r.sellUnit)} aUEC · 컨테이너: ${boxSplit(r.loadScu, maxBox)}</span>
-              <span>QT ${r.qtMin.toFixed(1)}m · 이착륙 ${r.padMin.toFixed(1)}m · 선적 ${r.loadMin.toFixed(1)}m${r.jumpMin ? ' · 웜홀 4.0m' : ''}</span>
-            </div>
-            ${r.leftover > 0 ? `<div class="mono font-bold text-[#070A0F]">⚠ 미판매 잔류 ${fmt(r.leftover)} SCU 발생 (1차 즉시정산 ${r.profit >= 0 ? '+' : ''}${fmt(r.profit)} / 전량 완판 시 +${fmt(r.fullProfit)} aUEC)</div>` : ''}
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="mono font-semibold">시간당 기대수익: +${fmt(r.cph)} aUEC/hr</span>
-              <div class="flex gap-1.5">
-                <button class="px-2.5 py-1 rounded bg-[#070A0F] text-[#D89A52] font-bold" data-chain="${r.tS.id}">⇄ 도착지를 새 출발지로</button>
-                <a href="https://uexcorp.space/commodities/info/name/${encodeURIComponent(r.comm.en.toLowerCase().replace(/\s+/g, '-'))}/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-[#070A0F] text-[#4AA8D8] font-bold">↗ UEX 원본 열기</a>
-              </div>
+          ${sel ? `<div class="mt-2 pt-2 border-t border-[#000000]/30 space-y-1.5 text-xs mono font-semibold">
+            <div>매입 ${fmt(r.buyUnit)} → 매각 ${fmt(r.sellUnit)} aUEC/SCU · ${boxSplit(r.loadScu, maxBox)}</div>
+            ${capped ? `<div>${capWhy} 한도로 ${fmt(r.desired)} SCU 중 ${fmt(r.loadScu)} SCU만 운송</div>` : ''}
+            ${r.leftover > 0 ? `<div class="font-bold">⚠ 못 판 화물 ${fmt(r.leftover)} SCU (전량 판매 시 +${fmt(r.fullProfit)})</div>` : ''}
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
+              <button class="px-2.5 py-1 rounded bg-[#000000] text-[#E39D55] font-bold" data-chain="${r.tS.id}">⇄ 도착지를 새 출발지로</button>
+              <a href="https://uexcorp.space/commodities/info/name/${encodeURIComponent(r.comm.en.toLowerCase().replace(/\s+/g, '-'))}/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-[#000000] text-[#9CCBEA] font-bold">↗ UEX</a>
             </div>
           </div>` : ''}
         </div>`;
@@ -730,65 +1015,223 @@
 
     const w2s = (wx, wy, W, H) => ({ x: W / 2 + (wx - ST.cam.x) * ST.cam.z, y: H / 2 + (wy - ST.cam.y) * ST.cam.z });
 
+    // STAR MAP 렌더링: LCARS 택티컬 맵 스타일 (월드 격자 · 브래킷 눈금 · 극좌표 성계 링 · 레티클 · 콜아웃 · 곡선 화살표)
+    const MAP_C = { buy: '#E0643B', sell: '#2FBF71', gw: '#E39D55', node: '#E6E9EF', lav: '#B7AEDC', grid: '#121725', tick: '#8E87B8', sky: '#9CCBEA' };
+    const MAP_FONT = 'Antonio,S-CoreDream,sans-serif';
+
+    function arcPath(p1, p2, bend = 0.16) {
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      const cx = (p1.x + p2.x) / 2 - dy * bend, cy = (p1.y + p2.y) / 2 + dx * bend;
+      return `M${p1.x},${p1.y} Q${cx},${cy} ${p2.x},${p2.y}`;
+    }
+    // 네 꼭짓점 반짝임 별: 꼭짓점 사이를 안쪽으로 오목한 곡선으로 이음
+    function sparkle(x, y, R, fill) {
+      const k = R * 0.13;
+      return `<path d="M${x},${y - R} Q${x + k},${y - k} ${x + R},${y} Q${x + k},${y + k} ${x},${y + R} Q${x - k},${y + k} ${x - R},${y} Q${x - k},${y - k} ${x},${y - R} Z" fill="${fill}"/>`;
+    }
+    // [ ] 좌우 대괄호 레티클
+    function reticle(x, y, s, c) {
+      const k = s * 0.5;
+      return `<path d="M${x - s + k},${y - s} H${x - s} V${y + s} H${x - s + k} M${x + s - k},${y - s} H${x + s} V${y + s} H${x + s - k}" fill="none" stroke="${c}" stroke-width="2.2"/>`;
+    }
+    // 꺾인 지시선 + 끝 사각 마커 + 2줄 라벨
+    function callout(p, col, tag, name, sub, W) {
+      const right = p.x < W - 200, up = p.y > 80;
+      const sx = right ? 1 : -1, sy = up ? -1 : 1;
+      const x1 = p.x + sx * 12, y1 = p.y + sy * 12, x2 = x1 + sx * 18, y2 = y1 + sy * 18;
+      const tw = Math.max((tag.length + name.length + 1) * 6.6, sub.length * 5.8, 70) + 10;
+      const x3 = x2 + sx * tw, tx = x2 + sx * 4, anchor = right ? 'start' : 'end';
+      let s = `<path d="M${x1},${y1} L${x2},${y2} H${x3}" fill="none" stroke="${col}" stroke-width="1.4"/>`;
+      s += `<rect x="${right ? x3 : x3 - 7}" y="${y2 - 3.5}" width="7" height="7" fill="${col}"/>`;
+      s += `<text x="${tx}" y="${y2 - 6}" text-anchor="${anchor}" fill="#FFFFFF" font-family="${MAP_FONT}" font-size="14" letter-spacing="0.6"><tspan fill="${col}">${tag}</tspan> ${name}</text>`;
+      if (sub) s += `<text x="${tx}" y="${y2 + 15}" text-anchor="${anchor}" fill="${MAP_C.lav}" font-family="${MAP_FONT}" font-size="11.5" letter-spacing="0.8">${sub}</text>`;
+      return { s, box: { x: Math.min(x2, x3) - 8, y: y2 - 22, w: tw + 16, h: 44 } };
+    }
+
     function drawMap() {
       const svg = $('starSvg'), rect = $('mapWrap').getBoundingClientRect();
-      const W = rect.width || 560, H = rect.height || 540;
+      const W = rect.width || 560, H = rect.height || 540, z = ST.cam.z;
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      let h = '';
+      let h = `<defs><marker id="arwBuy" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${MAP_C.buy}"/></marker></defs>`;
 
+      // 1. 카메라와 함께 움직이는 월드 격자 + 가장자리 브래킷 눈금
+      const step = z < 0.55 ? 200 : z < 1.2 ? 100 : 50;
+      const wx0 = ST.cam.x - W / 2 / z, wx1 = ST.cam.x + W / 2 / z, wy0 = ST.cam.y - H / 2 / z, wy1 = ST.cam.y + H / 2 / z;
+      let grid = '', ticks = '';
+      for (let gx = Math.ceil(wx0 / step) * step; gx <= wx1; gx += step) {
+        const x = w2s(gx, 0, W, H).x;
+        grid += `M${x},0 V${H} `;
+        ticks += `M${x},18 V8 H${x + 8} M${x},${H - 18} V${H - 8} H${x + 8} `;
+        h += `<text x="${x + 4}" y="${H - 22}" fill="${MAP_C.tick}" opacity="0.55" font-family="${MAP_FONT}" font-size="9.5" letter-spacing="0.8">${Math.round(gx / 10)}</text>`;
+      }
+      for (let gy = Math.ceil(wy0 / step) * step; gy <= wy1; gy += step) {
+        const y = w2s(0, gy, W, H).y;
+        grid += `M0,${y} H${W} `;
+        ticks += `M8,${y} H18 M${W - 8},${y} H${W - 18} `;
+      }
+      h = h.replace('</defs>', `</defs><path d="${grid}" stroke="${MAP_C.grid}" stroke-width="1" fill="none"/><path d="${ticks}" stroke="${MAP_C.tick}" stroke-width="2" fill="none" opacity="0.8"/>`);
+
+      // 2. 성계: 기울어진 와이어프레임 원반 띠 (안쪽으로 촘촘해지는 동심 타원 + 방사선, 가운데 구멍) + 모서리 라벨
+      const SYS_TILT = 0.72;                      // 원반 기울기 (세로 압축 비율)
+      const DISC_RINGS = [1, 0.84, 0.69, 0.55, 0.43, 0.33, 0.25];
+      const DISC_HOLE = 0.25;                     // 가운데 구멍 반지름 비율
+      const SYS_LABEL = { Stanton: 'br', Pyro: 'tl', Nyx: 'bl' };
+      const sysBoxes = [];
       for (const [sys, c] of Object.entries(SYS_CENTERS)) {
-        const sc = w2s(c.x, c.y, W, H), rr = c.r * ST.cam.z;
-        h += `<circle cx="${sc.x}" cy="${sc.y}" r="${rr}" fill="${c.c}08" stroke="${c.c}3A" stroke-width="1.2" stroke-dasharray="5 5"/>`;
-        h += `<circle cx="${sc.x}" cy="${sc.y}" r="${rr * 0.58}" fill="none" stroke="${c.c}20" stroke-width="1"/>`;
-        h += `<circle cx="${sc.x}" cy="${sc.y}" r="5" fill="${c.c}"/>`;
-        h += `<text x="${sc.x}" y="${sc.y - rr - 8}" text-anchor="middle" fill="${c.c}" font-family="Antonio,sans-serif" font-size="14" letter-spacing="2">${sys.toUpperCase()}</text>`;
+        const sc = w2s(c.x, c.y, W, H), rx = c.r * z, ry = rx * SYS_TILT;
+        const small = rx < 160;                   // 축소 화면에서는 선을 솎아 내서 거점이 묻히지 않게
+        let rings = '';
+        for (const f of DISC_RINGS.slice(1, -1).filter((_, i) => !small || i % 2 === 1)) rings += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${rx * f}" ry="${ry * f}"/>`;
+        h += `<g fill="none" stroke="${c.c}" stroke-width="1.5" opacity="0.7">${rings}</g>`;
+        h += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${rx}" ry="${ry}" fill="none" stroke="${c.c}" stroke-width="1.5" opacity="0.7"/>`;
+        h += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${rx * DISC_HOLE}" ry="${ry * DISC_HOLE}" fill="none" stroke="${c.c}" stroke-width="1.5" opacity="0.7"/>`;
+        const n = small ? 16 : 28;
+        let spokes = '';
+        for (let i = 0; i < n; i++) {
+          const t = i * Math.PI * 2 / n, cs = Math.cos(t), sn = Math.sin(t);
+          spokes += `M${sc.x + cs * rx * DISC_HOLE},${sc.y + sn * ry * DISC_HOLE} L${sc.x + cs * rx},${sc.y + sn * ry} `;
+        }
+        h += `<path d="${spokes}" stroke="${c.c}" stroke-width="1" opacity="0.2" fill="none"/>`;
+        h += sparkle(sc.x, sc.y, Math.max(9, rx * 0.08), '#F4F6FA');
+
+        // 이름: 원반 바깥 대각선 모서리 (Stanton 우하단 · Pyro 좌상단 · Nyx 좌하단), 알약 박스 없이
+        const pos = SYS_LABEL[sys] || 'br', right = pos[1] === 'r', below = pos[0] === 'b';
+        const tx = sc.x + (right ? 1 : -1) * (rx * 0.78 + 6), ty = sc.y + (below ? 1 : -1) * (ry * 0.78 + 6) + (below ? 14 : 0);
+        const tw = sys.length * 11 + 6;
+        sysBoxes.push({ x: right ? tx : tx - tw, y: ty - 16, w: tw, h: 20 });
+        h += `<text x="${tx}" y="${ty}" text-anchor="${right ? 'start' : 'end'}" fill="${c.c}" font-family="${MAP_FONT}" font-size="17" font-weight="500" letter-spacing="3">${sys.toUpperCase()}</text>`;
       }
 
+      // 3. 웜홀 연결: 라벤더 점선 비드 곡선
       for (const [k1, k2] of WORMHOLES) {
         const a1 = MAP_ANCHORS.find(a => a.k === k1), a2 = MAP_ANCHORS.find(a => a.k === k2);
-        const p1 = w2s(a1.x, a1.y, W, H), p2 = w2s(a2.x, a2.y, W, H);
-        h += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#2A3950" stroke-width="1.4" stroke-dasharray="3 5"/>`;
+        h += `<path d="${arcPath(w2s(a1.x, a1.y, W, H), w2s(a2.x, a2.y, W, H), 0.12)}" fill="none" stroke="${MAP_C.lav}" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 9" opacity="0.75"/>`;
       }
 
+      // 4. 선택 루트: 곡선 화살표(QT) + 앰버 비드(점프)
       const selR = ST.routes.find(r => r.key === ST.selRouteKey);
       if (selR) {
         const pts = getRouteWaypoints(selR.tB, selR.tS).map(p => ({ ...p, ...w2s(p.x, p.y, W, H) }));
         for (let i = 0; i < pts.length - 1; i++) {
-          const isJump = pts[i].s !== pts[i + 1].s;
-          h += `<line x1="${pts[i].x}" y1="${pts[i].y}" x2="${pts[i + 1].x}" y2="${pts[i + 1].y}" stroke="${isJump ? '#D89A52' : '#D9633B'}" stroke-width="2.7" class="qt-anim"/>`;
+          const isJump = pts[i].s !== pts[i + 1].s, last = i === pts.length - 2;
+          const d = arcPath(pts[i], pts[i + 1], isJump ? 0.1 : 0.2);
+          if (isJump) {
+            h += `<path d="${d}" fill="none" stroke="${MAP_C.gw}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0 9" class="bead-anim"/>`;
+          } else {
+            h += `<path d="${d}" fill="none" stroke="${MAP_C.buy}" stroke-width="5" stroke-linecap="round" opacity="0.92"${last ? ' marker-end="url(#arwBuy)"' : ''}/>`;
+            h += `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity="0.55" class="qt-anim"/>`;
+          }
         }
       } else if (ST.fromTerm && !ST.toTerm) {
         for (const r of ST.routes.slice(0, 5)) {
-          const p1 = w2s(r.tB.anchor.x, r.tB.anchor.y, W, H), p2 = w2s(r.tS.anchor.x, r.tS.anchor.y, W, H);
-          h += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#4AA8D855" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+          h += `<path d="${arcPath(w2s(r.tB.anchor.x, r.tB.anchor.y, W, H), w2s(r.tS.anchor.x, r.tS.anchor.y, W, H), 0.18)}" fill="none" stroke="${MAP_C.sky}66" stroke-width="1.4" stroke-dasharray="4 4"/>`;
         }
       }
 
+      // 5. 거점: 핀(지형 터미널) · 다이아몬드(게이트웨이) · 레티클+콜아웃(BUY/SELL), 라벨 겹침 회피
       const fromT = ST.fromTerm ? ST.terminals.get(Number(ST.fromTerm)) : null;
       const toT = ST.toTerm ? ST.terminals.get(Number(ST.toTerm)) : null;
+      const placed = [...sysBoxes];
+      const claim = b => { if (placed.some(o => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y)) return false; placed.push(b); return true; };
+      const hot = [], plain = [];
       for (const a of MAP_ANCHORS) {
-        const p = w2s(a.x, a.y, W, H);
         const isBuy = (selR && selR.tB.anchor.k === a.k) || (fromT && fromT.anchor.k === a.k);
-        const isSell = (selR && selR.tS.anchor.k === a.k) || (toT && toT.anchor.k === a.k);
-        const col = isBuy ? '#D9633B' : isSell ? '#46B886' : a.gw ? '#D89A52' : '#8FA4BD';
-        if (isBuy || isSell) h += `<circle cx="${p.x}" cy="${p.y}" r="12" fill="${col}28" stroke="${col}" stroke-width="1.2"/>`;
-        h += `<g class="cursor-pointer map-node" data-ak="${a.k}">
-          <circle cx="${p.x}" cy="${p.y}" r="11" fill="transparent"/>
-          <circle cx="${p.x}" cy="${p.y}" r="${isBuy || isSell ? 6.5 : a.gw ? 4.5 : 3.8}" fill="${col}"/>
-          <text x="${p.x + 8}" y="${p.y + 4}" fill="${isBuy || isSell ? '#FFFFFF' : '#CBD5E1'}" font-size="${isBuy || isSell ? 12 : 10.5}" font-family="S-CoreDream,sans-serif" font-weight="600">${isBuy ? '[BUY] ' : isSell ? '[SELL] ' : ''}${a.label}</text>
-        </g>`;
+        const isSell = !isBuy && ((selR && selR.tS.anchor.k === a.k) || (toT && toT.anchor.k === a.k));
+        (isBuy || isSell ? hot : plain).push({ a, p: w2s(a.x, a.y, W, H), isBuy, isSell });
+      }
+      let top = '';
+      for (const n of hot) {
+        const col = n.isBuy ? MAP_C.buy : MAP_C.sell;
+        const price = selR ? `${fmt(n.isBuy ? selR.buyUnit : selR.sellUnit)} aUEC/SCU · ${n.a.s.toUpperCase()}` : n.a.s.toUpperCase();
+        const co = callout(n.p, col, n.isBuy ? 'BUY' : 'SELL', n.a.label, price, W);
+        placed.push(co.box, { x: n.p.x - 13, y: n.p.y - 13, w: 26, h: 26 });
+        top += `<g class="cursor-pointer map-node" data-ak="${n.a.k}">${reticle(n.p.x, n.p.y, 11, col)}<circle cx="${n.p.x}" cy="${n.p.y}" r="4" fill="${col}"/></g>${co.s}`;
+      }
+      plain.sort((u, v) => (v.a.gw ? 1 : 0) - (u.a.gw ? 1 : 0));
+      for (const n of plain) {
+        const { a, p } = n;
+        const icon = a.gw
+          ? `<path d="M${p.x},${p.y - 6} L${p.x + 6},${p.y} L${p.x},${p.y + 6} L${p.x - 6},${p.y} Z" fill="#000" stroke="${MAP_C.gw}" stroke-width="1.8"/><circle cx="${p.x}" cy="${p.y}" r="1.8" fill="${MAP_C.gw}"/>`
+          : `<line x1="${p.x}" y1="${p.y + 2}" x2="${p.x}" y2="${p.y + 11}" stroke="${MAP_C.node}" stroke-width="1" opacity="0.45"/><circle cx="${p.x}" cy="${p.y}" r="2.9" fill="${MAP_C.node}"/>`;
+        const lw = a.label.length * 5.6 + 6;
+        const showLbl = claim({ x: p.x + 7, y: p.y - 8, w: lw, h: 14 });
+        h += `<g class="cursor-pointer map-node" data-ak="${a.k}"><circle cx="${p.x}" cy="${p.y}" r="11" fill="transparent"/>${icon}${showLbl ? `<text x="${p.x + 9}" y="${p.y + 4}" fill="${a.gw ? MAP_C.gw : '#C9CDD6'}" font-size="11.5" font-family="${MAP_FONT}" font-weight="500" letter-spacing="0.6">${a.label}</text>` : ''}</g>`;
+      }
+      svg.innerHTML = h + top;
+    }
+
+    // 7. 이벤트 바인딩 & 초기화
+    const shipClass = scu => scu >= 2000 ? 'Heavy Freighter' : scu >= 500 ? 'Freighter' : scu >= 100 ? 'Medium Hauler' : 'Light Hauler';
+    const hashNum = (str, i) => { let h = 2166136261 ^ i; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return String(Math.abs(h) % 100000000).padStart(8, '0'); };
+
+    function drawShip() {
+      const sh = SHIPS[ST.shipIdx];
+      const art = window.SHIP_ART && window.SHIP_ART[sh.name];
+      const svg = $('shipSvg');
+      $('shpClass').textContent = `${shipClass(sh.scu)} · Cargo Schematic`;
+      $('shpName').textContent = `${sh.name} · ${String(ST.shipIdx + 1).padStart(2, '0')}-SHP`;
+      $('shpData').innerHTML = [hashNum(sh.name, 1), hashNum(sh.name, 2), `${sh.qt} · ${ST.qtSpeed} MM/S`, hashNum(sh.name, 3), hashNum(sh.name, 4), `${sh.box} SCU MAX`]
+        .map(v => `<span>${/^\d{8}$/.test(v) ? v.slice(0, 4) + ' ' + v.slice(4) : v}</span>`).join('');
+      if (!art) {
+        // 측면 자료가 없는 함선: 도식 없이 표시만
+        svg.setAttribute('viewBox', '0 0 1000 120');
+        svg.innerHTML = `<text x="500" y="66" text-anchor="middle" fill="#5C6272" font-family="Antonio,sans-serif" font-size="22" letter-spacing="4">NO SIDE PROFILE · ${sh.name.toUpperCase()}</text>`;
+        return;
+      }
+      const W = art.w, H = art.h, padT = 64, padB = 64, padX = 30;
+      svg.setAttribute('viewBox', `${-padX} ${-padT} ${W + padX * 2 + 40} ${H + padT + padB}`);
+      // 원본 렌더는 좌현(기수가 왼쪽) → 좌우 반전해 기수가 오른쪽을 보게
+      let h = `<title>Outline traced from Star Citizen Wiki port-side render by Weehamster (CC BY-SA 4.0)</title><g transform="translate(${W},0) scale(-1,1)">`;
+      h += `<g fill="none" stroke="#E39D55" stroke-width="1.1" stroke-linejoin="round" opacity="0.5">${art.details.map(d => `<path d="${d}"/>`).join('')}</g>`;
+      h += `<g fill="none" stroke="#E0643B" stroke-width="2.4" stroke-linejoin="round">${art.outline.map(d => `<path d="${d}"/>`).join('')}</g></g>`;
+
+      // 화물칸: 32 SCU 칸 격자 + 흰 지시선 (용량은 화물칸 면적 비율로 나눔)
+      const areaSum = art.bays.reduce((a, b) => a + b.w * b.h, 0) || 1;
+      let used = 0;
+      art.bays.forEach((b, i) => {
+        const x = (1 - b.x - b.w) * W, y = b.y * H, w = b.w * W, bh = b.h * H;
+        const share = i === art.bays.length - 1 ? sh.scu - used : Math.round(sh.scu * (b.w * b.h) / areaSum);
+        used += share;
+        const cell = Math.max(9, Math.min(26, Math.min(w, bh) / 3.2));
+        const cols = Math.max(1, Math.floor((w - 6) / (cell + 3))), rows = Math.max(1, Math.floor((bh - 6) / (cell + 3)));
+        const ox = x + (w - cols * (cell + 3) + 3) / 2, oy = y + (bh - rows * (cell + 3) + 3) / 2;
+        let cells = '';
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells += `<rect x="${(ox + c * (cell + 3)).toFixed(1)}" y="${(oy + r * (cell + 3)).toFixed(1)}" width="${cell.toFixed(1)}" height="${cell.toFixed(1)}"/>`;
+        h += `<rect x="${x}" y="${y}" width="${w}" height="${bh}" fill="none" stroke="#F2C46A" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.8"/>`;
+        h += `<g fill="#F2C46A" opacity="0.88">${cells}</g>`;
+        const up = (y + bh / 2) < H / 2 || (art.bays.length === 1 && i === 0);
+        const ax = x + w / 2, ay = up ? y : y + bh;
+        const ly = up ? -34 : H + 34;
+        const right = i % 2 === 0;
+        const lx = right ? Math.min(W - 10, ax + 150) : Math.max(10, ax - 150);
+        h += `<path d="M${ax} ${ay} V${ly} H${lx}" fill="none" stroke="#FFFFFF" stroke-width="1.6"/><circle cx="${ax}" cy="${ay}" r="4" fill="#FFFFFF"/>`;
+        h += `<text x="${right ? lx + 8 : lx - 8}" y="${ly + 5}" text-anchor="${right ? 'start' : 'end'}" fill="#FFFFFF" font-family="Antonio,sans-serif" font-size="17" letter-spacing="1.4">${b.label.toUpperCase()} · ${fmt(share)} SCU</text>`;
+      });
+      // 퀀텀 드라이브: 흰 지시선을 아래로 내려 화물칸 라벨보다 한 줄 아래에 표시
+      if (art.qt) {
+        const qx = (1 - art.qt.x) * W, qy = art.qt.y * H, qly = H + 56;
+        const drv = (QT_DRIVES[sh.qt] || []).find(d => d[1] === ST.qtSpeed);
+        const drvName = drv ? drv[0].split(' (')[0] : sh.qt;
+        h += `<circle cx="${qx}" cy="${qy}" r="9" fill="none" stroke="#FFFFFF" stroke-width="1.4"/><circle cx="${qx}" cy="${qy}" r="3.5" fill="#FFFFFF"/>`;
+        h += `<path d="M${qx} ${qy + 9} V${qly} H${qx + 130}" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>`;
+        h += `<text x="${qx + 138}" y="${qly + 5}" fill="#FFFFFF" font-family="Antonio,sans-serif" font-size="17" letter-spacing="1.4">QUANTUM DRIVE · ${sh.qt} ${drvName.toUpperCase()} · ${ST.qtSpeed} MM/S</text>`;
+      }
+      // 오른쪽 눈금자
+      for (let t = 0; t <= 6; t++) {
+        const ty = (H / 6) * t;
+        h += `<rect x="${W + 26}" y="${ty - 1.5}" width="${t % 2 ? 10 : 18}" height="3" fill="${t % 2 ? '#B7AEDC' : '#E8876B'}"/><text x="${W + 50}" y="${ty + 5}" fill="#9CCBEA" font-family="Antonio,sans-serif" font-size="13">${(t + 1) * 10}</text>`;
       }
       svg.innerHTML = h;
     }
 
-    // 7. 이벤트 바인딩 & 초기화
     function updateShipUI() {
       const sh = SHIPS[ST.shipIdx];
-      $('kpiScu').textContent = `${fmt(getTargetScu())} SCU`;
-      $('kpiBox').textContent = `최대 ${sh.box}SCU 컨테이너 · ${sh.qt} 퀀텀 (${sh.name})`;
+      $('kpiScu').innerHTML = `${kpiNum(getTargetScu())} SCU`;
+      $('kpiBox').textContent = `${sh.box} SCU MAX`;
       const list = QT_DRIVES[sh.qt] || QT_DRIVES.S3;
-      $('selQt').innerHTML = list.map(([nm, sp]) => `<option value="${sp}">${sh.qt} ${nm} — ${sp} Mm/s</option>`).join('');
+      $('selQt').innerHTML = list.map(([nm, sp]) => `<option value="${sp}">${sh.qt} QT · ${nm} · ${sp}</option>`).join('');
       ST.qtSpeed = Number($('selQt').value);
+      drawShip();
     }
 
     function init() {
@@ -796,10 +1239,12 @@
       $('selShip').innerHTML = SHIP_GROUPS.map(([grp, list]) => `<optgroup label="${grp}">${list.map(s => `<option value="${idx++}">${s[0]} — ${fmt(s[1])} SCU</option>`).join('')}</optgroup>`).join('');
       $('selShip').value = '0';
       updateShipUI();
+      $('kpiTarget').innerHTML = kpiNum(getTargetScu());
+      $('kpiTargetFoot').textContent = `SCU · ${SHIPS[0].name}`;
 
       $('selShip').onchange = e => { ST.shipIdx = Number(e.target.value); ST.manualScu = 0; $('inpScu').value = ''; updateShipUI(); computeRoutes(); };
-      $('selQt').onchange = e => { ST.qtSpeed = Number(e.target.value); computeRoutes(); };
-      $('inpScu').oninput = e => { ST.manualScu = Math.max(0, Number(e.target.value || 0)); $('kpiScu').textContent = `${fmt(getTargetScu())} SCU`; computeRoutes(); };
+      $('selQt').onchange = e => { ST.qtSpeed = Number(e.target.value); drawShip(); computeRoutes(); };
+      $('inpScu').oninput = e => { ST.manualScu = Math.max(0, Number(e.target.value || 0)); $('kpiScu').innerHTML = `${kpiNum(getTargetScu())} SCU`; computeRoutes(); };
       $('inpBudget').oninput = e => { ST.budget = Math.max(0, Number(e.target.value || 0)); document.querySelectorAll('#budgetBar .seg-btn').forEach(b => b.classList.remove('on')); computeRoutes(); };
       $('inpSearch').oninput = e => { ST.search = e.target.value; computeRoutes(); };
 
@@ -809,16 +1254,18 @@
       $('selToTerm').onchange = e => { ST.toTerm = e.target.value; ST.selRouteKey = ''; computeRoutes(); fitSelection(); };
 
       $('btnSwap').onclick = () => {
-        [ST.fromSys, ST.toSys] = [ST.toSys, ST.fromSys]; [ST.fromTerm, ST.toTerm] = [ST.toTerm, ST.fromTerm];
+        [ST.fromSys, ST.toSys] = [ST.toSys, ST.fromSys]; [ST.fromTerm, ST.toTerm] = [ST.toTerm, ST.fromTerm]; [ST.fromKinds, ST.toKinds] = [ST.toKinds, ST.fromKinds];
         $('selFromSys').value = ST.fromSys; $('selToSys').value = ST.toSys; ST.selRouteKey = '';
         populateTermDropdowns(); computeRoutes(); fitSelection();
       };
       $('btnResetLoc').onclick = () => {
         ST.fromSys = ''; ST.toSys = ''; ST.fromTerm = ''; ST.toTerm = ''; ST.selRouteKey = '';
+        ST.fromKinds = new Set(ALL_KINDS); ST.toKinds = new Set(ALL_KINDS);
         $('selFromSys').value = ''; $('selToSys').value = ''; populateTermDropdowns(); computeRoutes(); fitSelection();
       };
       $('btnSync').onclick = () => syncUEX(true);
       $('btnGear').onclick = () => $('gearDrawer').classList.toggle('hidden');
+      $('btnAdv').onclick = () => $('advDrawer').classList.toggle('hidden');
       $('btnRefit').onclick = () => fitSelection();
 
       const bindSeg = (id, fn) => $(id).addEventListener('click', e => {
@@ -826,7 +1273,20 @@
         $(id).querySelectorAll('.seg-btn').forEach(x => x.classList.toggle('on', x === b));
         fn(b.dataset);
       });
-      bindSeg('padFilterBar', d => { ST.padFilter = d.pad; populateTermDropdowns(); computeRoutes(); });
+      // 성계 사이드바 버튼: 켜진 성계를 다시 누르면 전체로
+      document.querySelectorAll('.m-btn[data-side]').forEach(b => b.addEventListener('click', () => {
+        const side = b.dataset.side, sel = $(side === 'from' ? 'selFromSys' : 'selToSys');
+        sel.value = ST[`${side}Sys`] === b.dataset.sys ? '' : b.dataset.sys;
+        sel.dispatchEvent(new Event('change'));
+      }));
+      // 위치 유형 버튼: 여러 개 켤 수 있고, 마지막 하나는 끄지 않음
+      document.querySelectorAll('.u1 .seg[data-side]').forEach(b => b.addEventListener('click', () => {
+        const set = ST[`${b.dataset.side}Kinds`], k = b.dataset.kind;
+        if (set.has(k)) { if (set.size === 1) return; set.delete(k); } else set.add(k);
+        ST.selRouteKey = '';
+        populateTermDropdowns(); computeRoutes();
+      }));
+      bindSeg('routeClassBar', d => { ST.routeClass = d.rc; computeRoutes(); });
       bindSeg('tuneBar', d => { ST.tune = Number(d.tn); computeRoutes(); });
       bindSeg('loadBar', d => { ST.loadMode = d.ld; computeRoutes(); });
       bindSeg('budgetBar', d => { ST.budget = Number(d.b); $('inpBudget').value = ST.budget || ''; computeRoutes(); });
@@ -853,7 +1313,7 @@
 
       const wrap = $('mapWrap');
       let drag = false, sx = 0, sy = 0, moved = 0;
-      wrap.addEventListener('pointerdown', e => { if (!e.target.closest('#nodePop')) { drag = true; sx = e.clientX; sy = e.clientY; moved = 0; cancelAnimationFrame(animReq); } });
+      wrap.addEventListener('pointerdown', e => { if (!e.target.closest('#nodePop, #btnRefit')) { drag = true; sx = e.clientX; sy = e.clientY; moved = 0; cancelAnimationFrame(animReq); } });
       window.addEventListener('pointermove', e => {
         if (!drag) return;
         const dx = e.clientX - sx, dy = e.clientY - sy;
@@ -901,6 +1361,7 @@
       $('popSetTo').onclick = () => pickAnchor(false);
       $('popClear').onclick = () => { $('nodePop').classList.add('hidden'); $('btnResetLoc').click(); };
       window.addEventListener('resize', () => drawMap());
+      populateTermDropdowns();
     }
 
     init();
