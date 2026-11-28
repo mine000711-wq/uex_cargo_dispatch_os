@@ -825,7 +825,6 @@
     function computeRoutes() {
       const targetScu = getTargetScu();
       $('lblFullOnly').textContent = `만선만 (${fmt(targetScu)})`;
-      const maxBoxNow = SHIPS[ST.shipIdx].box;
       const spd = ST.qtSpeed * ST.tune;
       const q = ST.search.trim().toLowerCase();
       const out = [];
@@ -888,7 +887,7 @@
             const padMin = KIND[tB.kind].pad + KIND[tS.kind].pad;
             // 상차 시간은 자동 상차 기준 (하차 시간은 없다고 봄). 상자 수에 비례:
             // 실측 Ironclad 32SCU×54 + 24SCU×18 (72상자) = 약 13분 → 상자당 약 10.8초
-            const loadMin = boxCount(loadScu, maxBoxNow) * LOAD_MIN_PER_BOX;
+            const loadMin = boxCount(loadScu) * LOAD_MIN_PER_BOX;
             const estMin = Math.max(6, qtMin + jumpMin + padMin + loadMin);
             const cph = (dispProfit / estMin) * 60;
 
@@ -938,17 +937,26 @@
     const kindBdg = t => `<span class="bdg mr-1" style="color:${KIND[t.kind].c};border-color:${KIND[t.kind].c}">${kindIcon(t.kind)} ${KIND[t.kind].label}</span>`;
 
     const LOAD_MIN_PER_BOX = 13 / 72;
-    // 큰 상자부터 채웠을 때 상자 개수
-    function boxCount(scu, maxBox) {
-      let rem = Math.max(0, Math.round(scu)), n = 0;
-      for (const sz of [32, 24, 16, 8, 4, 2, 1].filter(s => s <= maxBox)) { n += Math.floor(rem / sz); rem %= sz; }
-      return n;
+    // 함선별 자동 상차 컨테이너 조합 (b: [크기, 개수] 큰 것부터, m: 자동 상차가 안 되는 내부 사물함 SCU)
+    // Star Citizen Wiki API 의 화물칸 크기(가로×높이×길이)에 컨테이너(32=2×2×8, 24=2×2×6, 16=2×2×4, 8=2×2×2, 4=2×1×2, 2=1×1×2, 1)를
+    // 상자 수가 가장 적게 채운 결과. Ironclad 는 실측(32×54 + 24×18)과 일치. 데이터 없는 함선은 큰 상자부터 채움.
+    const SHIP_PACK = {"Drake Ironclad":{"b":[[32,54],[24,18]],"m":40},"Drake Ironclad Assault":{"b":[[32,36],[24,12]],"m":0},"Drake Caterpillar":{"b":[[24,16],[16,3],[4,4],[2,56],[1,16]],"m":0},"Drake Cutlass Black":{"b":[[16,2],[2,6],[1,2]],"m":0},"Drake Cutter":{"b":[[2,2]],"m":0},"MISC Hull C":{"b":[[32,144]],"m":0},"MISC Hull B":{"b":[[32,16]],"m":0},"MISC Starlancer MAX":{"b":[[32,6],[4,8]],"m":0},"MISC Freelancer MAX":{"b":[[16,4],[4,8],[2,12]],"m":0},"MISC Hull A":{"b":[[16,4]],"m":0},"Crusader C2 Hercules":{"b":[[32,20],[2,28]],"m":0},"Crusader M2 Hercules":{"b":[[32,10],[4,40],[2,21]],"m":0},"Crusader A2 Hercules":{"b":[[32,6],[24,1]],"m":0},"Crusader C1 Spirit":{"b":[[32,2]],"m":0},"RSI Hermes":{"b":[[32,8],[16,2]],"m":0},"RSI Constellation Taurus":{"b":[[32,2],[24,2],[4,15],[2,1]],"m":0},"RSI Zeus Mk II CL":{"b":[[32,2],[4,8],[2,16]],"m":0},"Gatac Railen":{"b":[[32,20]],"m":0},"Anvil Liberator":{"b":[[32,10],[16,4],[2,8]],"m":0},"Argo RAFT":{"b":[[32,6]],"m":0},"Anvil Carrack":{"b":[[16,27],[2,12]],"m":0}};
+    // 실을 양(scu)에 맞춰 이 함선 조합에서 큰 상자부터 꺼냄 → [[크기, 개수]...], auto = 자동 상차 상자 수
+    function shipBoxes(scu) {
+      const sh = SHIPS[ST.shipIdx], pk = SHIP_PACK[sh.name];
+      let rem = Math.max(0, Math.round(scu)), auto = 0;
+      const res = new Map(), add = (sz, n) => { if (n > 0) res.set(sz, (res.get(sz) || 0) + n); };
+      if (pk) {
+        for (const [sz, cnt] of pk.b) { const n = Math.min(cnt, Math.floor(rem / sz)); add(sz, n); auto += n; rem -= n * sz; }
+        if (pk.m && rem > 0) { const n = Math.min(Math.floor(pk.m / 8), Math.floor(rem / 8)); add(8, n); rem -= n * 8; }
+      }
+      for (const sz of [32, 24, 16, 8, 4, 2, 1].filter(s => s <= sh.box)) { const n = Math.floor(rem / sz); add(sz, n); auto += n; rem -= n * sz; }
+      return { list: [...res.entries()].sort((a, b) => b[0] - a[0]), auto };
     }
-    function boxSplit(scu, maxBox) {
-      const sizes = [32, 24, 16, 8, 4, 2, 1].filter(s => s <= maxBox);
-      let rem = scu, res = [];
-      for (const sz of sizes) { if (rem >= sz) { res.push(`${sz}SCU×${Math.floor(rem / sz)}`); rem %= sz; } if (res.length >= 3) break; }
-      return res.join(' + ') || '1SCU×1';
+    // 상자 수 (상차 시간용: 자동 상차 상자만)
+    function boxCount(scu) { return shipBoxes(scu).auto; }
+    function boxSplit(scu) {
+      return shipBoxes(scu).list.map(([sz, n]) => `${sz}SCU×${n}`).join(' + ') || '1SCU×1';
     }
 
     function renderRoutes() {
@@ -1190,7 +1198,7 @@
       const svg = $('starSvg'), rect = $('mapWrap').getBoundingClientRect();
       const W = rect.width || 560, H = rect.height || 540, z = ST.cam.z;
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      let h = `<defs><marker id="arwBuy" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${MAP_C.buy}"/></marker></defs>`;
+      let h = `<defs><marker id="arwBuy" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${MAP_C.buy}"/></marker><marker id="arwJump" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${MAP_C.gw}"/></marker></defs>`;
 
       // 1. 카메라와 함께 움직이는 월드 격자 + 가장자리 브래킷 눈금
       const step = z < 0.55 ? 200 : z < 1.2 ? 100 : 50;
@@ -1209,27 +1217,22 @@
       }
       h = h.replace('</defs>', `</defs><path d="${grid}" stroke="${MAP_C.grid}" stroke-width="1" fill="none"/><path d="${ticks}" stroke="${MAP_C.tick}" stroke-width="2" fill="none" opacity="0.8"/>`);
 
-      // 2. 성계: 기울어진 와이어프레임 원반 띠 (안쪽으로 촘촘해지는 동심 타원 + 방사선, 가운데 구멍) + 모서리 라벨
+      // 2. 성계: 행성 공전 궤도만 기울어진 타원으로 + 가운데 항성 + 모서리 라벨
       const SYS_TILT = 0.72;                      // 원반 기울기 (세로 압축 비율)
-      const DISC_RINGS = [1, 0.84, 0.69, 0.55, 0.43, 0.33, 0.25];
-      const DISC_HOLE = 0.25;                     // 가운데 구멍 반지름 비율
+      const ORBIT_BODIES = { Stanton: ['Hurston', 'Crusader', 'ArcCorp', 'microTech'], Pyro: ['Monox', 'Bloom', 'Terminus', 'Pyro V'], Nyx: ['Levski'] };
       const SYS_LABEL = { Stanton: 'br', Pyro: 'tl', Nyx: 'bl' };
       const sysBoxes = [];
       for (const [sys, c] of Object.entries(SYS_CENTERS)) {
         const sc = w2s(c.x, c.y, W, H), rx = c.r * z, ry = rx * SYS_TILT;
-        const small = rx < 160;                   // 축소 화면에서는 선을 솎아 내서 거점이 묻히지 않게
+        // 행성(공전 천체)이 도는 궤도에만 원을 그림 (기울어진 원반과 같은 비율의 타원)
         let rings = '';
-        for (const f of DISC_RINGS.slice(1, -1).filter((_, i) => !small || i % 2 === 1)) rings += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${rx * f}" ry="${ry * f}"/>`;
-        h += `<g fill="none" stroke="${c.c}" stroke-width="1.5" opacity="0.7">${rings}</g>`;
-        h += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${rx}" ry="${ry}" fill="none" stroke="${c.c}" stroke-width="1.5" opacity="0.7"/>`;
-        h += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${rx * DISC_HOLE}" ry="${ry * DISC_HOLE}" fill="none" stroke="${c.c}" stroke-width="1.5" opacity="0.7"/>`;
-        const n = small ? 16 : 28;
-        let spokes = '';
-        for (let i = 0; i < n; i++) {
-          const t = i * Math.PI * 2 / n, cs = Math.cos(t), sn = Math.sin(t);
-          spokes += `M${sc.x + cs * rx * DISC_HOLE},${sc.y + sn * ry * DISC_HOLE} L${sc.x + cs * rx},${sc.y + sn * ry} `;
+        for (const k of ORBIT_BODIES[sys] || []) {
+          const a = MAP_ANCHORS.find(x => x.k === k);
+          if (!a) continue;
+          const orx = Math.hypot(a.x - c.x, (a.y - c.y) / SYS_TILT) * z;
+          rings += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${orx}" ry="${orx * SYS_TILT}"/>`;
         }
-        h += `<path d="${spokes}" stroke="${c.c}" stroke-width="1" opacity="0.2" fill="none"/>`;
+        h += `<g fill="none" stroke="${c.c}" stroke-width="1.4" opacity="0.55">${rings}</g>`;
         h += sparkle(sc.x, sc.y, Math.max(9, rx * 0.08), '#F4F6FA');
 
         // 이름: 원반 바깥 대각선 모서리 (Stanton 우하단 · Pyro 좌상단 · Nyx 좌하단), 알약 박스 없이
@@ -1243,7 +1246,8 @@
       // 3. 웜홀 연결: 라벤더 점선 비드 곡선
       for (const [k1, k2] of WORMHOLES) {
         const a1 = MAP_ANCHORS.find(a => a.k === k1), a2 = MAP_ANCHORS.find(a => a.k === k2);
-        h += `<path d="${arcPath(w2s(a1.x, a1.y, W, H), w2s(a2.x, a2.y, W, H), 0.12)}" fill="none" stroke="${MAP_C.lav}" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 9" opacity="0.75"/>`;
+        const q1 = w2s(a1.x, a1.y, W, H), q2 = w2s(a2.x, a2.y, W, H);
+        h += `<path d="M${q1.x},${q1.y} L${q2.x},${q2.y}" fill="none" stroke="${MAP_C.lav}" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 9" opacity="0.75"/>`;
       }
 
       // 4. 선택 루트: 곡선 화살표(QT) + 앰버 비드(점프)
@@ -1252,9 +1256,17 @@
         const pts = getRouteWaypoints(selR.tB, selR.tS).map(p => ({ ...p, ...w2s(p.x, p.y, W, H) }));
         for (let i = 0; i < pts.length - 1; i++) {
           const isJump = pts[i].s !== pts[i + 1].s, last = i === pts.length - 2;
-          const d = arcPath(pts[i], pts[i + 1], isJump ? 0.1 : 0.2);
+          const p1 = pts[i], p2 = pts[i + 1];
+          const d = `M${p1.x},${p1.y} L${p2.x},${p2.y}`;
           if (isJump) {
+            // 점프: 점선 + 가운데·끝 화살표로 진행 방향 표시
+            const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI, len = Math.hypot(p2.x - p1.x, p2.y - p1.y);
             h += `<path d="${d}" fill="none" stroke="${MAP_C.gw}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0 9" class="bead-anim"/>`;
+            for (const t of len > 140 ? [0.33, 0.66] : [0.5]) {
+              const mx = p1.x + (p2.x - p1.x) * t, my = p1.y + (p2.y - p1.y) * t;
+              h += `<path d="M-5,-6 L4,0 L-5,6" transform="translate(${mx},${my}) rotate(${ang})" fill="none" stroke="${MAP_C.gw}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+            }
+            h += `<path d="${d}" fill="none" stroke="none" marker-end="url(#arwJump)"/>`;
           } else {
             h += `<path d="${d}" fill="none" stroke="${MAP_C.buy}" stroke-width="5" stroke-linecap="round" opacity="0.92"${last ? ' marker-end="url(#arwBuy)"' : ''}/>`;
             h += `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity="0.55" class="qt-anim"/>`;
@@ -1262,7 +1274,8 @@
         }
       } else if (ST.fromTerm && !ST.toTerm) {
         for (const r of ST.routes.slice(0, 5)) {
-          h += `<path d="${arcPath(w2s(r.tB.anchor.x, r.tB.anchor.y, W, H), w2s(r.tS.anchor.x, r.tS.anchor.y, W, H), 0.18)}" fill="none" stroke="${MAP_C.sky}66" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+          const q1 = w2s(r.tB.anchor.x, r.tB.anchor.y, W, H), q2 = w2s(r.tS.anchor.x, r.tS.anchor.y, W, H);
+          h += `<path d="M${q1.x},${q1.y} L${q2.x},${q2.y}" fill="none" stroke="${MAP_C.sky}66" stroke-width="1.4" stroke-dasharray="4 4"/>`;
         }
       }
 
