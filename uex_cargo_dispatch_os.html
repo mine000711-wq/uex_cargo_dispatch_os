@@ -214,6 +214,12 @@
     .seg-btn.on { background: var(--bc, var(--sky)); color: #000; font-weight: 700; }
 
     .lc-inp { height: 38px; background: var(--field); border: 1px solid var(--line); color: #F8FAFC; padding: 0 12px; border-radius: 3px; outline: none; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+    .fund-pill { display: flex; align-items: center; height: 56px; border: 2px solid var(--amber); border-radius: 28px; overflow: hidden; background: var(--field); cursor: text; }
+    .fund-pill:focus-within { box-shadow: 0 0 0 2px #E39D5555; }
+    .fund-pill input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: none; padding: 0 18px 0 24px; color: #F8FAFC; text-align: right; font: 500 30px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .04em; -moz-appearance: textfield; }
+    .fund-pill input::-webkit-outer-spin-button, .fund-pill input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .fund-pill input::placeholder { color: #626878; }
+    .fund-cap { align-self: stretch; display: flex; align-items: center; padding: 0 22px 0 18px; background: var(--amber); color: #000; font: 500 18px/1 'Antonio', sans-serif; letter-spacing: .08em; }
     .lc-inp:focus { border-color: var(--amber); }
     .lc-inp::placeholder { color: #626878; }
 
@@ -408,16 +414,10 @@
             <div class="elb-body">
               <div class="space-y-2.5">
                 <div class="kpi-l">Available Budget</div>
-                <div class="flex items-center gap-2">
-                  <input id="inpBudget" type="number" min="0" step="50000" placeholder="무제한 (함선 최대 적재)" class="lc-inp flex-1 min-w-0" />
-                  <span class="tag !min-w-0 !h-[38px]" style="--a:var(--amber)">aUEC</span>
-                </div>
-                <div class="seg-bar w-full flex" style="--bc:var(--amber)" id="budgetBar">
-                  <button class="seg-btn flex-1" data-b="500000"><span class="sc-c">50만</span></button>
-                  <button class="seg-btn flex-1" data-b="2000000"><span class="sc-c">200만</span></button>
-                  <button class="seg-btn flex-1" data-b="10000000"><span class="sc-c">1,000만</span></button>
-                  <button class="seg-btn flex-1 on" data-b="0"><span class="sc-c">무제한</span></button>
-                </div>
+                <label class="fund-pill">
+                  <input id="inpBudget" type="text" inputmode="numeric" autocomplete="off" placeholder="무제한" aria-label="보유 자본 (aUEC)" />
+                  <span class="fund-cap">aUEC</span>
+                </label>
               </div>
             </div>
             <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
@@ -1344,7 +1344,12 @@
       $('selShip').onchange = e => { ST.shipIdx = Number(e.target.value); ST.manualScu = 0; $('inpScu').value = ''; updateShipUI(); computeRoutes(); };
       $('selQt').onchange = e => { ST.qtSpeed = Number(e.target.value); drawShip(); computeRoutes(); };
       $('inpScu').oninput = e => { ST.manualScu = Math.max(0, Number(e.target.value || 0)); $('kpiScu').innerHTML = `${kpiNum(getTargetScu())} SCU`; computeRoutes(); };
-      $('inpBudget').oninput = e => { ST.budget = Math.max(0, Number(e.target.value || 0)); document.querySelectorAll('#budgetBar .seg-btn').forEach(b => b.classList.remove('on')); computeRoutes(); };
+      $('inpBudget').oninput = e => {
+        // 숫자만 받아서 쉼표를 넣어 보여 줌
+        const n = Number(e.target.value.replace(/[^0-9]/g, '').slice(0, 12) || 0);
+        e.target.value = n ? n.toLocaleString('en-US') : '';
+        ST.budget = n; computeRoutes();
+      };
       $('inpSearch').oninput = e => { ST.search = e.target.value; computeRoutes(); };
 
       $('selFromSys').onchange = e => { ST.fromSys = e.target.value; ST.fromTerm = ''; ST.selRouteKey = ''; populateTermDropdowns(); computeRoutes(); fitSelection(); };
@@ -1388,7 +1393,6 @@
       bindSeg('routeClassBar', d => { ST.routeClass = d.rc; computeRoutes(); });
       bindSeg('tuneBar', d => { ST.tune = Number(d.tn); computeRoutes(); });
       bindSeg('loadBar', d => { ST.loadMode = d.ld; computeRoutes(); });
-      bindSeg('budgetBar', d => { ST.budget = Number(d.b); $('inpBudget').value = ST.budget || ''; computeRoutes(); });
       bindSeg('sortBar', d => { ST.sort = d.s; computeRoutes(); });
       bindSeg('fullOnlyBar', d => { ST.fullOnly = d.fo === '1'; computeRoutes(); });
       bindSeg('capModeBar', d => { ST.capMode = d.cm; computeRoutes(); });
