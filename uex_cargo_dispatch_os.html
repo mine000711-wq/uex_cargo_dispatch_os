@@ -240,12 +240,15 @@
     .th-row { font: 500 12px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--gray-lt); border-top: 1px solid var(--line); border-bottom: 2px solid var(--gray-dk); }
     .rt-row { border-bottom: 1px solid #16181F; cursor: pointer; transition: background .12s; }
     .rt-row:hover { box-shadow: inset 3px 0 0 var(--gray); }
-    .rt-row.sel { background: var(--orange); color: #000; }
-    .rt-row.sel .muted { color: #3A1206 !important; }
-    .cap-load { color: #E39D55; }
-    .rt-row.sel .kg, .rt-row.sel .cap-load { color: #000 !important; }
-    .rt-row.sel .bdg { background: #000 !important; color: var(--orange) !important; border-color: #000 !important; }
-    .pin-elb { margin-bottom: 12px; --sw: 40px; --r: 20px; --th: 16px; }
+    .rt-row.sel { background: #0A0B0F; box-shadow: inset 6px 0 0 var(--orange); padding-left: 18px; border-bottom: 2px solid var(--orange); }
+    .rt-row.sel:hover { box-shadow: inset 6px 0 0 var(--orange); }
+    .rt-detail { margin-top: 10px; }
+    .pin-tiles.rt-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2fr); margin-top: 0; }
+    .rt-note { margin-top: 8px; font: 500 12px/1.3 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .08em; color: var(--amber); text-transform: uppercase; }
+    .rt-detail .pin-foot { margin-top: 10px; }
+    .rt-detail a.sp-btn { text-decoration: none; }
+        .cap-load { color: #E39D55; }
+            .pin-elb { margin-bottom: 12px; --sw: 40px; --r: 20px; --th: 16px; }
     .pin-elb .elb-title { font-size: 19px; }
     .pin-elb .elb-body { padding: 12px 4px 12px calc(var(--ir) + 4px); cursor: pointer; }
     .pin-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--gray-dk); }
@@ -965,14 +968,12 @@
         el.innerHTML = `<div class="p-8 text-center text-xs text-[#8A90A2]">조건에 일치하는 실시간 무역 루트가 없습니다. 필터를 완화해 보세요.</div>`;
         return;
       }
-      el.innerHTML = ST.routes.map(r => routeRowHtml(r, r.key === ST.selRouteKey, false)).join('');
+      el.innerHTML = ST.routes.map(r => routeRowHtml(r, r.key === ST.selRouteKey)).join('');
     }
 
-    // 루트 한 줄. pinned=true 면 확정 상자 안에 항상 펼쳐서 표시
-    function routeRowHtml(r, sel, pinned) {
-        const maxBox = SHIPS[ST.shipIdx].box;
+    // 루트 한 줄. 선택하면 LCARS 식으로: 왼쪽 주황 막대 + 아래에 리드아웃 타일과 LCARS 버튼
+    function routeRowHtml(r, sel) {
         const glyph = t => `<span class="kg" style="color:${KIND[t.kind].c}">${kindIcon(t.kind)}</span>`;
-        if (pinned) sel = true;
         const capped = r.loadScu < r.desired;
         const capWhy = r.stock < r.desired && (!r.demandKnown || r.stock <= r.demand) ? '매입 재고' : '판매 수요';
         // 문제가 있을 때만 표시
@@ -980,9 +981,8 @@
           : !r.demandKnown ? `<span class="bdg">수요 ?</span>`
           : r.demand < r.targetScu ? `<span class="bdg !border-[#E0643B] !text-[#E0643B]">수요 부족</span>` : '';
         const m = Math.floor(r.estMin), s = String(Math.round((r.estMin - m) * 60)).padStart(2, '0');
-        const pc = pinned ? pinCalc(r) : null;
-        const shownProfit = pc ? pc.profit : r.profit;
-        return `<div class="rt-row px-2.5 py-2 ${sel ? 'sel' : ''}" data-rk="${r.key}"${pinned ? ' data-pinrow="1"' : ''}>
+        const tile = (l, v, u = '') => `<div class="pin-tile"><span class="pl">${l}</span><span class="pv">${v}${u ? `<small>${u}</small>` : ''}</span></div>`;
+        return `<div class="rt-row px-2.5 py-2 ${sel ? 'sel' : ''}" data-rk="${r.key}">
           <div class="grid grid-cols-12 gap-2 items-center">
             <div class="col-span-3 min-w-0" title="${r.comm.en}">
               <div class="font-bold text-sm truncate">${r.comm.kr}</div>
@@ -995,25 +995,21 @@
             <div class="col-span-1 text-right mono text-xs ${capped ? 'cap-load' : ''}" title="${capped ? `${capWhy} 한도 · 목표 ${fmt(r.desired)} SCU` : ''}">${fmt(r.loadScu)}</div>
             <div class="col-span-1 text-right mono text-xs">${m}:${s}${r.tB.sys !== r.tS.sys ? '<div class="text-[10px] text-[#B7AEDC] muted">◇ JUMP</div>' : ''}</div>
             <div class="col-span-2 text-right mono">
-              <div class="text-sm font-bold ${sel ? '' : (r.profit >= 0 ? 'text-[#2FBF71]' : 'text-[#E0643B]')}"${pinned ? ' id="pinProfit"' : ''}>${shownProfit >= 0 ? '+' : ''}${fmt(shownProfit)}</div>
+              <div class="text-sm font-bold ${r.profit >= 0 ? 'text-[#2FBF71]' : 'text-[#E0643B]'}">${r.profit >= 0 ? '+' : ''}${fmt(r.profit)}</div>
             </div>
           </div>
-          ${sel ? `<div class="mt-2 pt-2 border-t border-[#000000]/30 space-y-1.5 text-xs mono font-semibold">
-            ${pinned ? `<div>공급 ${fmt(r.stock)} SCU · 수요 ${r.demand === null || r.demand === undefined ? '?' : `${r.demandEst ? '약 ' : ''}${fmt(r.demand)}`} SCU · ${boxSplit(r.loadScu, maxBox)}</div>
-            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <label>산 가격 <input class="pin-inp" data-pinprice="buy" inputmode="numeric" autocomplete="off" placeholder="${fmt(r.buyUnit)}" value="${r.manBuy ? fmt(r.manBuy) : ''}"></label>
-              <span>→</span>
-              <label>판 가격 <input class="pin-inp" data-pinprice="sell" inputmode="numeric" autocomplete="off" placeholder="${fmt(r.sellUnit)}" value="${r.manSell ? fmt(r.manSell) : ''}"></label>
-              <span>aUEC/SCU</span>
-            </div>`
-              : `<div>매입 ${fmt(r.buyUnit)} → 매각 ${fmt(r.sellUnit)} aUEC/SCU · ${boxSplit(r.loadScu, maxBox)}</div>`}
-            ${capped ? `<div>${capWhy} 한도로 ${fmt(r.desired)} SCU 중 ${fmt(r.loadScu)} SCU만 운송</div>` : ''}
-            ${r.leftover > 0 ? `<div class="font-bold">⚠ 못 판 화물 ${fmt(r.leftover)} SCU (전량 판매 시 +${fmt(r.fullProfit)})</div>` : ''}
-            <div class="flex flex-wrap gap-1.5 pt-0.5">
-              ${pinned ? `<button class="px-2.5 py-1 rounded bg-[#000000] text-[#E0643B] font-bold" data-unpin="1">✕ 확정 해제</button>`
-                : `<button class="px-2.5 py-1 rounded bg-[#000000] text-[#2FBF71] font-bold" data-pin="${r.key}">✓ 확정</button>`}
-              <button class="px-2.5 py-1 rounded bg-[#000000] text-[#E39D55] font-bold" data-chain="${r.tS.id}">⇄ 도착지를 새 출발지로</button>
-              <a href="https://uexcorp.space/commodities/info/name/${encodeURIComponent(r.comm.en.toLowerCase().replace(/\s+/g, '-'))}/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-[#000000] text-[#9CCBEA] font-bold">↗ UEX</a>
+          ${sel ? `<div class="rt-detail">
+            <div class="pin-tiles rt-tiles">
+              ${tile('Buy · 매입', kpiNum(r.buyUnit), 'aUEC')}
+              ${tile('Sell · 매각', kpiNum(r.sellUnit), 'aUEC')}
+              ${tile('Margin · 마진', kpiNum(r.unitMargin, true), 'aUEC')}
+              ${tile('Boxes · 상자', boxSplit(r.loadScu).replace(/SCU/g, ''))}
+            </div>
+            ${capped || r.leftover > 0 ? `<div class="rt-note">${capped ? `${capWhy} 한도로 ${fmt(r.desired)} SCU 중 ${fmt(r.loadScu)} SCU만 운송` : ''}${r.leftover > 0 ? `${capped ? ' · ' : ''}못 판 화물 ${fmt(r.leftover)} SCU (전량 판매 시 +${fmt(r.fullProfit)})` : ''}</div>` : ''}
+            <div class="pin-foot">
+              <button class="sp-btn" style="--bc:var(--ok)" data-pin="${r.key}"><span class="l">✓</span><span class="r"><span class="sc-r">확정</span></span></button>
+              <button class="sp-btn" style="--bc:var(--amber)" data-chain="${r.tS.id}"><span class="l">⇄</span><span class="r"><span class="sc-r">도착지를 새 출발지로</span></span></button>
+              <a class="sp-btn" style="--bc:var(--sky)" href="https://uexcorp.space/commodities/info/name/${encodeURIComponent(r.comm.en.toLowerCase().replace(/\s+/g, '-'))}/" target="_blank" rel="noopener"><span class="l">↗</span><span class="r"><span class="sc-r">UEX</span></span></a>
             </div>
           </div>` : ''}
         </div>`;
