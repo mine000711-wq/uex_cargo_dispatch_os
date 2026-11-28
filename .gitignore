@@ -4,3 +4,9 @@
 reference/*.jpg
 reference/*.jpeg
 reference/*.png
+# 함선 렌더 도구 산출물 (용량 큼, batch.py 로 다시 생성)
+tools/ship_renders/models/
+tools/ship_renders/renders/
+tools/ship_renders/ship_matrix.json
+tools/ship_renders/report.tsv
+__pycache__/

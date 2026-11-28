@@ -6,6 +6,7 @@
   <title>UEX // CARGO DISPATCH OS</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="ship_art.js"></script>
+  <script src="ship_renders.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
@@ -367,9 +368,10 @@
                 <div class="shp-head"><div id="shpData" class="shp-data"></div><div id="shpClass" class="shp-class ant"></div></div>
                 <svg id="shipSvg" class="shp-svg" role="img" aria-label="함선 측면 화물 도식"></svg>
                 <div class="shp-foot">
-                  <span id="kpiScu" class="shp-pill" style="background:var(--sky)">2,204 SCU</span>
+                  <span id="kpiScu" class="shp-pill" style="background:var(--sky)">2,200 SCU</span>
                   <span id="kpiBox" class="shp-pill" style="background:#B7AEDC">32 SCU MAX</span>
                   <label class="shp-qt" title="퀀텀 드라이브"><select id="selQt" class="shp-qt-sel" aria-label="퀀텀 드라이브"></select><span class="dn">▼</span></label>
+                  <button id="btnShipView" type="button" class="shp-pill" style="background:var(--amber);border:0;cursor:pointer;display:none" title="렌더 / 외곽선 도식 전환">RENDER</button>
                   <span id="shpName" class="shp-name ant"></span>
                 </div>
               </div>
@@ -501,16 +503,22 @@
         </section>
       </aside>
     </div>
+
+    <!-- 팬 키트 고지: 공식 함선 모델 렌더 사용 -->
+    <footer class="mt-6 mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5E6474]">
+      <span class="ant tracking-[.2em] text-[#8A90A2]">Made by the Community</span>
+      <span>Star Citizen®, ship designs © Cloud Imperium Rights LLC. 비공식 팬 제작 도구 · 시세 데이터 UEX Corp · 외곽선 도식 Star Citizen Wiki (CC BY-SA 4.0)</span>
+    </footer>
   </div>
 
   <script>
     // 1. 제조사별 23종 함선 스펙 & S1~S3 퀀텀 드라이브 데이터
     const SHIP_GROUPS = [
-      ['Drake Interplanetary', [['Drake Ironclad', 2204, 32, 'S3'], ['Drake Ironclad Assault', 1440, 32, 'S3'], ['Drake Caterpillar', 576, 24, 'S3'], ['Drake Cutlass Black', 46, 16, 'S2'], ['Drake Cutter', 4, 2, 'S1']]],
+      ['Drake Interplanetary', [['Drake Ironclad', 2200, 32, 'S3'], ['Drake Ironclad Assault', 1440, 32, 'S3'], ['Drake Caterpillar', 576, 24, 'S3'], ['Drake Cutlass Black', 46, 16, 'S2'], ['Drake Cutter', 4, 2, 'S1']]],
       ['MISC', [['MISC Hull C', 4608, 32, 'S3'], ['MISC Hull B', 512, 32, 'S2'], ['MISC Starlancer MAX', 224, 32, 'S2'], ['MISC Freelancer MAX', 120, 16, 'S2'], ['MISC Hull A', 64, 16, 'S1']]],
       ['Crusader Industries', [['Crusader C2 Hercules', 696, 32, 'S3'], ['Crusader M2 Hercules', 522, 32, 'S3'], ['Crusader A2 Hercules', 216, 32, 'S3'], ['Crusader C1 Spirit', 64, 32, 'S2']]],
-      ['RSI', [['RSI Galaxy (Cargo)', 720, 32, 'S3'], ['RSI Hermes', 288, 32, 'S2'], ['RSI Constellation Taurus', 174, 32, 'S2'], ['RSI Zeus Mk II CL', 128, 32, 'S2']]],
-      ['Gatac / Anvil / Argo / Banu', [['Gatac Railen', 640, 32, 'S2'], ['Anvil Liberator', 400, 32, 'S3'], ['Argo RAFT', 192, 32, 'S2'], ['Banu Merchantman', 2880, 32, 'S3'], ['Anvil Carrack', 456, 16, 'S3']]]
+      ['RSI', [['RSI Galaxy', 64, 32, 'S3'], ['RSI Hermes', 288, 32, 'S2'], ['RSI Constellation Taurus', 174, 32, 'S2'], ['RSI Zeus Mk II CL', 128, 32, 'S2']]],
+      ['Gatac / Anvil / Argo / Banu', [['Gatac Railen', 640, 32, 'S2'], ['Anvil Liberator', 400, 32, 'S3'], ['Argo RAFT', 224, 32, 'S2'], ['Banu Merchantman', 2880, 32, 'S3'], ['Anvil Carrack', 457, 16, 'S3']]]
     ];
     const SHIPS = SHIP_GROUPS.flatMap(([m, list]) => list.map(s => ({ m, name: s[0], scu: s[1], box: s[2], qt: s[3] })));
     const QT_DRIVES = {
@@ -557,7 +565,7 @@
 
     // 3. 상태 관리
     const ST = {
-      shipIdx: 0, manualScu: 0, qtSpeed: 295, tune: 1, loadMode: 'uex', budget: 0,
+      shipIdx: 0, shipView: 'render', manualScu: 0, qtSpeed: 295, tune: 1, loadMode: 'uex', budget: 0,
       fromSys: '', fromTerm: '', toSys: '', toTerm: '', routeClass: 'all',
       fromKinds: new Set(['space', 'city', 'ground']), toKinds: new Set(['space', 'city', 'ground']), tradeTids: new Set(),
       sort: 'profit', search: '', fullOnly: false, capMode: 'safe', priceMode: 'last', hideZero: true,
@@ -1172,23 +1180,37 @@
       $('shpName').textContent = `${sh.name} · ${String(ST.shipIdx + 1).padStart(2, '0')}-SHP`;
       $('shpData').innerHTML = [hashNum(sh.name, 1), hashNum(sh.name, 2), `${sh.qt} · ${ST.qtSpeed} MM/S`, hashNum(sh.name, 3), hashNum(sh.name, 4), `${sh.box} SCU MAX`]
         .map(v => `<span>${/^\d{8}$/.test(v) ? v.slice(0, 4) + ' ' + v.slice(4) : v}</span>`).join('');
-      if (!art) {
+      // 측면 렌더(공식 홀로뷰어 모델) 또는 추적 외곽선 도식
+      const rnd = window.SHIP_RENDERS && window.SHIP_RENDERS[sh.name];
+      const useRender = !!rnd && (!art || ST.shipView === 'render');
+      const vb = $('btnShipView');
+      vb.style.display = rnd && art ? '' : 'none';
+      vb.textContent = useRender ? 'RENDER' : 'SCHEMATIC';
+      if (!art && !rnd) {
         // 측면 자료가 없는 함선: 도식 없이 표시만
         svg.setAttribute('viewBox', '0 0 1000 120');
         svg.innerHTML = `<text x="500" y="66" text-anchor="middle" fill="#5C6272" font-family="Antonio,sans-serif" font-size="22" letter-spacing="4">NO SIDE PROFILE · ${sh.name.toUpperCase()}</text>`;
         return;
       }
-      const W = art.w, H = art.h, padT = 64, padB = 64, padX = 30;
+      const W = useRender ? 1000 : art.w, H = useRender ? Math.round(1000 / rnd.a) : art.h, padT = 64, padB = 64, padX = 30;
       svg.setAttribute('viewBox', `${-padX} ${-padT} ${W + padX * 2 + 40} ${H + padT + padB}`);
-      // 원본 렌더는 좌현(기수가 왼쪽) → 좌우 반전해 기수가 오른쪽을 보게
-      let h = `<title>Outline traced from Star Citizen Wiki port-side render by Weehamster (CC BY-SA 4.0)</title><g transform="translate(${W},0) scale(-1,1)">`;
-      h += `<g fill="none" stroke="#E39D55" stroke-width="1.1" stroke-linejoin="round" opacity="0.5">${art.details.map(d => `<path d="${d}"/>`).join('')}</g>`;
-      h += `<g fill="none" stroke="#E0643B" stroke-width="2.4" stroke-linejoin="round">${art.outline.map(d => `<path d="${d}"/>`).join('')}</g></g>`;
+      // 원본은 좌현(기수가 왼쪽) → 좌우 반전해 기수가 오른쪽을 보게
+      let h;
+      if (useRender) {
+        h = `<title>Rendered from the official RSI holoviewer model (Cloud Imperium Games)</title>`;
+        h += `<defs><filter id="shpTint" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1.05 0 0 0 0  0.72 0 0 0 0  0.5 0 0 0 0  0 0 0 1 0"/></filter></defs>`;
+        h += `<g transform="translate(${W},0) scale(-1,1)"><image href="${rnd.src}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" filter="url(#shpTint)"/></g>`;
+      } else {
+        h = `<title>Outline traced from Star Citizen Wiki port-side render by Weehamster (CC BY-SA 4.0)</title><g transform="translate(${W},0) scale(-1,1)">`;
+        h += `<g fill="none" stroke="#E39D55" stroke-width="1.1" stroke-linejoin="round" opacity="0.5">${art.details.map(d => `<path d="${d}"/>`).join('')}</g>`;
+        h += `<g fill="none" stroke="#E0643B" stroke-width="2.4" stroke-linejoin="round">${art.outline.map(d => `<path d="${d}"/>`).join('')}</g></g>`;
+      }
 
       // 화물칸: 32 SCU 칸 격자 + 흰 지시선 (용량은 화물칸 면적 비율로 나눔)
-      const areaSum = art.bays.reduce((a, b) => a + b.w * b.h, 0) || 1;
+      const bays = art ? art.bays : [];
+      const areaSum = bays.reduce((a, b) => a + b.w * b.h, 0) || 1;
       let used = 0;
-      art.bays.forEach((b, i) => {
+      bays.forEach((b, i) => {
         const x = (1 - b.x - b.w) * W, y = b.y * H, w = b.w * W, bh = b.h * H;
         const share = i === art.bays.length - 1 ? sh.scu - used : Math.round(sh.scu * (b.w * b.h) / areaSum);
         used += share;
@@ -1199,7 +1221,7 @@
         for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells += `<rect x="${(ox + c * (cell + 3)).toFixed(1)}" y="${(oy + r * (cell + 3)).toFixed(1)}" width="${cell.toFixed(1)}" height="${cell.toFixed(1)}"/>`;
         h += `<rect x="${x}" y="${y}" width="${w}" height="${bh}" fill="none" stroke="#F2C46A" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.8"/>`;
         h += `<g fill="#F2C46A" opacity="0.88">${cells}</g>`;
-        const up = (y + bh / 2) < H / 2 || (art.bays.length === 1 && i === 0);
+        const up = (y + bh / 2) < H / 2 || (bays.length === 1 && i === 0);
         const ax = x + w / 2, ay = up ? y : y + bh;
         const ly = up ? -34 : H + 34;
         const right = i % 2 === 0;
@@ -1208,7 +1230,7 @@
         h += `<text x="${right ? lx + 8 : lx - 8}" y="${ly + 5}" text-anchor="${right ? 'start' : 'end'}" fill="#FFFFFF" font-family="Antonio,sans-serif" font-size="17" letter-spacing="1.4">${b.label.toUpperCase()} · ${fmt(share)} SCU</text>`;
       });
       // 퀀텀 드라이브: 흰 지시선을 아래로 내려 화물칸 라벨보다 한 줄 아래에 표시
-      if (art.qt) {
+      if (art && art.qt) {
         const qx = (1 - art.qt.x) * W, qy = art.qt.y * H, qly = H + 56;
         const drv = (QT_DRIVES[sh.qt] || []).find(d => d[1] === ST.qtSpeed);
         const drvName = drv ? drv[0].split(' (')[0] : sh.qt;
@@ -1265,6 +1287,7 @@
       };
       $('btnSync').onclick = () => syncUEX(true);
       $('btnGear').onclick = () => $('gearDrawer').classList.toggle('hidden');
+      $('btnShipView').onclick = () => { ST.shipView = ST.shipView === 'render' ? 'schematic' : 'render'; drawShip(); };
       $('btnAdv').onclick = () => $('advDrawer').classList.toggle('hidden');
       $('btnRefit').onclick = () => fitSelection();
 
