@@ -6,7 +6,7 @@
   <title>UEX // CARGO DISPATCH OS</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="ship_art.js"></script>
-  <script src="ship_renders.js"></script>
+  <script src="ship_lines.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
@@ -185,6 +185,8 @@
     .shp-qt-sel:focus-visible { box-shadow: 0 0 0 2px #FFFFFF; }
     .shp-qt-sel option { background: #000; color: #F1F3F7; }
     .shp-qt .dn { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); font-size: 9px; color: #000; pointer-events: none; }
+    .shp-legend { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #C9CDD6; }
+    .shp-legend i { width: 11px; height: 11px; background: #F2C46A; display: inline-block; }
     .shp-name { margin-left: auto; color: var(--amber); font-size: 24px; line-height: 1; letter-spacing: .08em; }
 
     /* 3단 LCARS 드롭다운 */
@@ -371,7 +373,7 @@
                   <span id="kpiScu" class="shp-pill" style="background:var(--sky)">2,200 SCU</span>
                   <span id="kpiBox" class="shp-pill" style="background:#B7AEDC">32 SCU MAX</span>
                   <label class="shp-qt" title="퀀텀 드라이브"><select id="selQt" class="shp-qt-sel" aria-label="퀀텀 드라이브"></select><span class="dn">▼</span></label>
-                  <button id="btnShipView" type="button" class="shp-pill" style="background:var(--amber);border:0;cursor:pointer;display:none" title="렌더 / 외곽선 도식 전환">RENDER</button>
+                  <span class="shp-legend ant"><i></i>= 1 SCU · 1.25 m · ×N 좌우 나란히</span>
                   <span id="shpName" class="shp-name ant"></span>
                 </div>
               </div>
@@ -517,8 +519,8 @@
       ['Drake Interplanetary', [['Drake Ironclad', 2200, 32, 'S3'], ['Drake Ironclad Assault', 1440, 32, 'S3'], ['Drake Caterpillar', 576, 24, 'S3'], ['Drake Cutlass Black', 46, 16, 'S2'], ['Drake Cutter', 4, 2, 'S1']]],
       ['MISC', [['MISC Hull C', 4608, 32, 'S3'], ['MISC Hull B', 512, 32, 'S2'], ['MISC Starlancer MAX', 224, 32, 'S2'], ['MISC Freelancer MAX', 120, 16, 'S2'], ['MISC Hull A', 64, 16, 'S1']]],
       ['Crusader Industries', [['Crusader C2 Hercules', 696, 32, 'S3'], ['Crusader M2 Hercules', 522, 32, 'S3'], ['Crusader A2 Hercules', 216, 32, 'S3'], ['Crusader C1 Spirit', 64, 32, 'S2']]],
-      ['RSI', [['RSI Galaxy', 64, 32, 'S3'], ['RSI Hermes', 288, 32, 'S2'], ['RSI Constellation Taurus', 174, 32, 'S2'], ['RSI Zeus Mk II CL', 128, 32, 'S2']]],
-      ['Gatac / Anvil / Argo / Banu', [['Gatac Railen', 640, 32, 'S2'], ['Anvil Liberator', 400, 32, 'S3'], ['Argo RAFT', 224, 32, 'S2'], ['Banu Merchantman', 2880, 32, 'S3'], ['Anvil Carrack', 457, 16, 'S3']]]
+      ['RSI', [['RSI Galaxy', 720, 32, 'S3'], ['RSI Hermes', 288, 32, 'S2'], ['RSI Constellation Taurus', 174, 32, 'S2'], ['RSI Zeus Mk II CL', 128, 32, 'S2']]],
+      ['Gatac / Anvil / Argo / Banu', [['Gatac Railen', 640, 32, 'S2'], ['Anvil Liberator', 400, 32, 'S3'], ['Argo RAFT', 192, 32, 'S2'], ['Banu Merchantman', 2880, 32, 'S3'], ['Anvil Carrack', 456, 16, 'S3']]]
     ];
     const SHIPS = SHIP_GROUPS.flatMap(([m, list]) => list.map(s => ({ m, name: s[0], scu: s[1], box: s[2], qt: s[3] })));
     const QT_DRIVES = {
@@ -565,7 +567,7 @@
 
     // 3. 상태 관리
     const ST = {
-      shipIdx: 0, shipView: 'render', manualScu: 0, qtSpeed: 295, tune: 1, loadMode: 'uex', budget: 0,
+      shipIdx: 0, manualScu: 0, qtSpeed: 295, tune: 1, loadMode: 'uex', budget: 0,
       fromSys: '', fromTerm: '', toSys: '', toTerm: '', routeClass: 'all',
       fromKinds: new Set(['space', 'city', 'ground']), toKinds: new Set(['space', 'city', 'ground']), tradeTids: new Set(),
       sort: 'profit', search: '', fullOnly: false, capMode: 'safe', priceMode: 'last', hideZero: true,
@@ -1180,69 +1182,77 @@
       $('shpName').textContent = `${sh.name} · ${String(ST.shipIdx + 1).padStart(2, '0')}-SHP`;
       $('shpData').innerHTML = [hashNum(sh.name, 1), hashNum(sh.name, 2), `${sh.qt} · ${ST.qtSpeed} MM/S`, hashNum(sh.name, 3), hashNum(sh.name, 4), `${sh.box} SCU MAX`]
         .map(v => `<span>${/^\d{8}$/.test(v) ? v.slice(0, 4) + ' ' + v.slice(4) : v}</span>`).join('');
-      // 측면 렌더(공식 홀로뷰어 모델) 또는 추적 외곽선 도식
-      const rnd = window.SHIP_RENDERS && window.SHIP_RENDERS[sh.name];
-      const useRender = !!rnd && (!art || ST.shipView === 'render');
-      const vb = $('btnShipView');
-      vb.style.display = rnd && art ? '' : 'none';
-      vb.textContent = useRender ? 'RENDER' : 'SCHEMATIC';
-      if (!art && !rnd) {
+      // 선 그림: 공식 모델 측면 렌더에서 뽑은 선(SHIP_LINES), 없으면 위키 추적 외곽선(SHIP_ART)
+      const lines = (window.SHIP_LINES && window.SHIP_LINES[sh.name]) || (art && art.outline ? art : null);
+      if (!lines) {
         // 측면 자료가 없는 함선: 도식 없이 표시만
         svg.setAttribute('viewBox', '0 0 1000 120');
         svg.innerHTML = `<text x="500" y="66" text-anchor="middle" fill="#5C6272" font-family="Antonio,sans-serif" font-size="22" letter-spacing="4">NO SIDE PROFILE · ${sh.name.toUpperCase()}</text>`;
         return;
       }
-      const W = useRender ? 1000 : art.w, H = useRender ? Math.round(1000 / rnd.a) : art.h, padT = 64, padB = 64, padX = 30;
-      svg.setAttribute('viewBox', `${-padX} ${-padT} ${W + padX * 2 + 40} ${H + padT + padB}`);
+      const W = lines.w, H = lines.h, padT = 70, padB = 100, padX = 30;
       // 원본은 좌현(기수가 왼쪽) → 좌우 반전해 기수가 오른쪽을 보게
-      let h;
-      if (useRender) {
-        h = `<title>Rendered from the official RSI holoviewer model (Cloud Imperium Games)</title>`;
-        h += `<defs><filter id="shpTint" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1.05 0 0 0 0  0.72 0 0 0 0  0.5 0 0 0 0  0 0 0 1 0"/></filter></defs>`;
-        h += `<g transform="translate(${W},0) scale(-1,1)"><image href="${rnd.src}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" filter="url(#shpTint)"/></g>`;
-      } else {
-        h = `<title>Outline traced from Star Citizen Wiki port-side render by Weehamster (CC BY-SA 4.0)</title><g transform="translate(${W},0) scale(-1,1)">`;
-        h += `<g fill="none" stroke="#E39D55" stroke-width="1.1" stroke-linejoin="round" opacity="0.5">${art.details.map(d => `<path d="${d}"/>`).join('')}</g>`;
-        h += `<g fill="none" stroke="#E0643B" stroke-width="2.4" stroke-linejoin="round">${art.outline.map(d => `<path d="${d}"/>`).join('')}</g></g>`;
-      }
+      let h = `<title>Line art traced from a side view of the ship (design © Cloud Imperium Games)</title><g transform="translate(${W},0) scale(-1,1)">`;
+      h += `<g fill="none" stroke="#E39D55" stroke-width="1.2" stroke-linejoin="round" opacity="0.55">${lines.details.map(d => `<path d="${d}"/>`).join('')}</g>`;
+      h += `<g fill="none" stroke="#E0643B" stroke-width="2.4" stroke-linejoin="round">${lines.outline.map(d => `<path d="${d}"/>`).join('')}</g></g>`;
 
-      // 화물칸: 32 SCU 칸 격자 + 흰 지시선 (용량은 화물칸 면적 비율로 나눔)
-      const bays = art ? art.bays : [];
-      const areaSum = bays.reduce((a, b) => a + b.w * b.h, 0) || 1;
-      let used = 0;
-      bays.forEach((b, i) => {
-        const x = (1 - b.x - b.w) * W, y = b.y * H, w = b.w * W, bh = b.h * H;
-        const share = i === art.bays.length - 1 ? sh.scu - used : Math.round(sh.scu * (b.w * b.h) / areaSum);
-        used += share;
-        const cell = Math.max(9, Math.min(26, Math.min(w, bh) / 3.2));
-        const cols = Math.max(1, Math.floor((w - 6) / (cell + 3))), rows = Math.max(1, Math.floor((bh - 6) / (cell + 3)));
-        const ox = x + (w - cols * (cell + 3) + 3) / 2, oy = y + (bh - rows * (cell + 3) + 3) / 2;
-        let cells = '';
-        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells += `<rect x="${(ox + c * (cell + 3)).toFixed(1)}" y="${(oy + r * (cell + 3)).toFixed(1)}" width="${cell.toFixed(1)}" height="${cell.toFixed(1)}"/>`;
-        h += `<rect x="${x}" y="${y}" width="${w}" height="${bh}" fill="none" stroke="#F2C46A" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.8"/>`;
-        h += `<g fill="#F2C46A" opacity="0.88">${cells}</g>`;
-        const up = (y + bh / 2) < H / 2 || (bays.length === 1 && i === 0);
-        const ax = x + w / 2, ay = up ? y : y + bh;
-        const ly = up ? -34 : H + 34;
-        const right = i % 2 === 0;
-        const lx = right ? Math.min(W - 10, ax + 150) : Math.max(10, ax - 150);
-        h += `<path d="M${ax} ${ay} V${ly} H${lx}" fill="none" stroke="#FFFFFF" stroke-width="1.6"/><circle cx="${ax}" cy="${ay}" r="4" fill="#FFFFFF"/>`;
-        h += `<text x="${right ? lx + 8 : lx - 8}" y="${ly + 5}" text-anchor="${right ? 'start' : 'end'}" fill="#FFFFFF" font-family="Antonio,sans-serif" font-size="17" letter-spacing="1.4">${b.label.toUpperCase()} · ${fmt(share)} SCU</text>`;
-      });
+      // 화물 격자: 실제 격자 크기를 선체 길이에 비례해 그림. 칸 하나 = 1 SCU 상자(1.25 m)의 옆면
+      const blocks = (art && art.cargo) || [];
+      let nUp = 0, nDn = 0;
+      if (blocks.length) {
+        const sc = W / (art.L || 100), box = 1.25 * sc, gap = Math.min(1.4, box * 0.14);
+        const groups = new Map();
+        blocks.forEach(b => {
+          const bw = b.l * sc, bh = b.h * sc;
+          const x = W - b.x * W - bw, y = b.yb * H - bh;          // 좌우 반전 (기수 오른쪽)
+          const g0 = groups.get(b.g) || { scu: 0, n: b.n, x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+          if (b.behind) {   // 옆에서 보면 다른 칸 뒤에 겹치는 칸: 어긋난 테두리로만
+            h += `<rect x="${(x + 4).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="none" stroke="#F2C46A" stroke-width="1" opacity="0.45"/>`;
+            g0.scu += b.scu; groups.set(b.g, g0); return;
+          }
+          const cols = Math.max(1, Math.round(b.l / 1.25)), rows = Math.max(1, Math.round(b.h / 1.25));
+          let cells = '';
+          for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
+            cells += `<rect x="${(x + c * box + gap / 2).toFixed(1)}" y="${(y + r * box + gap / 2).toFixed(1)}" width="${(box - gap).toFixed(1)}" height="${(box - gap).toFixed(1)}"/>`;
+          if (b.n > 1) h += `<rect x="${(x + 4).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="none" stroke="#F2C46A" stroke-width="1" opacity="0.45"/>`;
+          h += `<g fill="#F2C46A" opacity="0.9">${cells}</g><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="none" stroke="#F2C46A" stroke-width="1.2"/>`;
+          const g = groups.get(b.g) || { scu: 0, n: b.n, x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+          g.scu += b.scu; g.n = Math.max(g.n, b.n);
+          g.x0 = Math.min(g.x0, x); g.x1 = Math.max(g.x1, x + bw); g.y0 = Math.min(g.y0, y); g.y1 = Math.max(g.y1, y + bh);
+          groups.set(b.g, g);
+        });
+        // 묶음마다 흰 지시선 하나: 위·아래를 번갈아, 같은 쪽은 높이를 엇갈려 겹치지 않게
+        const gs = [...groups.entries()].sort((p, q) => (p[1].x0 + p[1].x1) - (q[1].x0 + q[1].x1));
+        gs.forEach(([name, g], i) => {
+          const up = gs.length === 1 ? true : (g.y0 + g.y1) / 2 < H * 0.35 ? true : (g.y0 + g.y1) / 2 > H * 0.65 ? false : i % 2 === 0;
+          const ax = (g.x0 + g.x1) / 2, ay = up ? g.y0 : g.y1;
+          const ly = up ? -30 - (nUp++) * 22 : H + 30 + (nDn++) * 22;
+          const txt = `${name.toUpperCase()} · ${fmt(g.scu)} SCU${g.n > 1 ? ` · ×${g.n}` : ''}`;
+          const tw = txt.length * 8.6;
+          let right = i % 2 === 0;
+          if (!right && ax - 70 - tw < -padX) right = true;
+          else if (right && ax + 70 + tw > W + padX + 40) right = false;
+          const lx = right ? ax + 60 : ax - 60;
+          h += `<path d="M${ax.toFixed(1)} ${ay.toFixed(1)} V${ly} H${lx.toFixed(1)}" fill="none" stroke="#FFFFFF" stroke-width="1.5"/><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="3.5" fill="#FFFFFF"/>`;
+          h += `<text x="${(right ? lx + 7 : lx - 7).toFixed(1)}" y="${ly + 5}" text-anchor="${right ? 'start' : 'end'}" fill="#FFFFFF" font-family="Antonio,sans-serif" font-size="16" letter-spacing="1.2">${txt}</text>`;
+        });
+      }
       // 퀀텀 드라이브: 흰 지시선을 아래로 내려 화물칸 라벨보다 한 줄 아래에 표시
       if (art && art.qt) {
-        const qx = (1 - art.qt.x) * W, qy = art.qt.y * H, qly = H + 56;
+        const qx = (1 - art.qt.x) * W, qy = art.qt.y * H, qly = H + 34 + (nDn++) * 22;
         const drv = (QT_DRIVES[sh.qt] || []).find(d => d[1] === ST.qtSpeed);
         const drvName = drv ? drv[0].split(' (')[0] : sh.qt;
         h += `<circle cx="${qx}" cy="${qy}" r="9" fill="none" stroke="#FFFFFF" stroke-width="1.4"/><circle cx="${qx}" cy="${qy}" r="3.5" fill="#FFFFFF"/>`;
-        h += `<path d="M${qx} ${qy + 9} V${qly} H${qx + 130}" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>`;
-        h += `<text x="${qx + 138}" y="${qly + 5}" fill="#FFFFFF" font-family="Antonio,sans-serif" font-size="17" letter-spacing="1.4">QUANTUM DRIVE · ${sh.qt} ${drvName.toUpperCase()} · ${ST.qtSpeed} MM/S</text>`;
+        h += `<path d="M${qx} ${qy + 9} V${qly} H${qx + 330}" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>`;
+        h += `<text x="${qx + 338}" y="${qly + 5}" fill="#FFFFFF" font-family="Antonio,sans-serif" font-size="17" letter-spacing="1.4">QUANTUM DRIVE · ${sh.qt} ${drvName.toUpperCase()} · ${ST.qtSpeed} MM/S</text>`;
       }
       // 오른쪽 눈금자
       for (let t = 0; t <= 6; t++) {
         const ty = (H / 6) * t;
         h += `<rect x="${W + 26}" y="${ty - 1.5}" width="${t % 2 ? 10 : 18}" height="3" fill="${t % 2 ? '#B7AEDC' : '#E8876B'}"/><text x="${W + 50}" y="${ty + 5}" fill="#9CCBEA" font-family="Antonio,sans-serif" font-size="13">${(t + 1) * 10}</text>`;
       }
+      const top = 44 + nUp * 22, bot = 26 + nDn * 22;
+      svg.setAttribute('viewBox', `${-padX} ${-top} ${W + padX * 2 + 40} ${H + top + bot}`);
       svg.innerHTML = h;
     }
 
@@ -1287,7 +1297,6 @@
       };
       $('btnSync').onclick = () => syncUEX(true);
       $('btnGear').onclick = () => $('gearDrawer').classList.toggle('hidden');
-      $('btnShipView').onclick = () => { ST.shipView = ST.shipView === 'render' ? 'schematic' : 'render'; drawShip(); };
       $('btnAdv').onclick = () => $('advDrawer').classList.toggle('hidden');
       $('btnRefit').onclick = () => fitSelection();
 
