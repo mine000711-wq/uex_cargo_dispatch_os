@@ -75,9 +75,16 @@
     .kpi.hot .kpi-foot { background: #B54A27; color: #1E0802; }
 
     /* ── LCARS 엘보 프레임: 사이드바 + 상단 바 + 하단 바, 안쪽 오목 모서리 ── */
-    .elb { --sw: 64px; --th: 18px; --bh: 10px; --r: 30px; --ir: 16px; --f: var(--gray); --a: var(--orange);
+    .elb { --sw: 64px; --th: 18px; --bh: 5px; --bir: 10px; --r: 30px; --ir: 16px; --f: var(--gray); --a: var(--orange);
       display: grid; grid-template-columns: var(--sw) minmax(0, 1fr); grid-template-rows: var(--th) 1fr var(--bh); }
     .elb.narrow { --sw: 44px; --r: 24px; }
+    .grp-spacer { visibility: hidden; margin-bottom: 14px; }
+    @media (max-width: 1023px) { .grp-spacer { display: none; } }
+    /* ㄴ자: 위 날개 없이 기둥이 곧게 올라가고 제목만 오른쪽 위에 둠 (LCARS 이중 엘보의 위 칸) */
+    .elb.ell .elb-top { justify-content: flex-end; }
+    .elb.ell .elb-top .elb-bar { display: none; }
+    .elb.ell .elb-seg.s1 { border-top-left-radius: 0; }
+    .elb.ell .elb-body::before { display: none; }
     .elb-side { grid-column: 1; grid-row: 1 / 4; display: flex; flex-direction: column; gap: 3px; }
     .elb-seg { background: var(--f); display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 7px 4px; color: #000; font: 600 11px/1 'Antonio', sans-serif; letter-spacing: .06em; overflow: hidden; }
     .elb-seg.s1 { flex: 1 1 auto; min-height: 44px; border-top-left-radius: var(--r); }
@@ -91,12 +98,12 @@
     .elb-bar.grow { flex: 1 1 auto; min-width: 12px; }
     .elb-bar.acc { background: var(--a); flex: 0 0 22%; }
     .elb-cap { flex: 0 0 26px; background: var(--a); border-radius: 0 9px 9px 0; }
-    .elb-bot .elb-cap { border-radius: 0 5px 5px 0; }
+    .elb-bot .elb-cap { border-radius: 0 3px 3px 0; }
     .elb-title { position: relative; z-index: 1; margin: 0; padding: 0 2px 0 10px; display: flex; align-items: center; gap: 8px; font: 500 23px/var(--th) 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--a); white-space: nowrap; }
     .elb-body { grid-column: 2; grid-row: 2; position: relative; background: var(--bg); padding: 14px 2px 14px calc(var(--ir) + 2px); min-width: 0; }
     .elb-body::before, .elb-body::after { content: ''; position: absolute; left: 0; width: var(--ir); height: var(--ir); pointer-events: none; }
     .elb-body::before { top: 0; background: radial-gradient(circle at 100% 100%, transparent calc(var(--ir) - 0.5px), var(--f) var(--ir)); }
-    .elb-body::after { bottom: 0; background: radial-gradient(circle at 100% 0, transparent calc(var(--ir) - 0.5px), var(--f) var(--ir)); }
+    .elb-body::after { bottom: 0; width: var(--bir); height: var(--bir); background: radial-gradient(circle at 100% 0, transparent calc(var(--bir) - 0.5px), var(--f) var(--bir)); }
 
     /* 라벨 블록: 색 사각형 안 우측 정렬 텍스트 */
     .tag { display: inline-flex; align-items: center; justify-content: flex-end; height: 22px; min-width: 150px; padding: 0 9px; background: var(--a); color: #000; font: 600 12px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
@@ -106,8 +113,8 @@
     /* 출발지 ↔ 목적지: 좌우로 마주 보는 브래킷 프레임 (사이드바 = 성계 버튼) */
     .ant { font-family: 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
     .od-lbl { font: 600 14px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; text-transform: uppercase; }
-    .m-row { display: grid; grid-template-columns: minmax(0,1fr) 86px minmax(0,1fr); align-items: stretch; }
-    .m-frame { --side: 112px; display: grid; grid-template-rows: 14px 1fr 9px; }
+    .m-row { display: flex; flex-direction: column; gap: 0; }
+    .m-frame { --side: 112px; display: grid; grid-template-rows: 14px 1fr 4px; }
     .m-from { grid-template-columns: var(--side) minmax(0,1fr); }
     .m-to { grid-template-columns: minmax(0,1fr) var(--side); }
     .m-side { grid-row: 1 / 4; display: flex; flex-direction: column; gap: 3px; }
@@ -130,9 +137,9 @@
     .m-from .m-body { grid-column: 2; } .m-to .m-body { grid-column: 1; }
     .m-body::before, .m-body::after { content: ''; position: absolute; width: 14px; height: 14px; pointer-events: none; }
     .m-from .m-body::before { left: 0; top: 0; background: radial-gradient(circle at 100% 100%, transparent 13.5px, var(--bc) 14px); }
-    .m-from .m-body::after { left: 0; bottom: 0; background: radial-gradient(circle at 100% 0, transparent 13.5px, var(--bc) 14px); }
+    .m-from .m-body::after { left: 0; bottom: 0; width: 9px; height: 9px; background: radial-gradient(circle at 100% 0, transparent 8.5px, var(--bc) 9px); }
     .m-to .m-body::before { right: 0; top: 0; background: radial-gradient(circle at 0 100%, transparent 13.5px, var(--bc) 14px); }
-    .m-to .m-body::after { right: 0; bottom: 0; background: radial-gradient(circle at 0 0, transparent 13.5px, var(--bc) 14px); }
+    .m-to .m-body::after { right: 0; bottom: 0; width: 9px; height: 9px; background: radial-gradient(circle at 0 0, transparent 8.5px, var(--bc) 9px); }
     .m-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 9px; }
     .readout { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; font-size: 12.5px; color: var(--gray-lt); }
     .readout b { color: #E6E9EF; font-weight: 500; font-family: 'Antonio', sans-serif; font-size: 15px; letter-spacing: .04em; margin-left: 4px; }
@@ -151,17 +158,18 @@
     .u1 .dn { flex: 0 0 32px; background: var(--bc); color: #000; display: flex; align-items: center; justify-content: center; font-size: 10px; border-radius: 0 17px 17px 0; pointer-events: none; }
 
     /* 가운데 연결부: 성계 내(줄어드는 세그먼트) · 성계 간(점프 게이트) · 미정(회색) */
-    .od-link { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; padding: 0 2px; }
+    .od-link { display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 14px; padding: 8px 2px; }
+    .od-link #odLinkVis { flex-direction: row; }
     /* 바 끝단 사선 컷: 위 바는 '\', 아래 바는 '/' (출발 끝단과 목적지 시작단이 같은 기울기로 마주 봄) */
     .cut-end-top { clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%); }
-    .cut-end-bot { clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }
+    .cut-end-bot { clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
     .cut-start-top { clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%); }
-    .cut-start-bot { clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%); }
+    .cut-start-bot { clip-path: polygon(4px 0, 100% 0, 100% 100%, 0 100%); }
     /* 사선 컷 옆 얇은 평행선 (\\ · //): 음수 여백으로 컷 면에서 4px 떨어진 자리에 겹쳐 놓음 */
     .tick-end-top, .tick-start-top { flex: 0 0 18px; clip-path: polygon(0 0, 4px 0, 100% 100%, calc(100% - 4px) 100%); }
-    .tick-end-bot, .tick-start-bot { flex: 0 0 12px; clip-path: polygon(9px 0, 12px 0, 3px 100%, 0 100%); }
-    .tick-end-top { margin-left: -14px; } .tick-end-bot { margin-left: -9px; }
-    .tick-start-top { margin-right: -14px; } .tick-start-bot { margin-right: -9px; }
+    .tick-end-bot, .tick-start-bot { flex: 0 0 7px; clip-path: polygon(4px 0, 7px 0, 3px 100%, 0 100%); }
+    .tick-end-top { margin-left: -14px; } .tick-end-bot { margin-left: -4px; }
+    .tick-start-top { margin-right: -14px; } .tick-start-bot { margin-right: -4px; }
     .od-segs { display: flex; align-items: center; gap: 4px; width: 100%; height: 16px; }
     .od-segs i { height: 16px; display: block; background: var(--salmon); }
     .od-segs.idle i { background: var(--gray-dk); }
@@ -247,6 +255,11 @@
     .bdg { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 3px; font-size: 11px; border: 1px solid var(--gray-dk); background: transparent; color: var(--gray-lt); }
 
     /* 스타맵 */
+    @media (min-width: 1024px) {
+      .map-sec { flex: 1 1 auto; }
+      .map-sec .elb-body { display: flex; flex-direction: column; }
+      .map-sec .map-box { flex: 1 1 auto; height: auto; min-height: 440px; }
+    }
     .map-box { position: relative; height: 440px; background: #000; border: 1px solid var(--line); border-radius: 14px 4px 4px 4px; overflow: hidden; touch-action: none; }
     @keyframes dash { to { stroke-dashoffset: -28; } }
     @keyframes beads { to { stroke-dashoffset: -18; } }
@@ -312,8 +325,10 @@
     </div>
 
     <div class="grp-lbl"><i></i><i></i><i></i>Route Planner</div>
-      <!-- [01] 출발지 · 목적지 터미널 지정 (전체 폭) -->
-      <section class="elb mb-4" style="--a:var(--orange)">
+      <!-- 윗줄: 좌측 7컬럼 [01] 터미널 지정 / 우측 5컬럼 [02] 운용 함선 (아래 STAR MAP 과 폭 맞춤) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start mb-4">
+      <!-- [01] 출발지 · 목적지 터미널 지정 -->
+      <section class="elb lg:col-span-7" style="--a:var(--orange)">
         <div class="elb-side"><div class="elb-seg s1">01</div><div class="elb-seg s2">LOC</div><div class="elb-seg s3"></div></div>
         <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">출발지 · 목적지 터미널</h2></div>
         <div class="elb-body">
@@ -358,15 +373,8 @@
         </div>
         <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><span class="elb-cap"></span></div>
       </section>
-
-    <!-- 메인 2단 그리드: 좌측 7컬럼 워크플로우 / 우측 5컬럼 상시 STAR MAP -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-      <div class="lg:col-span-7 flex flex-col gap-3">
-
-
-        <!-- [02] 운용 함선 (측면 도식) & [03] 보유 자본 -->
-        <div class="grid grid-cols-1 gap-3">
-          <section class="elb" style="--a:var(--sky)">
+      <!-- [02] 운용 함선 (측면 도식) -->
+      <section class="elb lg:col-span-5" style="--a:var(--sky)">
             <div class="elb-side"><div class="elb-seg s1">02</div><div class="elb-seg s2">SHP</div><div class="elb-seg s3"></div></div>
             <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">운용 함선</h2></div>
             <div class="elb-body">
@@ -397,8 +405,20 @@
             </div>
             <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
           </section>
+      </div>
 
-          <section class="elb narrow" style="--a:var(--amber)">
+    <!-- 메인 2단 그리드: 좌측 7컬럼 워크플로우 / 우측 5컬럼 상시 STAR MAP -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start lg:items-stretch">
+      <!-- [03] 보유 자본 + [04] 무역 루트: LCARS 이중 엘보처럼 위·아래 칸이 기둥을 공유하고 가는 띠 두 줄로 나뉨 -->
+      <div class="lg:col-span-7 flex flex-col gap-1">
+        <!-- 오른쪽 NAVIGATION 라벨과 같은 높이만큼 내려서 스타맵 윗선과 맞춤 (넓은 화면에서만) -->
+        <div class="grp-lbl grp-spacer" aria-hidden="true"><i></i><i></i><i></i>&nbsp;</div>
+
+
+        <!-- [03] 보유 자본 -->
+        <div class="grid grid-cols-1 gap-3">
+
+          <section class="elb ell" style="--a:var(--amber)">
             <div class="elb-side"><div class="elb-seg s1">03</div><div class="elb-seg s2">FND</div><div class="elb-seg s3"></div></div>
             <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">보유 자본</h2></div>
             <div class="elb-body">
@@ -474,10 +494,10 @@
         </section>
       </div>
 
-      <!-- [05] STAR MAP (우측 sticky 고정 컬럼) -->
-      <aside class="lg:col-span-5 lg:sticky lg:top-4 flex flex-col gap-3">
+      <!-- [05] STAR MAP (우측 컬럼: 왼쪽 보유 자본 + 무역 루트와 아래 끝을 맞춰 늘어남) -->
+      <aside class="lg:col-span-5 flex flex-col gap-3">
         <div class="grp-lbl"><i></i><i></i><i></i>Navigation</div>
-        <section class="elb" style="--a:var(--sky)">
+        <section class="elb map-sec" style="--a:var(--sky)">
           <div class="elb-side"><div class="elb-seg s1">05</div><div class="elb-seg s2">NAV</div><div class="elb-seg s3"></div></div>
           <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">Star Map</h2></div>
           <div class="elb-body">
@@ -1449,6 +1469,9 @@
       $('popSetTo').onclick = () => pickAnchor(false);
       $('popClear').onclick = () => { $('nodePop').classList.add('hidden'); $('btnResetLoc').click(); };
       window.addEventListener('resize', () => drawMap());
+      // 왼쪽 목록 길이에 따라 지도 높이가 바뀌면 다시 그림
+      let mapRo = 0;
+      if (window.ResizeObserver) new ResizeObserver(() => { cancelAnimationFrame(mapRo); mapRo = requestAnimationFrame(() => drawMap()); }).observe($('mapWrap'));
       populateTermDropdowns();
     }
 
