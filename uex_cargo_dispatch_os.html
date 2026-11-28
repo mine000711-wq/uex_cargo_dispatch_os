@@ -223,6 +223,8 @@
     .rt-row:hover { box-shadow: inset 3px 0 0 var(--gray); }
     .rt-row.sel { background: var(--orange); color: #000; }
     .rt-row.sel .muted { color: #3A1206 !important; }
+    .cap-load { color: #E39D55; }
+    .rt-row.sel .kg, .rt-row.sel .cap-load { color: #000 !important; }
     .rt-row.sel .bdg { background: #000 !important; color: var(--orange) !important; border-color: #000 !important; }
     .bdg { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 3px; font-size: 11px; border: 1px solid var(--gray-dk); background: transparent; color: var(--gray-lt); }
 
@@ -419,12 +421,11 @@
           <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">조건 매칭 무역 루트 <span id="rtCount" class="bdg mono !text-[#9CCBEA] !border-[#363A46]">0건</span></h2></div>
           <div class="elb-body">
             <div class="flex flex-wrap items-center gap-2 mb-2">
-              <input id="inpSearch" type="text" placeholder="화물·터미널 한/영 검색 (헬륨, 꽃가루, Levski...)" class="lc-inp !h-[30px] flex-1 min-w-[200px] !text-xs" />
+              <input id="inpSearch" type="text" placeholder="화물·터미널 검색 (헬륨, 꽃가루, Levski...)" class="lc-inp !h-[30px] flex-1 min-w-[200px] !text-xs" />
               <div class="seg-bar" style="--bc:var(--orange)" id="sortBar">
-                <button class="seg-btn on" data-s="profit"><span class="sc-c">총수익순</span></button>
-                <button class="seg-btn" data-s="cph"><span class="sc-c">시간당순</span></button>
-                <button class="seg-btn" data-s="margin"><span class="sc-c">단가차익순</span></button>
-                <button class="seg-btn" data-s="roi"><span class="sc-c">ROI순</span></button>
+                <button class="seg-btn on" data-s="profit"><span class="sc-c">순수익</span></button>
+                <button class="seg-btn" data-s="cph"><span class="sc-c">시간당</span></button>
+                <button class="seg-btn" data-s="roi"><span class="sc-c">ROI</span></button>
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 mb-3">
@@ -434,20 +435,24 @@
                 <button class="seg-btn" data-rc="inter"><span class="sc-c">◇ 성계 간</span></button>
               </div>
               <div class="seg-bar" style="--bc:var(--ok)" id="fullOnlyBar">
-                <button class="seg-btn on" data-fo="0"><span class="sc-c">전체 루트 표시</span></button>
-                <button class="seg-btn" data-fo="1"><span class="sc-c" id="lblFullOnly">만선·1회완판만</span></button>
+                <button class="seg-btn on" data-fo="0"><span class="sc-c">전체</span></button>
+                <button class="seg-btn" data-fo="1"><span class="sc-c" id="lblFullOnly">만선만</span></button>
               </div>
+              <button id="btnAdv" class="sp-btn ml-auto" style="--bc:var(--gray)"><span class="l">⚙</span><span class="r"><span class="sc-r">계산 옵션 ▾</span></span></button>
+            </div>
+            <!-- 자주 안 바꾸는 계산 옵션 -->
+            <div id="advDrawer" class="hidden flex flex-wrap items-center gap-2 mb-3 pnl">
               <div class="seg-bar" style="--bc:var(--amber)" id="capModeBar">
-                <button class="seg-btn on" data-cm="safe"><span class="sc-c">1회완판 안전캡</span></button>
-                <button class="seg-btn" data-cm="force"><span class="sc-c">만선강행(잔류계산)</span></button>
-                <button class="seg-btn" data-cm="uex"><span class="sc-c">함선최대(UEX기본)</span></button>
+                <button class="seg-btn on" data-cm="safe"><span class="sc-c">완판 가능만큼</span></button>
+                <button class="seg-btn" data-cm="force"><span class="sc-c">만선 강행</span></button>
+                <button class="seg-btn" data-cm="uex"><span class="sc-c">한도 무시(UEX)</span></button>
               </div>
               <div class="seg-bar" style="--bc:var(--sky)" id="priceBar">
-                <button class="seg-btn on" data-pr="last"><span class="sc-c">최신가(Last)</span></button>
-                <button class="seg-btn" data-pr="avg"><span class="sc-c">평균가(Avg)</span></button>
+                <button class="seg-btn on" data-pr="last"><span class="sc-c">최신가</span></button>
+                <button class="seg-btn" data-pr="avg"><span class="sc-c">평균가</span></button>
               </div>
               <div class="seg-bar" style="--bc:var(--gray-lt)" id="zeroBar">
-                <button class="seg-btn on" data-zr="1"><span class="sc-c">품절(0 SCU) 제외</span></button>
+                <button class="seg-btn on" data-zr="1"><span class="sc-c">품절 제외</span></button>
                 <button class="seg-btn" data-zr="0"><span class="sc-c">품절 포함</span></button>
               </div>
             </div>
@@ -455,10 +460,10 @@
             <!-- 테이블 헤더 -->
             <div class="th-row grid grid-cols-12 gap-2 px-2.5 py-2">
               <div class="col-span-3">Cargo · 화물</div>
-              <div class="col-span-4">Origin ↳ Destination</div>
-              <div class="col-span-2 text-right">Stock / Demand</div>
+              <div class="col-span-5">Route · 경로</div>
+              <div class="col-span-1 text-right">Load</div>
               <div class="col-span-1 text-right">Time</div>
-              <div class="col-span-2 text-right">Net / Run</div>
+              <div class="col-span-2 text-right">Net · 순수익</div>
             </div>
 
             <!-- 루트 원장 리스트 -->
@@ -780,7 +785,7 @@
 
     function computeRoutes() {
       const targetScu = getTargetScu();
-      $('lblFullOnly').textContent = `만선·1회완판만 (${fmt(targetScu)} SCU)`;
+      $('lblFullOnly').textContent = `만선만 (${fmt(targetScu)})`;
       const feePerScu = ST.loadMode === 'auto' ? 50 : 0;
       const spd = ST.qtSpeed * ST.tune;
       const q = ST.search.trim().toLowerCase();
@@ -911,56 +916,40 @@
         return;
       }
       const maxBox = SHIPS[ST.shipIdx].box;
+      const glyph = t => `<span class="kg" style="color:${KIND[t.kind].c}">${KIND[t.kind].g}</span>`;
       el.innerHTML = ST.routes.map(r => {
         const sel = r.key === ST.selRouteKey;
-        const badge = r.stock < r.targetScu
-          ? `<span class="bdg !border-[#E39D55] !text-[#E39D55]">▲ 재고부족</span>`
-          : !r.demandKnown
-          ? `<span class="bdg">? 수요 미확인</span>`
-          : r.demand < r.targetScu
-          ? `<span class="bdg !border-[#E0643B] !text-[#E0643B]">⚠ 수요부족</span>`
-          : `<span class="bdg !border-[#2FBF71] !text-[#2FBF71]">✓ 만선·완판</span>`;
-        const demandTxt = !r.demandKnown ? '수요 ?' : `수요 ${r.demandEst ? '≈' : ''}${fmt(r.demand)}`;
         const capped = r.loadScu < r.desired;
         const capWhy = r.stock < r.desired && (!r.demandKnown || r.stock <= r.demand) ? '매입 재고' : '판매 수요';
+        // 문제가 있을 때만 표시
+        const flag = r.stock < r.targetScu ? `<span class="bdg !border-[#E39D55] !text-[#E39D55]">재고 부족</span>`
+          : !r.demandKnown ? `<span class="bdg">수요 ?</span>`
+          : r.demand < r.targetScu ? `<span class="bdg !border-[#E0643B] !text-[#E0643B]">수요 부족</span>` : '';
         const m = Math.floor(r.estMin), s = String(Math.round((r.estMin - m) * 60)).padStart(2, '0');
-        return `<div class="rt-row px-2.5 py-2.5 ${sel ? 'sel' : ''}" data-rk="${r.key}">
+        return `<div class="rt-row px-2.5 py-2 ${sel ? 'sel' : ''}" data-rk="${r.key}">
           <div class="grid grid-cols-12 gap-2 items-center">
-            <div class="col-span-3 min-w-0">
+            <div class="col-span-3 min-w-0" title="${r.comm.en}">
               <div class="font-bold text-sm truncate">${r.comm.kr}</div>
-              <div class="text-[11px] text-[#8A90A2] muted truncate">${r.comm.en}</div>
-              <div class="mt-1">${badge}</div>
+              ${flag ? `<div class="mt-1">${flag}</div>` : ''}
             </div>
-            <div class="col-span-4 min-w-0 space-y-1 text-xs">
-              <div class="truncate">${kindBdg(r.tB)}<span class="font-semibold">${termLabel(r.tB)}</span></div>
-              <div class="truncate text-[#C9CDD6] muted">↳ ${kindBdg(r.tS)}<span>${termLabel(r.tS)}</span></div>
+            <div class="col-span-5 min-w-0 text-xs leading-[1.55]">
+              <div class="truncate">${glyph(r.tB)} <span class="font-semibold">${termLabel(r.tB)}</span></div>
+              <div class="truncate text-[#C9CDD6] muted">→ ${glyph(r.tS)} ${termLabel(r.tS)}</div>
             </div>
-            <div class="col-span-2 text-right mono text-xs space-y-0.5">
-              <div class="${r.stock < r.targetScu ? 'text-[#E39D55]' : ''} muted">재고 ${fmt(r.stock)}</div>
-              <div class="${r.demandKnown && r.demand < r.targetScu ? 'text-[#E0643B]' : 'text-[#8A90A2]'} muted">${demandTxt}</div>
-            </div>
-            <div class="col-span-1 text-right mono text-xs">
-              <div>${m}:${s}</div>
-              <div class="text-[10px] text-[#8A90A2] muted">${r.tB.sys !== r.tS.sys ? '<span class="text-[#B7AEDC]">◇ JUMP</span>' : r.gm.toFixed(0) + 'Gm'}</div>
-            </div>
+            <div class="col-span-1 text-right mono text-xs ${capped ? 'cap-load' : ''}" title="${capped ? `${capWhy} 한도 · 목표 ${fmt(r.desired)} SCU` : ''}">${fmt(r.loadScu)}</div>
+            <div class="col-span-1 text-right mono text-xs">${m}:${s}${r.tB.sys !== r.tS.sys ? '<div class="text-[10px] text-[#B7AEDC] muted">◇ JUMP</div>' : ''}</div>
             <div class="col-span-2 text-right mono">
               <div class="text-sm font-bold ${sel ? '' : (r.profit >= 0 ? 'text-[#2FBF71]' : 'text-[#E0643B]')}">${r.profit >= 0 ? '+' : ''}${fmt(r.profit)}</div>
-              <div class="text-[11px] text-[#8A90A2] muted">+${fmt(r.unitMargin)}/SCU · ${r.roi.toFixed(0)}%</div>
+              <div class="text-[11px] text-[#8A90A2] muted">+${fmt(r.cph)}/hr</div>
             </div>
           </div>
-          ${sel ? `<div class="mt-2.5 pt-2 border-t border-[#000000]/30 space-y-2 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2 mono font-semibold">
-              <span>매입 ${fmt(r.buyUnit)} → 매각 ${fmt(r.sellUnit)} aUEC · 컨테이너: ${boxSplit(r.loadScu, maxBox)}</span>
-              <span>QT ${r.qtMin.toFixed(1)}m · 이착륙 ${r.padMin.toFixed(1)}m · 선적 ${r.loadMin.toFixed(1)}m${r.jumpMin ? ' · 웜홀 4.0m' : ''}</span>
-            </div>
-            <div class="mono font-semibold">적재 ${fmt(r.loadScu)} SCU · 판매 ${fmt(r.soldScu)} SCU${capped ? ` — ${capWhy} 한도로 목표 ${fmt(r.desired)} SCU 중 일부만 운송` : ''}${!r.demandKnown ? ' · 판매 수요 미확인(전량 판매 가정)' : r.demandEst ? ' · 판매 수요는 재고 구간 기반 추정치' : ''}</div>
-            ${r.leftover > 0 ? `<div class="mono font-bold text-[#000000]">⚠ 미판매 잔류 ${fmt(r.leftover)} SCU 발생 (1차 즉시정산 ${r.profit >= 0 ? '+' : ''}${fmt(r.profit)} / 전량 완판 시 +${fmt(r.fullProfit)} aUEC)</div>` : ''}
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="mono font-semibold">시간당 기대수익: +${fmt(r.cph)} aUEC/hr</span>
-              <div class="flex gap-1.5">
-                <button class="px-2.5 py-1 rounded bg-[#000000] text-[#E39D55] font-bold" data-chain="${r.tS.id}">⇄ 도착지를 새 출발지로</button>
-                <a href="https://uexcorp.space/commodities/info/name/${encodeURIComponent(r.comm.en.toLowerCase().replace(/\s+/g, '-'))}/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-[#000000] text-[#9CCBEA] font-bold">↗ UEX 원본 열기</a>
-              </div>
+          ${sel ? `<div class="mt-2 pt-2 border-t border-[#000000]/30 space-y-1.5 text-xs mono font-semibold">
+            <div>매입 ${fmt(r.buyUnit)} → 매각 ${fmt(r.sellUnit)} aUEC/SCU · ${boxSplit(r.loadScu, maxBox)}</div>
+            ${capped ? `<div>${capWhy} 한도로 ${fmt(r.desired)} SCU 중 ${fmt(r.loadScu)} SCU만 운송</div>` : ''}
+            ${r.leftover > 0 ? `<div class="font-bold">⚠ 못 판 화물 ${fmt(r.leftover)} SCU (전량 판매 시 +${fmt(r.fullProfit)})</div>` : ''}
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
+              <button class="px-2.5 py-1 rounded bg-[#000000] text-[#E39D55] font-bold" data-chain="${r.tS.id}">⇄ 도착지를 새 출발지로</button>
+              <a href="https://uexcorp.space/commodities/info/name/${encodeURIComponent(r.comm.en.toLowerCase().replace(/\s+/g, '-'))}/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-[#000000] text-[#9CCBEA] font-bold">↗ UEX</a>
             </div>
           </div>` : ''}
         </div>`;
@@ -1276,6 +1265,7 @@
       };
       $('btnSync').onclick = () => syncUEX(true);
       $('btnGear').onclick = () => $('gearDrawer').classList.toggle('hidden');
+      $('btnAdv').onclick = () => $('advDrawer').classList.toggle('hidden');
       $('btnRefit').onclick = () => fitSelection();
 
       const bindSeg = (id, fn) => $(id).addEventListener('click', e => {
