@@ -1,2 +1,6 @@
 .DS_Store
 .claude/
+# 남의 참고 이미지는 로컬에만 둠 (위키 함선 이미지 reference/ships/ 만 커밋)
+reference/*.jpg
+reference/*.jpeg
+reference/*.png
