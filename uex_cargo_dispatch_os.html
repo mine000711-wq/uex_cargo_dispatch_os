@@ -64,6 +64,7 @@
     .kpi-main { padding: 8px 10px 6px; min-width: 0; }
     .kpi-l { font: 500 11px/1.2 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--gray-lt); }
     .kpi-v { font: 500 30px/1.1 'Antonio', sans-serif; letter-spacing: .02em; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cm { font-family: 'S-CoreDream', Arial, sans-serif; font-weight: 600; margin: 0 0.04em; }
     .kpi-side { grid-row: 1 / 3; grid-column: 2; background: var(--gray-dk); }
     .kpi-foot { grid-column: 1; background: var(--gray-dk); padding: 3px 10px; font: 500 11px/1.3 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #C9CDD6; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .kpi.hot { background: var(--orange); color: #000; }
@@ -89,7 +90,7 @@
     .elb-bar.acc { background: var(--a); flex: 0 0 22%; }
     .elb-cap { flex: 0 0 26px; background: var(--a); border-radius: 0 9px 9px 0; }
     .elb-bot .elb-cap { border-radius: 0 5px 5px 0; }
-    .elb-title { position: relative; z-index: 1; margin: 0; padding: 0 8px; display: flex; align-items: center; gap: 8px; font: 500 20px/var(--th) 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--a); white-space: nowrap; }
+    .elb-title { position: relative; z-index: 1; margin: 0; padding: 0 2px 0 10px; display: flex; align-items: center; gap: 8px; font: 500 23px/var(--th) 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--a); white-space: nowrap; }
     .elb-body { grid-column: 2; grid-row: 2; position: relative; background: var(--bg); padding: 14px 2px 14px calc(var(--ir) + 2px); min-width: 0; }
     .elb-body::before, .elb-body::after { content: ''; position: absolute; left: 0; width: var(--ir); height: var(--ir); pointer-events: none; }
     .elb-body::before { top: 0; background: radial-gradient(circle at 100% 100%, transparent calc(var(--ir) - 0.5px), var(--f) var(--ir)); }
@@ -141,11 +142,11 @@
     .bdg { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 3px; font-size: 11px; border: 1px solid var(--gray-dk); background: #0E1015; color: var(--gray-lt); }
 
     /* 스타맵 */
-    .map-box { position: relative; height: 560px; background-color: #030405; background-image: linear-gradient(#11141A 1px, transparent 1px), linear-gradient(90deg, #11141A 1px, transparent 1px); background-size: 28px 28px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; touch-action: none; }
-    .lgd { display: inline-flex; align-items: center; gap: 5px; font: 500 12px/1 'Antonio', sans-serif; letter-spacing: .1em; color: var(--gray-lt); text-transform: uppercase; }
-    .lgd i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .map-box { position: relative; height: 440px; background: #050810; border: 1px solid var(--line); border-radius: 14px 4px 4px 4px; overflow: hidden; touch-action: none; }
     @keyframes dash { to { stroke-dashoffset: -28; } }
+    @keyframes beads { to { stroke-dashoffset: -18; } }
     .qt-anim { stroke-dasharray: 8 6; animation: dash 0.9s linear infinite; }
+    .bead-anim { animation: beads 0.8s linear infinite; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--gray-dk); border-radius: 3px; }
 
@@ -157,6 +158,10 @@
       .hdr-title { font-size: 24px; }
       .hdr-bar.short { display: none; }
       .tag { min-width: 0; }
+      .kpi { grid-template-columns: minmax(0, 1fr) 12px; min-height: 76px; }
+      .kpi-main { padding: 7px 8px 5px; }
+      .kpi-v { font-size: 22px; }
+      .cm { margin: 0; }
     }
   </style>
 </head>
@@ -180,19 +185,19 @@
     <!-- KPI 스트립 -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-4">
       <div class="kpi">
-        <div class="kpi-main"><div class="kpi-l">Terminals · 터미널</div><div id="kpiTerm" class="kpi-v">—</div></div>
+        <div class="kpi-main"><div class="kpi-l">Capital · 필요 자본</div><div id="kpiCap" class="kpi-v">—</div></div>
         <div class="kpi-side"></div>
-        <div class="kpi-foot">UEX 2.0 Live</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-main"><div class="kpi-l">Routes · 매칭 루트</div><div id="kpiRoutes" class="kpi-v">—</div></div>
-        <div class="kpi-side"></div>
-        <div id="kpiRoutesFoot" class="kpi-foot">조건 일치</div>
+        <div id="kpiCapFoot" class="kpi-foot">최고 순수익 루트 매입비</div>
       </div>
       <div class="kpi">
         <div class="kpi-main"><div class="kpi-l">Target · 목표 적재</div><div id="kpiTarget" class="kpi-v">—</div></div>
         <div class="kpi-side"></div>
         <div id="kpiTargetFoot" class="kpi-foot">SCU</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-main"><div class="kpi-l">Per Hour · 시간당 수익</div><div id="kpiCph" class="kpi-v">—</div></div>
+        <div class="kpi-side"></div>
+        <div id="kpiCphFoot" class="kpi-foot">aUEC / hr</div>
       </div>
       <div class="kpi hot">
         <div class="kpi-main"><div class="kpi-l">Best Run · 최고 순수익</div><div id="kpiBest" class="kpi-v">—</div></div>
@@ -209,7 +214,7 @@
         <!-- [01] 출발지 · 목적지 터미널 지정 -->
         <section class="elb" style="--a:var(--orange)">
           <div class="elb-side"><div class="elb-seg s1">01</div><div class="elb-seg s2">LOC</div><div class="elb-seg s3"></div></div>
-          <div class="elb-top"><span class="elb-bar short"></span><h2 class="elb-title">출발지 · 목적지 터미널</h2><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
+          <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">출발지 · 목적지 터미널</h2></div>
           <div class="elb-body">
             <div class="flex flex-wrap items-center justify-end gap-2 mb-3">
               <div class="seg-bar" style="--bc:var(--orange)" id="padFilterBar">
@@ -255,7 +260,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <section class="elb narrow" style="--a:var(--sky)">
             <div class="elb-side"><div class="elb-seg s1">02</div><div class="elb-seg s2">SHP</div><div class="elb-seg s3"></div></div>
-            <div class="elb-top"><span class="elb-bar short"></span><h2 class="elb-title">운용 함선</h2><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
+            <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">운용 함선</h2></div>
             <div class="elb-body">
               <div class="space-y-2.5">
                 <div class="lc-dd" style="--bc:var(--sky)">
@@ -302,7 +307,7 @@
 
           <section class="elb narrow" style="--a:var(--amber)">
             <div class="elb-side"><div class="elb-seg s1">03</div><div class="elb-seg s2">FND</div><div class="elb-seg s3"></div></div>
-            <div class="elb-top"><span class="elb-bar short"></span><h2 class="elb-title">보유 자본</h2><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
+            <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">보유 자본</h2></div>
             <div class="elb-body">
               <div class="space-y-2.5">
                 <div class="kpi-l">Available Budget</div>
@@ -325,7 +330,7 @@
         <!-- [04] 조건 매칭 무역 루트 -->
         <section class="elb" style="--a:var(--orange)">
           <div class="elb-side"><div class="elb-seg s1">04</div><div class="elb-seg s2">RTE</div><div class="elb-seg s3"></div></div>
-          <div class="elb-top"><span class="elb-bar short"></span><h2 class="elb-title">조건 매칭 무역 루트 <span id="rtCount" class="bdg mono !text-[#9CCBEA] !border-[#363A46]">0건</span></h2><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
+          <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">조건 매칭 무역 루트 <span id="rtCount" class="bdg mono !text-[#9CCBEA] !border-[#363A46]">0건</span></h2></div>
           <div class="elb-body">
             <div class="flex flex-wrap items-center gap-2 mb-2">
               <input id="inpSearch" type="text" placeholder="화물·터미널 한/영 검색 (헬륨, 꽃가루, Levski...)" class="lc-inp !h-[30px] flex-1 min-w-[200px] !text-xs" />
@@ -377,22 +382,14 @@
         <div class="grp-lbl"><i></i><i></i><i></i>Navigation</div>
         <section class="elb" style="--a:var(--sky)">
           <div class="elb-side"><div class="elb-seg s1">05</div><div class="elb-seg s2">NAV</div><div class="elb-seg s3"></div></div>
-          <div class="elb-top"><span class="elb-bar short"></span><h2 class="elb-title">Star Map</h2><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
+          <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">Star Map</h2></div>
           <div class="elb-body">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 min-h-[30px]">
-              <div class="flex flex-wrap items-center gap-3">
-                <span class="lgd"><i style="background:var(--orange)"></i>Buy</span>
-                <span class="lgd"><i style="background:var(--ok)"></i>Sell</span>
-                <span class="lgd"><i style="background:var(--amber)"></i>Gateway</span>
-                <span class="lgd"><i style="background:#9AA1B2"></i>Terminal</span>
-              </div>
-              <button id="btnRefit" class="sp-btn" style="--bc:var(--amber); display:none;">
-                <span class="l">⌖</span><span class="r"><span class="sc-r">화면 맞춤</span></span>
-              </button>
-            </div>
-
             <div id="mapWrap" class="map-box">
               <svg id="starSvg" class="w-full h-full block select-none"></svg>
+              <!-- 사용자가 지도를 움직였을 때만 나타나는 화면 맞춤 버튼 -->
+              <button id="btnRefit" class="sp-btn absolute z-10 top-6 right-6" style="--bc:var(--amber); display:none;">
+                <span class="l">⌖</span><span class="r"><span class="sc-r">화면 맞춤</span></span>
+              </button>
               <!-- 거점 클릭 시 미니 팝업 -->
               <div id="nodePop" class="hidden absolute z-20 bg-black/95 border border-[#5C6272] rounded-md p-2 shadow-xl min-w-[200px]">
                 <div id="popTitle" class="f-hd text-[13px] text-[#9CCBEA] mb-1.5 truncate"></div>
@@ -586,8 +583,7 @@
       } catch (_) {
         bdg.textContent = '연결 지연 — 우측 동기화 재시도';
         bdg.style.color = '#E0643B';
-        $('kpiTerm').textContent = '—';
-        $('kpiBest').textContent = '—';
+        ['kpiCap', 'kpiCph', 'kpiBest'].forEach(id => { $(id).textContent = '—'; });
         $('kpiBestFoot').textContent = 'UEX 연결 지연';
         $('routeList').innerHTML = `<div class="p-8 text-center text-xs text-[#8A90A2]">UEX 서버 응답이 지연되었습니다. 우측 상단 <b class="text-[#9CCBEA]">[⟳ 동기화]</b> 버튼을 눌러 다시 연결해 주세요.</div>`;
       }
@@ -699,19 +695,30 @@
       ST.routes = out.slice(0, 80);
       renderRoutes();
       drawMap();
-      updateKpis(out.length);
+      updateKpis();
     }
 
-    // KPI 스트립: 터미널 수 · 매칭 루트 · 목표 적재 · 최고 1회 순수익
-    function updateKpis(total) {
+    // KPI 큰 숫자: Antonio의 쉼표가 마침표처럼 보여서 쉼표만 다른 글꼴로 렌더링
+    const kpiNum = (n, sign = false) => `${sign && n >= 0 ? '+' : ''}${fmt(n)}`.replace(/,/g, '<span class="cm">,</span>');
+
+    // KPI 스트립: 필요 자본 · 목표 적재 · 시간당 최고 수익 · 최고 1회 순수익
+    function updateKpis() {
       const sh = SHIPS[ST.shipIdx];
-      $('kpiTerm').textContent = ST.terminals.size ? fmt(ST.terminals.size) : '—';
-      $('kpiRoutes').textContent = fmt(total);
-      $('kpiRoutesFoot').textContent = total > ST.routes.length ? `상위 ${ST.routes.length}건 표시` : '조건 일치';
-      $('kpiTarget').textContent = fmt(getTargetScu());
-      $('kpiTargetFoot').textContent = ST.manualScu > 0 ? 'SCU · 수동 지정' : `SCU · ${sh.name}`;
       const best = ST.routes.reduce((m, r) => (!m || r.profit > m.profit ? r : m), null);
-      $('kpiBest').textContent = best ? `${best.profit >= 0 ? '+' : ''}${fmt(best.profit)}` : '—';
+      const fast = ST.routes.reduce((m, r) => (!m || r.cph > m.cph ? r : m), null);
+      $('kpiCap').innerHTML = best ? kpiNum(best.loadScu * best.buyUnit) : '—';
+      $('kpiCapFoot').textContent = best ? `ROI ${best.roi.toFixed(0)}% · ${fmt(best.loadScu)} SCU 매입` : '최고 순수익 루트 매입비';
+      $('kpiTarget').innerHTML = kpiNum(getTargetScu());
+      $('kpiTargetFoot').textContent = ST.manualScu > 0 ? 'SCU · 수동 지정' : `SCU · ${sh.name}`;
+      if (fast) {
+        const m = Math.floor(fast.estMin), s = String(Math.round((fast.estMin - m) * 60)).padStart(2, '0');
+        $('kpiCph').innerHTML = kpiNum(fast.cph, true);
+        $('kpiCphFoot').textContent = `${fast.comm.kr} · ${m}:${s} · aUEC / hr`;
+      } else {
+        $('kpiCph').textContent = '—';
+        $('kpiCphFoot').textContent = 'aUEC / hr';
+      }
+      $('kpiBest').innerHTML = best ? kpiNum(best.profit, true) : '—';
       $('kpiBestFoot').textContent = best ? `${best.comm.kr} · aUEC / 1회` : 'aUEC / 1회';
     }
 
@@ -839,61 +846,142 @@
 
     const w2s = (wx, wy, W, H) => ({ x: W / 2 + (wx - ST.cam.x) * ST.cam.z, y: H / 2 + (wy - ST.cam.y) * ST.cam.z });
 
+    // STAR MAP 렌더링: LCARS 택티컬 맵 스타일 (월드 격자 · 브래킷 눈금 · 극좌표 성계 링 · 레티클 · 콜아웃 · 곡선 화살표)
+    const MAP_C = { buy: '#E0643B', sell: '#2FBF71', gw: '#E39D55', node: '#E6E9EF', lav: '#B7AEDC', grid: '#121725', tick: '#8E87B8', sky: '#9CCBEA' };
+    const MAP_FONT = 'Antonio,S-CoreDream,sans-serif';
+
+    function arcPath(p1, p2, bend = 0.16) {
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      const cx = (p1.x + p2.x) / 2 - dy * bend, cy = (p1.y + p2.y) / 2 + dx * bend;
+      return `M${p1.x},${p1.y} Q${cx},${cy} ${p2.x},${p2.y}`;
+    }
+    // 네 꼭짓점 반짝임 별: 꼭짓점 사이를 안쪽으로 오목한 곡선으로 이음
+    function sparkle(x, y, R, fill) {
+      const k = R * 0.13;
+      return `<path d="M${x},${y - R} Q${x + k},${y - k} ${x + R},${y} Q${x + k},${y + k} ${x},${y + R} Q${x - k},${y + k} ${x - R},${y} Q${x - k},${y - k} ${x},${y - R} Z" fill="${fill}"/>`;
+    }
+    // [ ] 좌우 대괄호 레티클
+    function reticle(x, y, s, c) {
+      const k = s * 0.5;
+      return `<path d="M${x - s + k},${y - s} H${x - s} V${y + s} H${x - s + k} M${x + s - k},${y - s} H${x + s} V${y + s} H${x + s - k}" fill="none" stroke="${c}" stroke-width="2.2"/>`;
+    }
+    // 꺾인 지시선 + 끝 사각 마커 + 2줄 라벨
+    function callout(p, col, tag, name, sub, W) {
+      const right = p.x < W - 200, up = p.y > 80;
+      const sx = right ? 1 : -1, sy = up ? -1 : 1;
+      const x1 = p.x + sx * 12, y1 = p.y + sy * 12, x2 = x1 + sx * 18, y2 = y1 + sy * 18;
+      const tw = Math.max((tag.length + name.length + 1) * 6.6, sub.length * 5.8, 70) + 10;
+      const x3 = x2 + sx * tw, tx = x2 + sx * 4, anchor = right ? 'start' : 'end';
+      let s = `<path d="M${x1},${y1} L${x2},${y2} H${x3}" fill="none" stroke="${col}" stroke-width="1.4"/>`;
+      s += `<rect x="${right ? x3 : x3 - 7}" y="${y2 - 3.5}" width="7" height="7" fill="${col}"/>`;
+      s += `<text x="${tx}" y="${y2 - 6}" text-anchor="${anchor}" fill="#FFFFFF" font-family="${MAP_FONT}" font-size="14" letter-spacing="0.6"><tspan fill="${col}">${tag}</tspan> ${name}</text>`;
+      if (sub) s += `<text x="${tx}" y="${y2 + 15}" text-anchor="${anchor}" fill="${MAP_C.lav}" font-family="${MAP_FONT}" font-size="11.5" letter-spacing="0.8">${sub}</text>`;
+      return { s, box: { x: Math.min(x2, x3) - 8, y: y2 - 22, w: tw + 16, h: 44 } };
+    }
+
     function drawMap() {
       const svg = $('starSvg'), rect = $('mapWrap').getBoundingClientRect();
-      const W = rect.width || 560, H = rect.height || 540;
+      const W = rect.width || 560, H = rect.height || 540, z = ST.cam.z;
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      let h = '';
+      let h = `<defs><marker id="arwBuy" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${MAP_C.buy}"/></marker></defs>`;
 
+      // 1. 카메라와 함께 움직이는 월드 격자 + 가장자리 브래킷 눈금
+      const step = z < 0.55 ? 200 : z < 1.2 ? 100 : 50;
+      const wx0 = ST.cam.x - W / 2 / z, wx1 = ST.cam.x + W / 2 / z, wy0 = ST.cam.y - H / 2 / z, wy1 = ST.cam.y + H / 2 / z;
+      let grid = '', ticks = '';
+      for (let gx = Math.ceil(wx0 / step) * step; gx <= wx1; gx += step) {
+        const x = w2s(gx, 0, W, H).x;
+        grid += `M${x},0 V${H} `;
+        ticks += `M${x},18 V8 H${x + 8} M${x},${H - 18} V${H - 8} H${x + 8} `;
+        h += `<text x="${x + 4}" y="${H - 22}" fill="${MAP_C.tick}" opacity="0.55" font-family="${MAP_FONT}" font-size="9.5" letter-spacing="0.8">${Math.round(gx / 10)}</text>`;
+      }
+      for (let gy = Math.ceil(wy0 / step) * step; gy <= wy1; gy += step) {
+        const y = w2s(0, gy, W, H).y;
+        grid += `M0,${y} H${W} `;
+        ticks += `M8,${y} H18 M${W - 8},${y} H${W - 18} `;
+      }
+      h = h.replace('</defs>', `</defs><path d="${grid}" stroke="${MAP_C.grid}" stroke-width="1" fill="none"/><path d="${ticks}" stroke="${MAP_C.tick}" stroke-width="2" fill="none" opacity="0.8"/>`);
+
+      // 2. 성계: 극좌표 링 + 방사선 + 상단 LCARS 필 라벨
       for (const [sys, c] of Object.entries(SYS_CENTERS)) {
-        const sc = w2s(c.x, c.y, W, H), rr = c.r * ST.cam.z;
-        h += `<circle cx="${sc.x}" cy="${sc.y}" r="${rr}" fill="${c.c}08" stroke="${c.c}3A" stroke-width="1.2" stroke-dasharray="5 5"/>`;
-        h += `<circle cx="${sc.x}" cy="${sc.y}" r="${rr * 0.58}" fill="none" stroke="${c.c}20" stroke-width="1"/>`;
-        h += `<circle cx="${sc.x}" cy="${sc.y}" r="5" fill="${c.c}"/>`;
-        h += `<text x="${sc.x}" y="${sc.y - rr - 8}" text-anchor="middle" fill="${c.c}" font-family="Antonio,sans-serif" font-size="14" letter-spacing="2">${sys.toUpperCase()}</text>`;
+        const sc = w2s(c.x, c.y, W, H), rr = c.r * z;
+        h += `<circle cx="${sc.x}" cy="${sc.y}" r="${rr}" fill="${c.c}0A" stroke="${c.c}66" stroke-width="1.5"/>`;
+        for (const f of [0.74, 0.48]) h += `<circle cx="${sc.x}" cy="${sc.y}" r="${rr * f}" fill="none" stroke="${c.c}26" stroke-width="1"/>`;
+        let spokes = '';
+        for (let i = 0; i < 12; i++) {
+          const t = i * Math.PI / 6, cs = Math.cos(t), sn = Math.sin(t);
+          spokes += `M${sc.x + cs * rr * 0.2},${sc.y + sn * rr * 0.2} L${sc.x + cs * rr},${sc.y + sn * rr} `;
+        }
+        h += `<path d="${spokes}" stroke="${c.c}1C" stroke-width="1" fill="none"/>`;
+        const R = Math.max(9, rr * 0.08);
+        h += `<circle cx="${sc.x}" cy="${sc.y}" r="${R * 1.5}" fill="${c.c}26"/>${sparkle(sc.x, sc.y, R, '#F4F6FA')}`;
+        const pw = sys.length * 9 + 26;
+        h += `<rect x="${sc.x - pw / 2}" y="${sc.y - rr - 10}" width="${pw}" height="20" rx="10" fill="${c.c}"/>`;
+        h += `<text x="${sc.x + pw / 2 - 10}" y="${sc.y - rr + 5}" text-anchor="end" fill="#000" font-family="${MAP_FONT}" font-size="14" font-weight="600" letter-spacing="1.6">${sys.toUpperCase()}</text>`;
       }
 
+      // 3. 웜홀 연결: 라벤더 점선 비드 곡선
       for (const [k1, k2] of WORMHOLES) {
         const a1 = MAP_ANCHORS.find(a => a.k === k1), a2 = MAP_ANCHORS.find(a => a.k === k2);
-        const p1 = w2s(a1.x, a1.y, W, H), p2 = w2s(a2.x, a2.y, W, H);
-        h += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#363A46" stroke-width="1.4" stroke-dasharray="3 5"/>`;
+        h += `<path d="${arcPath(w2s(a1.x, a1.y, W, H), w2s(a2.x, a2.y, W, H), 0.12)}" fill="none" stroke="${MAP_C.lav}" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 9" opacity="0.75"/>`;
       }
 
+      // 4. 선택 루트: 곡선 화살표(QT) + 앰버 비드(점프)
       const selR = ST.routes.find(r => r.key === ST.selRouteKey);
       if (selR) {
         const pts = getRouteWaypoints(selR.tB, selR.tS).map(p => ({ ...p, ...w2s(p.x, p.y, W, H) }));
         for (let i = 0; i < pts.length - 1; i++) {
-          const isJump = pts[i].s !== pts[i + 1].s;
-          h += `<line x1="${pts[i].x}" y1="${pts[i].y}" x2="${pts[i + 1].x}" y2="${pts[i + 1].y}" stroke="${isJump ? '#E39D55' : '#E0643B'}" stroke-width="2.7" class="qt-anim"/>`;
+          const isJump = pts[i].s !== pts[i + 1].s, last = i === pts.length - 2;
+          const d = arcPath(pts[i], pts[i + 1], isJump ? 0.1 : 0.2);
+          if (isJump) {
+            h += `<path d="${d}" fill="none" stroke="${MAP_C.gw}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0 9" class="bead-anim"/>`;
+          } else {
+            h += `<path d="${d}" fill="none" stroke="${MAP_C.buy}" stroke-width="5" stroke-linecap="round" opacity="0.92"${last ? ' marker-end="url(#arwBuy)"' : ''}/>`;
+            h += `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity="0.55" class="qt-anim"/>`;
+          }
         }
       } else if (ST.fromTerm && !ST.toTerm) {
         for (const r of ST.routes.slice(0, 5)) {
-          const p1 = w2s(r.tB.anchor.x, r.tB.anchor.y, W, H), p2 = w2s(r.tS.anchor.x, r.tS.anchor.y, W, H);
-          h += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#9CCBEA55" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+          h += `<path d="${arcPath(w2s(r.tB.anchor.x, r.tB.anchor.y, W, H), w2s(r.tS.anchor.x, r.tS.anchor.y, W, H), 0.18)}" fill="none" stroke="${MAP_C.sky}66" stroke-width="1.4" stroke-dasharray="4 4"/>`;
         }
       }
 
+      // 5. 거점: 핀(지형 터미널) · 다이아몬드(게이트웨이) · 레티클+콜아웃(BUY/SELL), 라벨 겹침 회피
       const fromT = ST.fromTerm ? ST.terminals.get(Number(ST.fromTerm)) : null;
       const toT = ST.toTerm ? ST.terminals.get(Number(ST.toTerm)) : null;
+      const placed = [];
+      const claim = b => { if (placed.some(o => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y)) return false; placed.push(b); return true; };
+      const hot = [], plain = [];
       for (const a of MAP_ANCHORS) {
-        const p = w2s(a.x, a.y, W, H);
         const isBuy = (selR && selR.tB.anchor.k === a.k) || (fromT && fromT.anchor.k === a.k);
-        const isSell = (selR && selR.tS.anchor.k === a.k) || (toT && toT.anchor.k === a.k);
-        const col = isBuy ? '#E0643B' : isSell ? '#2FBF71' : a.gw ? '#E39D55' : '#9AA1B2';
-        if (isBuy || isSell) h += `<circle cx="${p.x}" cy="${p.y}" r="12" fill="${col}28" stroke="${col}" stroke-width="1.2"/>`;
-        h += `<g class="cursor-pointer map-node" data-ak="${a.k}">
-          <circle cx="${p.x}" cy="${p.y}" r="11" fill="transparent"/>
-          <circle cx="${p.x}" cy="${p.y}" r="${isBuy || isSell ? 6.5 : a.gw ? 4.5 : 3.8}" fill="${col}"/>
-          <text x="${p.x + 8}" y="${p.y + 4}" fill="${isBuy || isSell ? '#FFFFFF' : '#C9CDD6'}" font-size="${isBuy || isSell ? 13.5 : 11.5}" font-family="Antonio,S-CoreDream,sans-serif" font-weight="500" letter-spacing="0.6">${isBuy ? '[BUY] ' : isSell ? '[SELL] ' : ''}${a.label}</text>
-        </g>`;
+        const isSell = !isBuy && ((selR && selR.tS.anchor.k === a.k) || (toT && toT.anchor.k === a.k));
+        (isBuy || isSell ? hot : plain).push({ a, p: w2s(a.x, a.y, W, H), isBuy, isSell });
       }
-      svg.innerHTML = h;
+      let top = '';
+      for (const n of hot) {
+        const col = n.isBuy ? MAP_C.buy : MAP_C.sell;
+        const price = selR ? `${fmt(n.isBuy ? selR.buyUnit : selR.sellUnit)} aUEC/SCU · ${n.a.s.toUpperCase()}` : n.a.s.toUpperCase();
+        const co = callout(n.p, col, n.isBuy ? 'BUY' : 'SELL', n.a.label, price, W);
+        placed.push(co.box, { x: n.p.x - 13, y: n.p.y - 13, w: 26, h: 26 });
+        top += `<g class="cursor-pointer map-node" data-ak="${n.a.k}"><circle cx="${n.p.x}" cy="${n.p.y}" r="14" fill="${col}22"/>${reticle(n.p.x, n.p.y, 11, col)}<circle cx="${n.p.x}" cy="${n.p.y}" r="4" fill="${col}"/></g>${co.s}`;
+      }
+      plain.sort((u, v) => (v.a.gw ? 1 : 0) - (u.a.gw ? 1 : 0));
+      for (const n of plain) {
+        const { a, p } = n;
+        const icon = a.gw
+          ? `<path d="M${p.x},${p.y - 6} L${p.x + 6},${p.y} L${p.x},${p.y + 6} L${p.x - 6},${p.y} Z" fill="#000" stroke="${MAP_C.gw}" stroke-width="1.8"/><circle cx="${p.x}" cy="${p.y}" r="1.8" fill="${MAP_C.gw}"/>`
+          : `<line x1="${p.x}" y1="${p.y + 2}" x2="${p.x}" y2="${p.y + 11}" stroke="${MAP_C.node}" stroke-width="1" opacity="0.45"/><circle cx="${p.x}" cy="${p.y}" r="2.9" fill="${MAP_C.node}"/>`;
+        const lw = a.label.length * 5.6 + 6;
+        const showLbl = claim({ x: p.x + 7, y: p.y - 8, w: lw, h: 14 });
+        h += `<g class="cursor-pointer map-node" data-ak="${a.k}"><circle cx="${p.x}" cy="${p.y}" r="11" fill="transparent"/>${icon}${showLbl ? `<text x="${p.x + 9}" y="${p.y + 4}" fill="${a.gw ? MAP_C.gw : '#C9CDD6'}" font-size="11.5" font-family="${MAP_FONT}" font-weight="500" letter-spacing="0.6">${a.label}</text>` : ''}</g>`;
+      }
+      svg.innerHTML = h + top;
     }
 
     // 7. 이벤트 바인딩 & 초기화
     function updateShipUI() {
       const sh = SHIPS[ST.shipIdx];
-      $('kpiScu').textContent = `${fmt(getTargetScu())} SCU`;
+      $('kpiScu').innerHTML = `${kpiNum(getTargetScu())} SCU`;
       $('kpiBox').textContent = `최대 ${sh.box}SCU 컨테이너 · ${sh.qt} 퀀텀 (${sh.name})`;
       const list = QT_DRIVES[sh.qt] || QT_DRIVES.S3;
       $('selQt').innerHTML = list.map(([nm, sp]) => `<option value="${sp}">${sh.qt} ${nm} — ${sp} Mm/s</option>`).join('');
@@ -905,12 +993,12 @@
       $('selShip').innerHTML = SHIP_GROUPS.map(([grp, list]) => `<optgroup label="${grp}">${list.map(s => `<option value="${idx++}">${s[0]} — ${fmt(s[1])} SCU</option>`).join('')}</optgroup>`).join('');
       $('selShip').value = '0';
       updateShipUI();
-      $('kpiTarget').textContent = fmt(getTargetScu());
+      $('kpiTarget').innerHTML = kpiNum(getTargetScu());
       $('kpiTargetFoot').textContent = `SCU · ${SHIPS[0].name}`;
 
       $('selShip').onchange = e => { ST.shipIdx = Number(e.target.value); ST.manualScu = 0; $('inpScu').value = ''; updateShipUI(); computeRoutes(); };
       $('selQt').onchange = e => { ST.qtSpeed = Number(e.target.value); computeRoutes(); };
-      $('inpScu').oninput = e => { ST.manualScu = Math.max(0, Number(e.target.value || 0)); $('kpiScu').textContent = `${fmt(getTargetScu())} SCU`; computeRoutes(); };
+      $('inpScu').oninput = e => { ST.manualScu = Math.max(0, Number(e.target.value || 0)); $('kpiScu').innerHTML = `${kpiNum(getTargetScu())} SCU`; computeRoutes(); };
       $('inpBudget').oninput = e => { ST.budget = Math.max(0, Number(e.target.value || 0)); document.querySelectorAll('#budgetBar .seg-btn').forEach(b => b.classList.remove('on')); computeRoutes(); };
       $('inpSearch').oninput = e => { ST.search = e.target.value; computeRoutes(); };
 
@@ -964,7 +1052,7 @@
 
       const wrap = $('mapWrap');
       let drag = false, sx = 0, sy = 0, moved = 0;
-      wrap.addEventListener('pointerdown', e => { if (!e.target.closest('#nodePop')) { drag = true; sx = e.clientX; sy = e.clientY; moved = 0; cancelAnimationFrame(animReq); } });
+      wrap.addEventListener('pointerdown', e => { if (!e.target.closest('#nodePop, #btnRefit')) { drag = true; sx = e.clientX; sy = e.clientY; moved = 0; cancelAnimationFrame(animReq); } });
       window.addEventListener('pointermove', e => {
         if (!drag) return;
         const dx = e.clientX - sx, dy = e.clientY - sy;
