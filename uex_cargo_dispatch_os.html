@@ -101,6 +101,65 @@
     .tag-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .tag-row .cnt { font: 500 12px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; color: var(--gray-lt); }
 
+    /* 출발지 ↔ 목적지: 좌우로 마주 보는 브래킷 프레임 (사이드바 = 성계 버튼) */
+    .ant { font-family: 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    .od-lbl { font: 600 14px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+    .m-row { display: grid; grid-template-columns: minmax(0,1fr) 140px minmax(0,1fr); align-items: stretch; }
+    .m-frame { --side: 80px; display: grid; grid-template-rows: 14px 1fr 9px; }
+    .m-from { grid-template-columns: var(--side) minmax(0,1fr); }
+    .m-to { grid-template-columns: minmax(0,1fr) var(--side); }
+    .m-side { grid-row: 1 / 4; display: flex; flex-direction: column; gap: 3px; }
+    .m-from .m-side { grid-column: 1; } .m-to .m-side { grid-column: 2; }
+    .m-btn { flex: 1; min-height: 34px; border: 0; cursor: pointer; background: var(--gray-dk); color: #9AA1B2; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; padding: 0 8px 4px; font-size: 14px; line-height: 1.05; transition: background .12s, color .12s; }
+    .m-btn small { font-size: 10px; opacity: .8; letter-spacing: .06em; }
+    .m-btn:hover { background: #454A58; }
+    .m-btn.on { background: var(--bc); color: #000; }
+    .m-from .m-btn:first-child { border-top-left-radius: 24px; } .m-from .m-btn:last-child { border-bottom-left-radius: 24px; }
+    .m-to .m-btn { align-items: flex-start; }
+    .m-to .m-btn:first-child { border-top-right-radius: 24px; } .m-to .m-btn:last-child { border-bottom-right-radius: 24px; }
+    .m-top, .m-bot { display: flex; gap: 4px; }
+    .m-from .m-top, .m-from .m-bot { grid-column: 2; } .m-to .m-top, .m-to .m-bot { grid-column: 1; }
+    .m-top { grid-row: 1; } .m-bot { grid-row: 3; }
+    .m-top i, .m-bot i { background: var(--bc); display: block; }
+    .m-body { grid-row: 2; position: relative; padding: 12px 14px; min-width: 0; }
+    .m-from .m-body { grid-column: 2; } .m-to .m-body { grid-column: 1; }
+    .m-body::before, .m-body::after { content: ''; position: absolute; width: 14px; height: 14px; pointer-events: none; }
+    .m-from .m-body::before { left: 0; top: 0; background: radial-gradient(circle at 100% 100%, transparent 13.5px, var(--bc) 14px); }
+    .m-from .m-body::after { left: 0; bottom: 0; background: radial-gradient(circle at 100% 0, transparent 13.5px, var(--bc) 14px); }
+    .m-to .m-body::before { right: 0; top: 0; background: radial-gradient(circle at 0 100%, transparent 13.5px, var(--bc) 14px); }
+    .m-to .m-body::after { right: 0; bottom: 0; background: radial-gradient(circle at 0 0, transparent 13.5px, var(--bc) 14px); }
+    .m-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 9px; }
+    .readout { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; font-size: 12.5px; color: var(--gray-lt); }
+    .readout b { color: #E6E9EF; font-weight: 500; font-family: 'Antonio', sans-serif; font-size: 15px; letter-spacing: .04em; margin-left: 4px; }
+
+    /* U1 바 스택: 유형 버튼 줄과 터미널 입력이 같은 높이 · 같은 캡 · 3px 틈, 둥근 곳은 줄 양 끝만 */
+    .u1 { display: flex; flex-direction: column; gap: 3px; }
+    .u1 .row { display: flex; gap: 3px; height: 34px; }
+    .u1 .cap { flex: 0 0 26px; background: var(--bc); border-radius: 17px 0 0 17px; }
+    .u1 .seg { flex: 1; min-width: 0; border: 0; cursor: pointer; background: var(--gray-dk); color: #9AA1B2; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 8px 4px; font-size: 12.5px; line-height: 1; white-space: nowrap; overflow: hidden; transition: background .12s, color .12s; }
+    .u1 .seg:hover { background: #454A58; }
+    .u1 .seg.on { background: var(--bc); color: #000; }
+    .u1 .row.top .seg:last-child { border-radius: 0 17px 17px 0; }
+    .u1 .field { flex: 1; min-width: 0; appearance: none; background: #000; border: 0; box-shadow: inset 0 0 0 2px var(--bc); color: #F1F3F7; padding: 0 12px; font-family: 'S-CoreDream', sans-serif; font-size: 13px; font-weight: 600; outline: none; cursor: pointer; text-overflow: ellipsis; }
+    .u1 .field:focus { box-shadow: inset 0 0 0 2px #FFFFFF; }
+    .u1 .field option { background: #000; }
+    .u1 .dn { flex: 0 0 32px; background: var(--bc); color: #000; display: flex; align-items: center; justify-content: center; font-size: 10px; border-radius: 0 17px 17px 0; pointer-events: none; }
+
+    /* 가운데 연결부: 성계 내(줄어드는 세그먼트) · 성계 간(점프 게이트) · 미정(회색) */
+    .od-link { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 7px; padding: 0 8px; }
+    /* 바 끝단 사선 컷: 위 바는 '\', 아래 바는 '/' (출발 끝단과 목적지 시작단이 같은 기울기로 마주 봄) */
+    .cut-end-top { clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%); }
+    .cut-end-bot { clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }
+    .cut-start-top { clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%); }
+    .cut-start-bot { clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%); }
+    .od-segs { display: flex; align-items: center; gap: 4px; width: 100%; height: 16px; }
+    .od-segs i { height: 16px; display: block; background: var(--salmon); }
+    .od-segs.idle i { background: var(--gray-dk); }
+    .od-gate { flex: 0 0 auto; height: 22px; padding: 0 8px; border-radius: 11px; background: #B7AEDC; color: #1E1440; display: flex; align-items: center; font-size: 12px; }
+    .od-cls { font-size: 12.5px; text-align: center; line-height: 1.35; white-space: nowrap; }
+    .pill-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 14px; border: 0; border-radius: 14px; background: var(--salmon); color: #000; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .pill-btn:hover { filter: brightness(1.12); }
+
     /* 3단 LCARS 드롭다운 */
     .lc-dd { display: flex; align-items: stretch; height: 38px; gap: 3px; width: 100%; }
     .lc-dd-cap { width: 12px; border-radius: 19px 0 0 19px; background: var(--bc, var(--gray)); flex-shrink: 0; }
@@ -206,55 +265,58 @@
       </div>
     </div>
 
+    <div class="grp-lbl"><i></i><i></i><i></i>Route Planner</div>
+      <!-- [01] 출발지 · 목적지 터미널 지정 (전체 폭) -->
+      <section class="elb mb-4" style="--a:var(--orange)">
+        <div class="elb-side"><div class="elb-seg s1">01</div><div class="elb-seg s2">LOC</div><div class="elb-seg s3"></div></div>
+        <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">출발지 · 목적지 터미널</h2></div>
+        <div class="elb-body">
+          <div class="flex flex-wrap items-center justify-end gap-2 mb-3">
+            <button id="btnResetLoc" class="sp-btn" style="--bc:var(--gray-lt)"><span class="l">↺</span><span class="r"><span class="sc-r">초기화</span></span></button>
+          </div>
+          <!-- 성계 선택은 사이드바 버튼이 맡고, 기존 select는 상태 보관용으로 숨겨 둠 -->
+          <select id="selFromSys" class="hidden" aria-hidden="true"><option value=""></option><option value="Stanton"></option><option value="Pyro"></option><option value="Nyx"></option></select>
+          <select id="selToSys" class="hidden" aria-hidden="true"><option value=""></option><option value="Stanton"></option><option value="Pyro"></option><option value="Nyx"></option></select>
+          <div class="m-row">
+            <div class="m-frame m-from" style="--bc:var(--orange)">
+              <div class="m-side"><button class="m-btn ant" data-side="from" data-sys="Stanton">Stanton<small>01-4471</small></button><button class="m-btn ant" data-side="from" data-sys="Pyro">Pyro<small>02-1138</small></button><button class="m-btn ant" data-side="from" data-sys="Nyx">Nyx<small>03-0629</small></button></div>
+              <div class="m-top"><i style="flex:1"></i><i class="cut-end-top" style="flex:0 0 22%;background:var(--salmon)"></i></div>
+              <div class="m-body">
+                <div class="m-hd"><span class="od-lbl" style="color:var(--orange)">01 · Buy Origin 출발</span><span id="fromCnt" class="cnt">3개 성계</span></div>
+                <div class="u1">
+                  <div class="row top"><span class="cap"></span><button class="seg ant on" data-side="from" data-kind="space">◈ Space</button><button class="seg ant on" data-side="from" data-kind="city">▣ City</button><button class="seg ant on" data-side="from" data-kind="ground">▲ Ground</button></div>
+                  <div class="row"><span class="cap"></span><select id="selFromTerm" class="field"><option value="">출발 터미널 전체</option></select><span class="dn">▼</span></div>
+                </div>
+                <div id="fromInfo" class="readout"></div>
+              </div>
+              <div class="m-bot"><i class="cut-end-bot" style="flex:1"></i></div>
+            </div>
+            <div class="od-link">
+              <div id="odLinkVis" class="flex flex-col items-center gap-1.5"></div>
+              <button id="btnSwap" class="pill-btn">⇄ 교차</button>
+            </div>
+            <div class="m-frame m-to" style="--bc:var(--amber)">
+              <div class="m-side"><button class="m-btn ant" data-side="to" data-sys="Stanton">Stanton<small>01-4471</small></button><button class="m-btn ant" data-side="to" data-sys="Pyro">Pyro<small>02-1138</small></button><button class="m-btn ant" data-side="to" data-sys="Nyx">Nyx<small>03-0629</small></button></div>
+              <div class="m-top"><i class="cut-start-top" style="flex:0 0 22%;background:var(--salmon)"></i><i style="flex:1"></i></div>
+              <div class="m-body">
+                <div class="m-hd"><span id="toCnt" class="cnt">전체 열림</span><span class="od-lbl" style="color:var(--amber)">02 · Sell Dest 목적지</span></div>
+                <div class="u1">
+                  <div class="row top"><span class="cap"></span><button class="seg ant on" data-side="to" data-kind="space">◈ Space</button><button class="seg ant on" data-side="to" data-kind="city">▣ City</button><button class="seg ant on" data-side="to" data-kind="ground">▲ Ground</button></div>
+                  <div class="row"><span class="cap"></span><select id="selToTerm" class="field"><option value="">목적지 터미널 전체</option></select><span class="dn">▼</span></div>
+                </div>
+                <div id="toInfo" class="readout justify-end"></div>
+              </div>
+              <div class="m-bot"><i class="cut-start-bot" style="flex:1"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><span class="elb-cap"></span></div>
+      </section>
+
     <!-- 메인 2단 그리드: 좌측 7컬럼 워크플로우 / 우측 5컬럼 상시 STAR MAP -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
       <div class="lg:col-span-7 flex flex-col gap-3">
-        <div class="grp-lbl"><i></i><i></i><i></i>Route Planner</div>
 
-        <!-- [01] 출발지 · 목적지 터미널 지정 -->
-        <section class="elb" style="--a:var(--orange)">
-          <div class="elb-side"><div class="elb-seg s1">01</div><div class="elb-seg s2">LOC</div><div class="elb-seg s3"></div></div>
-          <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">출발지 · 목적지 터미널</h2></div>
-          <div class="elb-body">
-            <div class="flex flex-wrap items-center justify-end gap-2 mb-3">
-              <div class="seg-bar" style="--bc:var(--orange)" id="padFilterBar">
-                <button class="seg-btn on" data-pad="ALL"><span class="sc-c">전체 거점</span></button>
-                <button class="seg-btn" data-pad="ORB"><span class="sc-c">정거장·대도시만</span></button>
-              </div>
-              <button id="btnSwap" class="sp-btn" style="--bc:var(--salmon)"><span class="l">⇄</span><span class="r"><span class="sc-r">교차</span></span></button>
-              <button id="btnResetLoc" class="sp-btn" style="--bc:var(--gray-lt)"><span class="l">↺</span><span class="r"><span class="sc-r">초기화</span></span></button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="space-y-2">
-                <div class="tag-row"><span class="tag" style="--a:var(--orange)">Buy Origin · 출발</span><span id="fromCnt" class="cnt">3개 성계</span></div>
-                <div class="lc-dd" style="--bc:var(--orange)">
-                  <span class="lc-dd-cap"></span>
-                  <select id="selFromSys" class="lc-dd-sel"><option value="">출발 성계 전체 (Stanton·Pyro·Nyx)</option><option value="Stanton">Stanton 성계</option><option value="Pyro">Pyro 성계</option><option value="Nyx">Nyx 성계</option></select>
-                  <span class="lc-dd-arr">▼</span>
-                </div>
-                <div class="lc-dd" style="--bc:var(--orange)">
-                  <span class="lc-dd-cap"></span>
-                  <select id="selFromTerm" class="lc-dd-sel"><option value="">출발 터미널 전체 (단독 선택 가능)</option></select>
-                  <span class="lc-dd-arr">▼</span>
-                </div>
-              </div>
-              <div class="space-y-2">
-                <div class="tag-row"><span class="tag" style="--a:var(--amber)">Sell Dest · 목적지</span><span id="toCnt" class="cnt">전체 열림</span></div>
-                <div class="lc-dd" style="--bc:var(--amber)">
-                  <span class="lc-dd-cap"></span>
-                  <select id="selToSys" class="lc-dd-sel"><option value="">목적 성계 전체 (Stanton·Pyro·Nyx)</option><option value="Stanton">Stanton 성계</option><option value="Pyro">Pyro 성계</option><option value="Nyx">Nyx 성계</option></select>
-                  <span class="lc-dd-arr">▼</span>
-                </div>
-                <div class="lc-dd" style="--bc:var(--amber)">
-                  <span class="lc-dd-cap"></span>
-                  <select id="selToTerm" class="lc-dd-sel"><option value="">목적지 터미널 전체</option></select>
-                  <span class="lc-dd-arr">▼</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><span class="elb-cap"></span></div>
-        </section>
 
         <!-- [02] 운용 함선 & [03] 보유 자본 -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -342,6 +404,11 @@
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 mb-3">
+              <div class="seg-bar" style="--bc:#B7AEDC" id="routeClassBar">
+                <button class="seg-btn on" data-rc="all"><span class="sc-c">전체 항로</span></button>
+                <button class="seg-btn" data-rc="in"><span class="sc-c">성계 내</span></button>
+                <button class="seg-btn" data-rc="inter"><span class="sc-c">◇ 성계 간</span></button>
+              </div>
               <div class="seg-bar" style="--bc:var(--ok)" id="fullOnlyBar">
                 <button class="seg-btn on" data-fo="0"><span class="sc-c">전체 루트 표시</span></button>
                 <button class="seg-btn" data-fo="1"><span class="sc-c" id="lblFullOnly">만선·1회완판만</span></button>
@@ -462,11 +529,20 @@
     // 3. 상태 관리
     const ST = {
       shipIdx: 0, manualScu: 0, qtSpeed: 295, tune: 1, loadMode: 'uex', budget: 0,
-      fromSys: '', fromTerm: '', toSys: '', toTerm: '', padFilter: 'ALL',
+      fromSys: '', fromTerm: '', toSys: '', toTerm: '', routeClass: 'all',
+      fromKinds: new Set(['space', 'city', 'ground']), toKinds: new Set(['space', 'city', 'ground']), tradeTids: new Set(),
       sort: 'profit', search: '', fullOnly: false, capMode: 'safe', priceMode: 'last', hideZero: true,
       selRouteKey: '', terminals: new Map(), commodities: new Map(), byComm: new Map(), routes: [],
       cam: { x: 15, y: 10, z: 0.42 }, targetCam: { x: 15, y: 10, z: 0.42 }, userPanned: false, popAnchor: null
     };
+
+    // 위치 유형: UEX 터미널의 id_space_station / id_city / id_outpost 로 구분. pad = 접근(도킹·착륙) 예상 분
+    const KIND = {
+      space: { g: '◈', label: 'Space', ko: '우주 정거장', c: '#9CCBEA', pad: 1.6 },
+      city: { g: '▣', label: 'City', ko: '대도시', c: '#E39D55', pad: 3.0 },
+      ground: { g: '▲', label: 'Ground', ko: '지상 거점', c: '#E8876B', pad: 3.5 }
+    };
+    const ALL_KINDS = ['space', 'city', 'ground'];
 
     const $ = id => document.getElementById(id);
     const fmt = n => Math.round(n).toLocaleString('ko-KR');
@@ -558,7 +634,7 @@
           [rawT, rawC, rawP] = await Promise.all([fetchWithFallback('terminals'), fetchWithFallback('commodities'), fetchWithFallback('commodities_prices_all')]);
           try { sessionStorage.setItem('uex_live_v10', JSON.stringify({ rawT, rawC, rawP })); } catch (_) {}
         }
-        ST.terminals.clear(); ST.commodities.clear(); ST.byComm.clear();
+        ST.terminals.clear(); ST.commodities.clear(); ST.byComm.clear(); ST.tradeTids.clear();
         for (const c of rawC) {
           if (c.is_available === 0) continue;
           const en = String(c.name || '').trim();
@@ -568,8 +644,10 @@
           const sys = normSys(t.star_system_name || t.system_name);
           if (!sys) continue;
           const id = Number(t.id), dispName = normTermName(t);
-          const isOrbital = !!(t.space_station_name || t.city_name || /station|gateway|harbor|point|tressler|seraphim|orbituary|ruin|checkmate|levski|tdd|city/i.test(`${dispName} ${t.type || ''}`));
-          const obj = { id, sys, dispName, rawName: t.name, isOrbital, planet: t.planet_name, moon: t.moon_name, station: t.space_station_name };
+          const looksOrbital = /station|gateway|harbor|point|tressler|seraphim|orbituary|ruin|checkmate|levski|tdd|city/i.test(`${dispName} ${t.type || ''}`);
+          const kind = Number(t.id_space_station) > 0 ? 'space' : Number(t.id_city) > 0 ? 'city' : Number(t.id_outpost) > 0 ? 'ground' : looksOrbital ? 'space' : 'ground';
+          const isOrbital = kind !== 'ground';
+          const obj = { id, sys, dispName, rawName: t.name, kind, isOrbital, planet: t.planet_name, moon: t.moon_name, station: t.space_station_name };
           obj.anchor = resolveAnchor(obj);
           ST.terminals.set(id, obj);
         }
@@ -588,6 +666,7 @@
           const { demand, demandEst } = sellDemand(p);
           if (pb > 0) bkt.buys.push({ tid, pb, pba: pba || pb, stock: sb });
           if (ps > 0) bkt.sells.push({ tid, ps, psa: psa || ps, demand, demandEst });
+          if (pb > 0 || ps > 0) ST.tradeTids.add(tid);
         }
         populateTermDropdowns();
         computeRoutes();
@@ -603,17 +682,54 @@
     }
 
     function populateTermDropdowns() {
-      const list = Array.from(ST.terminals.values()).sort((a, b) => a.sys.localeCompare(b.sys) || a.dispName.localeCompare(b.dispName));
-      const fill = (el, sys, cur, def) => {
-        const arr = list.filter(t => (!sys || t.sys === sys) && (ST.padFilter === 'ALL' || t.isOrbital));
-        el.innerHTML = `<option value="">${def} (${arr.length}곳)</option>` + arr.map(t => `<option value="${t.id}">[${t.sys}] ${t.dispName}${t.rawName !== t.dispName ? ' · ' + t.rawName : ''}</option>`).join('');
+      // 시세가 있는 터미널만 (음식점·상점 등 제외)
+      const list = Array.from(ST.terminals.values())
+        .filter(t => ST.tradeTids.has(t.id))
+        .sort((a, b) => a.sys.localeCompare(b.sys) || a.dispName.localeCompare(b.dispName));
+      const fill = (el, sys, kinds, cur, def) => {
+        const inSys = list.filter(t => !sys || t.sys === sys);
+        const arr = inSys.filter(t => kinds.has(t.kind));
+        el.innerHTML = `<option value="">${def} (${arr.length}곳)</option>` + arr.map(t => `<option value="${t.id}">${KIND[t.kind].g} [${t.sys}] ${t.dispName}${t.rawName !== t.dispName ? ' · ' + t.rawName : ''}</option>`).join('');
         el.value = cur && arr.some(t => String(t.id) === String(cur)) ? cur : '';
+        return { inSys, arr };
       };
-      fill($('selFromTerm'), ST.fromSys, ST.fromTerm, '출발 터미널 전체 (단독 선택 가능)');
-      fill($('selToTerm'), ST.toSys, ST.toTerm, '목적지 터미널 전체');
+      const fromL = fill($('selFromTerm'), ST.fromSys, ST.fromKinds, ST.fromTerm, '출발 터미널 전체');
+      const toL = fill($('selToTerm'), ST.toSys, ST.toKinds, ST.toTerm, '목적지 터미널 전체');
       ST.fromTerm = $('selFromTerm').value; ST.toTerm = $('selToTerm').value;
       $('fromCnt').textContent = ST.fromTerm ? '단일 거점 지정됨' : (ST.fromSys || '3개 성계');
       $('toCnt').textContent = ST.toTerm ? '단일 거점 지정됨' : (ST.toSys || '전체 열림');
+      syncOdUI(fromL, toL);
+    }
+
+    // 출발·목적지 프레임의 버튼 점등 · 리드아웃 · 가운데 항로 구분
+    function syncOdUI(fromL, toL) {
+      document.querySelectorAll('.m-btn[data-side]').forEach(b => b.classList.toggle('on', ST[`${b.dataset.side}Sys`] === b.dataset.sys));
+      document.querySelectorAll('.u1 .seg[data-side]').forEach(b => {
+        const side = b.dataset.side, k = b.dataset.kind;
+        const n = (side === 'from' ? fromL : toL).inSys.filter(t => t.kind === k).length;
+        b.classList.toggle('on', ST[`${side}Kinds`].has(k));
+        b.title = `${KIND[k].ko} ${n}곳`;
+      });
+      const info = (term, L) => {
+        const t = term ? ST.terminals.get(Number(term)) : null;
+        const head = `<span>터미널<b>${fmt(L.arr.length)}</b>곳</span>`;
+        return t ? head + `<span>${KIND[t.kind].g} ${KIND[t.kind].ko}<b>${KIND[t.kind].pad.toFixed(1)} m</b></span>` : head;
+      };
+      $('fromInfo').innerHTML = info(ST.fromTerm, fromL);
+      $('toInfo').innerHTML = info(ST.toTerm, toL);
+
+      const tF = ST.fromTerm ? ST.terminals.get(Number(ST.fromTerm)) : null, tT = ST.toTerm ? ST.terminals.get(Number(ST.toTerm)) : null;
+      const sA = tF ? tF.sys : ST.fromSys, sB = tT ? tT.sys : ST.toSys;
+      let vis;
+      // '>' 모양 자체가 방향을 보여주므로 안쪽에는 항로 구분만 짧게
+      if (sA && sB && sA === sB) {
+        vis = `<div class="od-cls ant" style="color:var(--salmon)">In-System<br>${sA}</div>`;
+      } else if (sA && sB) {
+        vis = `<span class="od-gate ant">◇ Jump</span><div class="od-cls ant" style="color:#B7AEDC">Interstellar<br>${sA} ▸ ${sB}</div>`;
+      } else {
+        vis = `<div class="od-cls ant" style="color:var(--gray-lt)">Any Route<br>성계 미지정</div>`;
+      }
+      $('odLinkVis').innerHTML = vis;
     }
 
     // 5. 교차 수익 · 만선·1회완판 · 단계별 시간 계산
@@ -647,7 +763,7 @@
         for (const b of buys) {
           if (ST.fromTerm && String(b.tid) !== String(ST.fromTerm)) continue;
           const tB = ST.terminals.get(b.tid);
-          if (!tB || (ST.fromSys && tB.sys !== ST.fromSys) || (ST.padFilter === 'ORB' && !tB.isOrbital)) continue;
+          if (!tB || (ST.fromSys && tB.sys !== ST.fromSys) || !ST.fromKinds.has(tB.kind)) continue;
           if (ST.hideZero && b.stock <= 0) continue;
           const buyUnit = (ST.priceMode === 'avg' ? b.pba : b.pb) + feePerScu;
           if (buyUnit <= 0) continue;
@@ -656,7 +772,9 @@
             if (b.tid === s.tid) continue;
             if (ST.toTerm && String(s.tid) !== String(ST.toTerm)) continue;
             const tS = ST.terminals.get(s.tid);
-            if (!tS || (ST.toSys && tS.sys !== ST.toSys) || (ST.padFilter === 'ORB' && !tS.isOrbital)) continue;
+            if (!tS || (ST.toSys && tS.sys !== ST.toSys) || !ST.toKinds.has(tS.kind)) continue;
+            const inter = tB.sys !== tS.sys;
+            if ((ST.routeClass === 'in' && inter) || (ST.routeClass === 'inter' && !inter)) continue;
             if (ST.hideZero && s.demand === 0) continue;
 
             const sellUnit = ST.priceMode === 'avg' ? s.psa : s.ps;
@@ -694,7 +812,7 @@
             const gm = Math.max(12, Math.hypot(tB.anchor.x - tS.anchor.x, tB.anchor.y - tS.anchor.y) * 0.22);
             const qtMin = (gm * 1000 / spd) / 60;
             const jumpMin = tB.sys !== tS.sys ? 4.0 : 0;
-            const padMin = (!tB.isOrbital ? 3.5 : 1.6) + (!tS.isOrbital ? 3.5 : 1.6);
+            const padMin = KIND[tB.kind].pad + KIND[tS.kind].pad;
             const loadMin = ST.loadMode === 'atls' ? loadScu / 180 : ST.loadMode === 'auto' ? loadScu / 420 : loadScu / 280;
             const estMin = Math.max(6, qtMin + jumpMin + padMin + loadMin);
             const cph = (dispProfit / estMin) * 60;
@@ -741,6 +859,8 @@
       $('kpiBestFoot').textContent = best ? `${best.comm.kr} · ${fmt(best.soldScu)} SCU 판매${best.loadScu < best.desired ? ' (한도)' : ''}` : 'aUEC / 1회';
     }
 
+    const kindBdg = t => `<span class="bdg mr-1" style="color:${KIND[t.kind].c};border-color:${KIND[t.kind].c}">${KIND[t.kind].g} ${KIND[t.kind].label}</span>`;
+
     function boxSplit(scu, maxBox) {
       const sizes = [32, 24, 16, 8, 4, 2, 1].filter(s => s <= maxBox);
       let rem = scu, res = [];
@@ -777,8 +897,8 @@
               <div class="mt-1">${badge}</div>
             </div>
             <div class="col-span-4 min-w-0 space-y-1 text-xs">
-              <div class="truncate"><span class="bdg mr-1">${r.tB.isOrbital ? '◈ 정거장' : '▲ 지상'}</span><span class="font-semibold">${r.tB.dispName}</span></div>
-              <div class="truncate text-[#C9CDD6] muted">↳ <span class="bdg mr-1">${r.tS.isOrbital ? '◈ 정거장' : '▲ 지상'}</span><span>${r.tS.dispName}</span></div>
+              <div class="truncate">${kindBdg(r.tB)}<span class="font-semibold">${r.tB.dispName}</span></div>
+              <div class="truncate text-[#C9CDD6] muted">↳ ${kindBdg(r.tS)}<span>${r.tS.dispName}</span></div>
             </div>
             <div class="col-span-2 text-right mono text-xs space-y-0.5">
               <div class="${r.stock < r.targetScu ? 'text-[#E39D55]' : ''} muted">재고 ${fmt(r.stock)}</div>
@@ -786,7 +906,7 @@
             </div>
             <div class="col-span-1 text-right mono text-xs">
               <div>${m}:${s}</div>
-              <div class="text-[10px] text-[#8A90A2] muted">${r.tB.sys !== r.tS.sys ? '점프포함' : r.gm.toFixed(0) + 'Gm'}</div>
+              <div class="text-[10px] text-[#8A90A2] muted">${r.tB.sys !== r.tS.sys ? '<span class="text-[#B7AEDC]">◇ JUMP</span>' : r.gm.toFixed(0) + 'Gm'}</div>
             </div>
             <div class="col-span-2 text-right mono">
               <div class="text-sm font-bold ${sel ? '' : (r.profit >= 0 ? 'text-[#2FBF71]' : 'text-[#E0643B]')}">${r.profit >= 0 ? '+' : ''}${fmt(r.profit)}</div>
@@ -1046,12 +1166,13 @@
       $('selToTerm').onchange = e => { ST.toTerm = e.target.value; ST.selRouteKey = ''; computeRoutes(); fitSelection(); };
 
       $('btnSwap').onclick = () => {
-        [ST.fromSys, ST.toSys] = [ST.toSys, ST.fromSys]; [ST.fromTerm, ST.toTerm] = [ST.toTerm, ST.fromTerm];
+        [ST.fromSys, ST.toSys] = [ST.toSys, ST.fromSys]; [ST.fromTerm, ST.toTerm] = [ST.toTerm, ST.fromTerm]; [ST.fromKinds, ST.toKinds] = [ST.toKinds, ST.fromKinds];
         $('selFromSys').value = ST.fromSys; $('selToSys').value = ST.toSys; ST.selRouteKey = '';
         populateTermDropdowns(); computeRoutes(); fitSelection();
       };
       $('btnResetLoc').onclick = () => {
         ST.fromSys = ''; ST.toSys = ''; ST.fromTerm = ''; ST.toTerm = ''; ST.selRouteKey = '';
+        ST.fromKinds = new Set(ALL_KINDS); ST.toKinds = new Set(ALL_KINDS);
         $('selFromSys').value = ''; $('selToSys').value = ''; populateTermDropdowns(); computeRoutes(); fitSelection();
       };
       $('btnSync').onclick = () => syncUEX(true);
@@ -1063,7 +1184,20 @@
         $(id).querySelectorAll('.seg-btn').forEach(x => x.classList.toggle('on', x === b));
         fn(b.dataset);
       });
-      bindSeg('padFilterBar', d => { ST.padFilter = d.pad; populateTermDropdowns(); computeRoutes(); });
+      // 성계 사이드바 버튼: 켜진 성계를 다시 누르면 전체로
+      document.querySelectorAll('.m-btn[data-side]').forEach(b => b.addEventListener('click', () => {
+        const side = b.dataset.side, sel = $(side === 'from' ? 'selFromSys' : 'selToSys');
+        sel.value = ST[`${side}Sys`] === b.dataset.sys ? '' : b.dataset.sys;
+        sel.dispatchEvent(new Event('change'));
+      }));
+      // 위치 유형 버튼: 여러 개 켤 수 있고, 마지막 하나는 끄지 않음
+      document.querySelectorAll('.u1 .seg[data-side]').forEach(b => b.addEventListener('click', () => {
+        const set = ST[`${b.dataset.side}Kinds`], k = b.dataset.kind;
+        if (set.has(k)) { if (set.size === 1) return; set.delete(k); } else set.add(k);
+        ST.selRouteKey = '';
+        populateTermDropdowns(); computeRoutes();
+      }));
+      bindSeg('routeClassBar', d => { ST.routeClass = d.rc; computeRoutes(); });
       bindSeg('tuneBar', d => { ST.tune = Number(d.tn); computeRoutes(); });
       bindSeg('loadBar', d => { ST.loadMode = d.ld; computeRoutes(); });
       bindSeg('budgetBar', d => { ST.budget = Number(d.b); $('inpBudget').value = ST.budget || ''; computeRoutes(); });
@@ -1138,6 +1272,7 @@
       $('popSetTo').onclick = () => pickAnchor(false);
       $('popClear').onclick = () => { $('nodePop').classList.add('hidden'); $('btnResetLoc').click(); };
       window.addEventListener('resize', () => drawMap());
+      populateTermDropdowns();
     }
 
     init();
