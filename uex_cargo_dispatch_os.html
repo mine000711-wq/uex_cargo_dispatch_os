@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;500&family=Black+Han+Sans&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <style>
     @font-face {
       font-family: 'S-CoreDream';
@@ -29,124 +29,218 @@
       src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-7ExtraBold.woff') format('woff');
       font-weight: 700; font-display: swap;
     }
+
+    /* ── LCARS 팔레트: 회색 프레임이 주도하고 주황·하늘색은 포인트로만 ── */
     :root {
-      --bg: #070A0F; --in: #0F141D; --sub: #151C28; --line: #222E42;
-      --terra: #D9633B; --cyan: #4AA8D8; --amber: #D89A52; --slate: #5E7288; --ok: #46B886;
+      --bg: #000000; --panel: #08090C; --field: #14161C; --field2: #1B1E26; --line: #2A2E38;
+      --gray: #5C6272; --gray-lt: #8A90A2; --gray-dk: #363A46;
+      --orange: #E0643B; --salmon: #E8876B; --amber: #E39D55; --sky: #9CCBEA; --blue: #4BA3E0;
+      --ok: #2FBF71; --red: #B83E28; --text: #E6E9EF; --muted: #8A90A2;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: #E8EEF5; font-family: 'S-CoreDream', sans-serif; overflow-x: hidden; }
-    .f-hd { font-family: 'Antonio', 'Black Han Sans', sans-serif; font-weight: 400; letter-spacing: 0.03em; paint-order: stroke fill; -webkit-text-stroke: 0.5px #0F141D; line-height: 1.1; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: 'S-CoreDream', sans-serif; overflow-x: hidden; }
+    .f-hd { font-family: 'Antonio', 'S-CoreDream', sans-serif; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.05; }
     .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
-    .sc-l, .sc-c, .sc-r { display: inline-block; transform: scaleX(0.75); white-space: nowrap; font-weight: 600; line-height: 1.15; }
+    .sc-l, .sc-c, .sc-r { display: inline-block; transform: scaleX(0.8); white-space: nowrap; font-weight: 600; line-height: 1.15; }
     .sc-l { transform-origin: left center; } .sc-c { transform-origin: center center; } .sc-r { transform-origin: right center; }
 
-    /* 사용자 일러스트 도면 정밀 구현: 동심원 C-브래킷 LCARS 섹션 프레임 */
-    .lcars-sec { background: var(--c); padding: 9px 0 3px 26px; border-radius: 18px 0 0 18px; }
-    .lcars-sec-in { background: var(--in); border-radius: 10px 0 0 10px; padding: 14px 16px; }
-    .sec-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; min-height: 28px; gap: 8px; flex-wrap: wrap; }
-    .sec-tw { display: flex; align-items: center; gap: 8px; }
-    .sec-dcap { width: 10px; height: 20px; border-radius: 10px 0 0 10px; background: var(--c); flex-shrink: 0; }
+    /* ── 상단 헤더 바 ── */
+    .hdr { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 10px; }
+    .hdr-cap { height: 40px; width: 92px; background: var(--orange); border-radius: 20px 0 0 20px; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 10px 3px; color: #000; font: 600 15px/1 'Antonio', sans-serif; letter-spacing: .08em; }
+    .hdr-bar { height: 14px; background: var(--gray); }
+    .hdr-bar.short { flex: 0 0 36px; }
+    .hdr-bar.grow { flex: 1 1 40px; min-width: 24px; }
+    .hdr-title { margin: 0; padding: 0 6px; font: 500 34px/1 'Antonio', sans-serif; letter-spacing: .06em; color: var(--orange); white-space: nowrap; }
+    .hdr-ctrl { display: flex; align-items: center; gap: 5px; }
+    .hdr-end { width: 36px; height: 14px; background: var(--sky); border-radius: 0 7px 7px 0; }
 
-    /* 3단 LCARS 드롭다운 래퍼 (40px) */
-    .lc-dd { display: flex; align-items: stretch; height: 40px; gap: 3px; width: 100%; }
-    .lc-dd-cap { width: 14px; border-radius: 20px 0 0 20px; background: var(--bc, var(--terra)); flex-shrink: 0; }
-    .lc-dd-sel { flex: 1; min-width: 0; background: var(--sub); border: 1px solid var(--line); color: #F1F5F9; padding: 0 10px; font-family: 'S-CoreDream', sans-serif; font-weight: 600; font-size: 13px; appearance: none; outline: none; cursor: pointer; }
-    .lc-dd-sel:focus { border-color: var(--bc, var(--terra)); }
-    .lc-dd-arr { width: 34px; border-radius: 0 20px 20px 0; background: var(--bc, var(--terra)); color: #070A0F; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; pointer-events: none; flex-shrink: 0; }
+    /* 그룹 라벨 (▮▮▮ DASHBOARD 스타일) */
+    .grp-lbl { display: flex; align-items: center; gap: 3px; margin: 4px 0 6px 2px; font: 500 13px/1 'Antonio', sans-serif; letter-spacing: .28em; color: var(--gray-lt); text-transform: uppercase; }
+    .grp-lbl i { width: 3px; height: 12px; background: var(--gray); display: inline-block; }
+    .grp-lbl i:last-of-type { margin-right: 8px; }
 
-    /* LCARS 스플릿 & 세그먼트 캡슐 버튼 (32px) */
-    .sp-btn { display: inline-flex; align-items: stretch; height: 32px; gap: 3px; cursor: pointer; user-select: none; border: none; background: transparent; padding: 0; }
-    .sp-btn .l { background: var(--bc, var(--slate)); color: #070A0F; border-radius: 16px 0 0 16px; padding: 0 9px; display: flex; align-items: center; font-weight: 700; font-size: 12px; }
-    .sp-btn .r { background: var(--sub); color: #E2E8F0; border: 1px solid var(--line); border-radius: 0 16px 16px 0; padding: 0 12px; display: flex; align-items: center; font-size: 13px; transition: background .15s; }
-    .sp-btn:hover .r { background: #1D2636; border-color: var(--bc, var(--slate)); }
+    /* ── KPI 카드 ── */
+    .kpi { display: grid; grid-template-columns: minmax(0, 1fr) 30px; grid-template-rows: 1fr auto; background: var(--field2); border-radius: 4px; overflow: hidden; min-height: 86px; }
+    .kpi-main { padding: 8px 10px 6px; min-width: 0; }
+    .kpi-l { font: 500 11px/1.2 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--gray-lt); }
+    .kpi-v { font: 500 30px/1.1 'Antonio', sans-serif; letter-spacing: .02em; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-side { grid-row: 1 / 3; grid-column: 2; background: var(--gray-dk); }
+    .kpi-foot { grid-column: 1; background: var(--gray-dk); padding: 3px 10px; font: 500 11px/1.3 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #C9CDD6; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi.hot { background: var(--orange); color: #000; }
+    .kpi.hot .kpi-l { color: #3A1206; }
+    .kpi.hot .kpi-side { background: #B54A27; }
+    .kpi.hot .kpi-foot { background: #B54A27; color: #1E0802; }
 
-    .seg-bar { display: inline-flex; height: 32px; gap: 2px; background: #070A0F; border-radius: 16px; overflow: hidden; }
-    .seg-btn { height: 32px; padding: 0 11px; background: var(--sub); color: #94A3B8; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; transition: .12s; }
-    .seg-btn:first-child { border-radius: 16px 0 0 16px; padding-left: 13px; }
-    .seg-btn:last-child { border-radius: 0 16px 16px 0; padding-right: 13px; }
-    .seg-btn.on { background: var(--bc, var(--cyan)); color: #070A0F; font-weight: 700; }
+    /* ── LCARS 엘보 프레임: 사이드바 + 상단 바 + 하단 바, 안쪽 오목 모서리 ── */
+    .elb { --sw: 64px; --th: 18px; --bh: 10px; --r: 30px; --ir: 16px; --f: var(--gray); --a: var(--orange);
+      display: grid; grid-template-columns: var(--sw) minmax(0, 1fr); grid-template-rows: var(--th) 1fr var(--bh); }
+    .elb.narrow { --sw: 44px; --r: 24px; }
+    .elb-side { grid-column: 1; grid-row: 1 / 4; display: flex; flex-direction: column; gap: 3px; }
+    .elb-seg { background: var(--f); display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 7px 4px; color: #000; font: 600 11px/1 'Antonio', sans-serif; letter-spacing: .06em; overflow: hidden; }
+    .elb-seg.s1 { flex: 1 1 auto; min-height: 44px; border-top-left-radius: var(--r); }
+    .elb-seg.s2 { flex: 0 0 auto; min-height: 34px; background: var(--a); }
+    .elb-seg.s3 { flex: 0 0 34px; border-bottom-left-radius: var(--r); }
+    .elb-top, .elb-bot { grid-column: 2; display: flex; gap: 4px; min-width: 0; }
+    .elb-top { grid-row: 1; align-items: stretch; }
+    .elb-bot { grid-row: 3; }
+    .elb-bar { background: var(--f); }
+    .elb-bar.short { flex: 0 0 18px; }
+    .elb-bar.grow { flex: 1 1 auto; min-width: 12px; }
+    .elb-bar.acc { background: var(--a); flex: 0 0 22%; }
+    .elb-cap { flex: 0 0 26px; background: var(--a); border-radius: 0 9px 9px 0; }
+    .elb-bot .elb-cap { border-radius: 0 5px 5px 0; }
+    .elb-title { position: relative; z-index: 1; margin: 0; padding: 0 8px; display: flex; align-items: center; gap: 8px; font: 500 20px/var(--th) 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--a); white-space: nowrap; }
+    .elb-body { grid-column: 2; grid-row: 2; position: relative; background: var(--bg); padding: 14px 2px 14px calc(var(--ir) + 2px); min-width: 0; }
+    .elb-body::before, .elb-body::after { content: ''; position: absolute; left: 0; width: var(--ir); height: var(--ir); pointer-events: none; }
+    .elb-body::before { top: 0; background: radial-gradient(circle at 100% 100%, transparent calc(var(--ir) - 0.5px), var(--f) var(--ir)); }
+    .elb-body::after { bottom: 0; background: radial-gradient(circle at 100% 0, transparent calc(var(--ir) - 0.5px), var(--f) var(--ir)); }
 
-    .lc-inp { height: 40px; background: var(--sub); border: 1px solid var(--line); color: #F8FAFC; padding: 0 12px; border-radius: 8px; outline: none; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+    /* 라벨 블록: 색 사각형 안 우측 정렬 텍스트 */
+    .tag { display: inline-flex; align-items: center; justify-content: flex-end; height: 22px; min-width: 150px; padding: 0 9px; background: var(--a); color: #000; font: 600 12px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    .tag-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tag-row .cnt { font: 500 12px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; color: var(--gray-lt); }
+
+    /* 3단 LCARS 드롭다운 */
+    .lc-dd { display: flex; align-items: stretch; height: 38px; gap: 3px; width: 100%; }
+    .lc-dd-cap { width: 12px; border-radius: 19px 0 0 19px; background: var(--bc, var(--gray)); flex-shrink: 0; }
+    .lc-dd-sel { flex: 1; min-width: 0; background: var(--field); border: 1px solid var(--line); color: #F1F3F7; padding: 0 10px; font-family: 'S-CoreDream', sans-serif; font-weight: 600; font-size: 13px; appearance: none; outline: none; cursor: pointer; }
+    .lc-dd-sel:focus { border-color: var(--bc, var(--gray)); }
+    .lc-dd-sel optgroup, .lc-dd-sel option { background: #111318; }
+    .lc-dd-arr { width: 30px; border-radius: 0 19px 19px 0; background: var(--bc, var(--gray)); color: #000; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; pointer-events: none; flex-shrink: 0; }
+
+    /* LCARS 캡슐 버튼: 좌측 둥근 아이콘 캡 + 평평한 라벨 블록 */
+    .sp-btn { display: inline-flex; align-items: stretch; height: 30px; gap: 3px; cursor: pointer; user-select: none; border: none; background: transparent; padding: 0; color: #000; }
+    .sp-btn .l { background: var(--bc, var(--gray)); border-radius: 15px 0 0 15px; padding: 0 8px 0 11px; display: flex; align-items: center; font-weight: 700; font-size: 13px; }
+    .sp-btn .r { background: var(--bc, var(--gray)); padding: 0 12px; display: flex; align-items: center; justify-content: flex-end; min-width: 64px; font-size: 13px; border-radius: 0 3px 3px 0; }
+    .sp-btn:hover .l, .sp-btn:hover .r { filter: brightness(1.15); }
+    .sp-btn:active .l, .sp-btn:active .r { filter: brightness(0.9); }
+
+    /* 탭형 세그먼트 */
+    .seg-bar { display: inline-flex; height: 30px; gap: 3px; }
+    .seg-btn { height: 30px; padding: 0 11px; background: var(--gray-dk); color: #C9CDD6; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; transition: background .12s, color .12s; }
+    .seg-btn:hover { background: #454A58; }
+    .seg-btn:first-child { border-radius: 15px 0 0 15px; padding-left: 14px; }
+    .seg-btn:last-child { border-radius: 0 15px 15px 0; padding-right: 14px; }
+    .seg-btn:only-child { border-radius: 15px; }
+    .seg-btn.on { background: var(--bc, var(--sky)); color: #000; font-weight: 700; }
+
+    .lc-inp { height: 38px; background: var(--field); border: 1px solid var(--line); color: #F8FAFC; padding: 0 12px; border-radius: 3px; outline: none; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
     .lc-inp:focus { border-color: var(--amber); }
+    .lc-inp::placeholder { color: #626878; }
 
-    /* 루트 리스트 행 */
-    .rt-row { border-bottom: 1px solid #172030; cursor: pointer; transition: background .12s; }
-    .rt-row:hover { background: #141C29; }
-    .rt-row.sel { background: var(--terra); color: #070A0F; }
-    .rt-row.sel .muted { color: #240D05 !important; }
-    .rt-row.sel .bdg { background: #070A0F !important; color: var(--terra) !important; border-color: #070A0F !important; }
-    .bdg { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 10px; font-size: 11px; border: 1px solid #2A384E; background: #111825; color: #94A3B8; }
+    /* 내부 서브 패널 */
+    .pnl { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 10px 12px 12px; }
 
-    /* 스타맵 격자 */
-    .map-box { position: relative; height: 540px; background-color: #080C12; background-image: linear-gradient(#111927 1px, transparent 1px), linear-gradient(90deg, #111927 1px, transparent 1px); background-size: 24px 24px; border: 1px solid #1E293B; border-radius: 8px; overflow: hidden; touch-action: none; }
+    /* 루트 테이블 */
+    .th-row { font: 500 12px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--gray-lt); border-top: 1px solid var(--line); border-bottom: 2px solid var(--gray-dk); }
+    .rt-row { border-bottom: 1px solid #16181F; cursor: pointer; transition: background .12s; }
+    .rt-row:hover { background: #111318; }
+    .rt-row.sel { background: var(--orange); color: #000; }
+    .rt-row.sel .muted { color: #3A1206 !important; }
+    .rt-row.sel .bdg { background: #000 !important; color: var(--orange) !important; border-color: #000 !important; }
+    .bdg { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 3px; font-size: 11px; border: 1px solid var(--gray-dk); background: #0E1015; color: var(--gray-lt); }
+
+    /* 스타맵 */
+    .map-box { position: relative; height: 560px; background-color: #030405; background-image: linear-gradient(#11141A 1px, transparent 1px), linear-gradient(90deg, #11141A 1px, transparent 1px); background-size: 28px 28px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; touch-action: none; }
+    .lgd { display: inline-flex; align-items: center; gap: 5px; font: 500 12px/1 'Antonio', sans-serif; letter-spacing: .1em; color: var(--gray-lt); text-transform: uppercase; }
+    .lgd i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
     @keyframes dash { to { stroke-dashoffset: -28; } }
     .qt-anim { stroke-dasharray: 8 6; animation: dash 0.9s linear infinite; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: #263348; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb { background: var(--gray-dk); border-radius: 3px; }
+
+    @media (max-width: 640px) {
+      .elb, .elb.narrow { --sw: 30px; --r: 18px; --ir: 12px; }
+      .elb-seg { font-size: 0; padding: 0; }
+      .elb-title { font-size: 18px; }
+      .hdr-cap { width: 56px; }
+      .hdr-title { font-size: 24px; }
+      .hdr-bar.short { display: none; }
+      .tag { min-width: 0; }
+    }
   </style>
 </head>
-<body class="p-2.5 sm:p-4">
+<body class="p-3 sm:p-5">
   <div class="max-w-[1660px] mx-auto">
-    <!-- 상단 LCARS 바코드 헤더 -->
-    <header class="flex flex-wrap items-center justify-between gap-3 mb-3 px-1">
-      <div class="flex items-center gap-2.5">
-        <div class="flex gap-1 h-6 items-center" aria-hidden="true">
-          <span class="w-2 h-full bg-[#D9633B] rounded-l-sm"></span>
-          <span class="w-1 h-full bg-[#D89A52]"></span>
-          <span class="w-3 h-full bg-[#4AA8D8]"></span>
-          <span class="w-1 h-full bg-[#5E7288]"></span>
-        </div>
-        <h1 class="f-hd text-2xl sm:text-[26px] tracking-wider text-[#F1F5F9]">UEX // CARGO DISPATCH OS</h1>
-        <span id="syncBdg" class="bdg mono text-xs !border-[#4AA8D8] !text-[#4AA8D8]">UEX 2.0 연결 대기</span>
+    <!-- 상단 LCARS 헤더 -->
+    <header class="hdr">
+      <div class="hdr-cap">UEX</div>
+      <div class="hdr-bar short" aria-hidden="true"></div>
+      <h1 class="hdr-title">Cargo Dispatch OS</h1>
+      <div class="hdr-bar grow" aria-hidden="true"></div>
+      <div class="hdr-ctrl">
+        <span id="syncBdg" class="bdg mono text-xs !h-[30px] !px-3" style="color:#9CCBEA">UEX 2.0 연결 대기</span>
+        <button id="btnSync" class="sp-btn" style="--bc:var(--sky)">
+          <span class="l">⟳</span><span class="r"><span class="sc-r">동기화</span></span>
+        </button>
       </div>
-      <button id="btnSync" class="sp-btn" style="--bc:var(--cyan)">
-        <span class="l">⟳</span><span class="r"><span class="sc-c">동기화</span></span>
-      </button>
+      <div class="hdr-end" aria-hidden="true"></div>
     </header>
 
-    <!-- 메인 2단 그리드: 좌측 7컬럼 워크플로우 / 우측 5컬럼 상시 STAR MAP -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-      <div class="lg:col-span-7 flex flex-col gap-[10px]">
+    <!-- KPI 스트립 -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-4">
+      <div class="kpi">
+        <div class="kpi-main"><div class="kpi-l">Terminals · 터미널</div><div id="kpiTerm" class="kpi-v">—</div></div>
+        <div class="kpi-side"></div>
+        <div class="kpi-foot">UEX 2.0 Live</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-main"><div class="kpi-l">Routes · 매칭 루트</div><div id="kpiRoutes" class="kpi-v">—</div></div>
+        <div class="kpi-side"></div>
+        <div id="kpiRoutesFoot" class="kpi-foot">조건 일치</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-main"><div class="kpi-l">Target · 목표 적재</div><div id="kpiTarget" class="kpi-v">—</div></div>
+        <div class="kpi-side"></div>
+        <div id="kpiTargetFoot" class="kpi-foot">SCU</div>
+      </div>
+      <div class="kpi hot">
+        <div class="kpi-main"><div class="kpi-l">Best Run · 최고 순수익</div><div id="kpiBest" class="kpi-v">—</div></div>
+        <div class="kpi-side"></div>
+        <div id="kpiBestFoot" class="kpi-foot">aUEC / 1회</div>
+      </div>
+    </div>
 
-        <!-- [1] 출발지 · 목적지 터미널 지정 (테라코타 오렌지 #D9633B) -->
-        <section class="lcars-sec" style="--c:#D9633B">
-          <div class="lcars-sec-in">
-            <div class="sec-hd">
-              <div class="sec-tw">
-                <span class="sec-dcap"></span>
-                <h2 class="f-hd text-[19px] text-[#F8FAFC]">출발지 · 목적지 터미널 지정</h2>
+    <!-- 메인 2단 그리드: 좌측 7컬럼 워크플로우 / 우측 5컬럼 상시 STAR MAP -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="lg:col-span-7 flex flex-col gap-3">
+        <div class="grp-lbl"><i></i><i></i><i></i>Route Planner</div>
+
+        <!-- [01] 출발지 · 목적지 터미널 지정 -->
+        <section class="elb" style="--a:var(--orange)">
+          <div class="elb-side"><div class="elb-seg s1">01</div><div class="elb-seg s2">LOC</div><div class="elb-seg s3"></div></div>
+          <div class="elb-top"><span class="elb-bar short"></span><h2 class="elb-title">출발지 · 목적지 터미널</h2><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
+          <div class="elb-body">
+            <div class="flex flex-wrap items-center justify-end gap-2 mb-3">
+              <div class="seg-bar" style="--bc:var(--orange)" id="padFilterBar">
+                <button class="seg-btn on" data-pad="ALL"><span class="sc-c">전체 거점</span></button>
+                <button class="seg-btn" data-pad="ORB"><span class="sc-c">정거장·대도시만</span></button>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <div class="seg-bar" style="--bc:#D9633B" id="padFilterBar">
-                  <button class="seg-btn on" data-pad="ALL"><span class="sc-c">전체 거점</span></button>
-                  <button class="seg-btn" data-pad="ORB"><span class="sc-c">정거장·대도시만</span></button>
-                </div>
-                <button id="btnSwap" class="sp-btn" style="--bc:#D9633B"><span class="l">⇄</span><span class="r"><span class="sc-c">교차</span></span></button>
-                <button id="btnResetLoc" class="sp-btn" style="--bc:#5E7288"><span class="l">↺</span><span class="r"><span class="sc-c">초기화</span></span></button>
-              </div>
+              <button id="btnSwap" class="sp-btn" style="--bc:var(--salmon)"><span class="l">⇄</span><span class="r"><span class="sc-r">교차</span></span></button>
+              <button id="btnResetLoc" class="sp-btn" style="--bc:var(--gray-lt)"><span class="l">↺</span><span class="r"><span class="sc-r">초기화</span></span></button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-2">
-                <div class="text-xs text-[#D9633B] flex justify-between"><span class="sc-l">출발 (BUY ORIGIN)</span><span id="fromCnt" class="mono text-[#94A3B8]">3개 성계</span></div>
-                <div class="lc-dd" style="--bc:#D9633B">
+                <div class="tag-row"><span class="tag" style="--a:var(--orange)">Buy Origin · 출발</span><span id="fromCnt" class="cnt">3개 성계</span></div>
+                <div class="lc-dd" style="--bc:var(--orange)">
                   <span class="lc-dd-cap"></span>
                   <select id="selFromSys" class="lc-dd-sel"><option value="">출발 성계 전체 (Stanton·Pyro·Nyx)</option><option value="Stanton">Stanton 성계</option><option value="Pyro">Pyro 성계</option><option value="Nyx">Nyx 성계</option></select>
                   <span class="lc-dd-arr">▼</span>
                 </div>
-                <div class="lc-dd" style="--bc:#D9633B">
+                <div class="lc-dd" style="--bc:var(--orange)">
                   <span class="lc-dd-cap"></span>
                   <select id="selFromTerm" class="lc-dd-sel"><option value="">출발 터미널 전체 (단독 선택 가능)</option></select>
                   <span class="lc-dd-arr">▼</span>
                 </div>
               </div>
               <div class="space-y-2">
-                <div class="text-xs text-[#D89A52] flex justify-between"><span class="sc-l">목적지 (SELL DESTINATION)</span><span id="toCnt" class="mono text-[#94A3B8]">전체 열림</span></div>
-                <div class="lc-dd" style="--bc:#D89A52">
+                <div class="tag-row"><span class="tag" style="--a:var(--amber)">Sell Dest · 목적지</span><span id="toCnt" class="cnt">전체 열림</span></div>
+                <div class="lc-dd" style="--bc:var(--amber)">
                   <span class="lc-dd-cap"></span>
                   <select id="selToSys" class="lc-dd-sel"><option value="">목적 성계 전체 (Stanton·Pyro·Nyx)</option><option value="Stanton">Stanton 성계</option><option value="Pyro">Pyro 성계</option><option value="Nyx">Nyx 성계</option></select>
                   <span class="lc-dd-arr">▼</span>
                 </div>
-                <div class="lc-dd" style="--bc:#D89A52">
+                <div class="lc-dd" style="--bc:var(--amber)">
                   <span class="lc-dd-cap"></span>
                   <select id="selToTerm" class="lc-dd-sel"><option value="">목적지 터미널 전체</option></select>
                   <span class="lc-dd-arr">▼</span>
@@ -154,50 +248,48 @@
               </div>
             </div>
           </div>
+          <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><span class="elb-cap"></span></div>
         </section>
 
-        <!-- [2] 운용 함선 (#4AA8D8) & 보유 자본 (#D89A52) 2분할 C-브래킷 -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-[10px]">
-          <section class="lcars-sec" style="--c:#4AA8D8">
-            <div class="lcars-sec-in">
-              <div class="sec-hd">
-                <div class="sec-tw">
-                  <span class="sec-dcap"></span>
-                  <h2 class="f-hd text-[19px] text-[#F8FAFC]">운용 함선</h2>
-                </div>
-                <button id="btnGear" class="sp-btn" style="--bc:#4AA8D8"><span class="l">⚙</span><span class="r"><span class="sc-c">퀀텀·선적 설정 ▾</span></span></button>
-              </div>
+        <!-- [02] 운용 함선 & [03] 보유 자본 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <section class="elb narrow" style="--a:var(--sky)">
+            <div class="elb-side"><div class="elb-seg s1">02</div><div class="elb-seg s2">SHP</div><div class="elb-seg s3"></div></div>
+            <div class="elb-top"><span class="elb-bar short"></span><h2 class="elb-title">운용 함선</h2><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
+            <div class="elb-body">
               <div class="space-y-2.5">
-                <div class="lc-dd" style="--bc:#4AA8D8">
+                <div class="lc-dd" style="--bc:var(--sky)">
                   <span class="lc-dd-cap"></span>
                   <select id="selShip" class="lc-dd-sel"></select>
                   <span class="lc-dd-arr">▼</span>
                 </div>
-                <div class="flex items-center justify-between gap-2 pt-0.5">
-                  <div>
-                    <div id="kpiScu" class="mono text-2xl font-bold text-[#4AA8D8]">2,204 SCU</div>
-                    <div id="kpiBox" class="text-xs text-[#94A3B8]">최대 32SCU 컨테이너 · S3 퀀텀</div>
+                <div class="flex items-end justify-between gap-2">
+                  <div class="min-w-0">
+                    <div id="kpiScu" class="f-hd text-[30px] text-[#9CCBEA]">2,204 SCU</div>
+                    <div id="kpiBox" class="text-xs text-[#8A90A2] truncate">최대 32SCU 컨테이너 · S3 퀀텀</div>
                   </div>
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-xs text-[#94A3B8]"><span class="sc-r">목표 SCU</span></span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="kpi-l">Target</span>
                     <input id="inpScu" type="number" min="1" max="9999" placeholder="수동" class="lc-inp w-24 text-right !h-9" />
                   </div>
                 </div>
+                <button id="btnGear" class="sp-btn" style="--bc:var(--gray)"><span class="l">⚙</span><span class="r"><span class="sc-r">퀀텀·선적 설정 ▾</span></span></button>
               </div>
               <!-- 접이식 퀀텀·선적 설정 서랍 -->
-              <div id="gearDrawer" class="hidden mt-3 pt-3 border-t border-[#1E293B] space-y-2.5">
-                <div class="lc-dd !h-9" style="--bc:#4AA8D8">
+              <div id="gearDrawer" class="hidden mt-3 pnl space-y-2.5">
+                <div class="kpi-l !text-[#9CCBEA]">Quantum · Loading</div>
+                <div class="lc-dd !h-9" style="--bc:var(--sky)">
                   <span class="lc-dd-cap"></span>
                   <select id="selQt" class="lc-dd-sel !text-xs"></select>
                   <span class="lc-dd-arr">▼</span>
                 </div>
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="seg-bar !h-7" style="--bc:#4AA8D8" id="tuneBar">
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="seg-bar !h-7" style="--bc:var(--sky)" id="tuneBar">
                     <button class="seg-btn !h-7 !text-xs on" data-tn="1"><span class="sc-c">튜닝 0%</span></button>
                     <button class="seg-btn !h-7 !text-xs" data-tn="1.1"><span class="sc-c">+10%</span></button>
                     <button class="seg-btn !h-7 !text-xs" data-tn="1.2"><span class="sc-c">+20%</span></button>
                   </div>
-                  <div class="seg-bar !h-7" style="--bc:#4AA8D8" id="loadBar">
+                  <div class="seg-bar !h-7" style="--bc:var(--sky)" id="loadBar">
                     <button class="seg-btn !h-7 !text-xs on" data-ld="uex"><span class="sc-c">수수료 미차감(UEX)</span></button>
                     <button class="seg-btn !h-7 !text-xs" data-ld="auto"><span class="sc-c">자동선적(50)</span></button>
                     <button class="seg-btn !h-7 !text-xs" data-ld="atls"><span class="sc-c">수동 ATLS</span></button>
@@ -205,23 +297,20 @@
                 </div>
               </div>
             </div>
+            <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
           </section>
 
-          <section class="lcars-sec" style="--c:#D89A52">
-            <div class="lcars-sec-in h-full flex flex-col justify-between">
-              <div class="sec-hd">
-                <div class="sec-tw">
-                  <span class="sec-dcap"></span>
-                  <h2 class="f-hd text-[19px] text-[#F8FAFC]">보유 자본</h2>
-                </div>
-                <span class="mono text-xs text-[#D89A52]">AVAILABLE BUDGET</span>
-              </div>
+          <section class="elb narrow" style="--a:var(--amber)">
+            <div class="elb-side"><div class="elb-seg s1">03</div><div class="elb-seg s2">FND</div><div class="elb-seg s3"></div></div>
+            <div class="elb-top"><span class="elb-bar short"></span><h2 class="elb-title">보유 자본</h2><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
+            <div class="elb-body">
               <div class="space-y-2.5">
+                <div class="kpi-l">Available Budget</div>
                 <div class="flex items-center gap-2">
-                  <input id="inpBudget" type="number" min="0" step="50000" placeholder="무제한 (함선 최대 적재)" class="lc-inp flex-1" />
-                  <span class="bdg mono !h-10 !px-3 text-xs !text-[#D89A52] !border-[#D89A52]">aUEC</span>
+                  <input id="inpBudget" type="number" min="0" step="50000" placeholder="무제한 (함선 최대 적재)" class="lc-inp flex-1 min-w-0" />
+                  <span class="tag !min-w-0 !h-[38px]" style="--a:var(--amber)">aUEC</span>
                 </div>
-                <div class="seg-bar w-full flex" style="--bc:#D89A52" id="budgetBar">
+                <div class="seg-bar w-full flex" style="--bc:var(--amber)" id="budgetBar">
                   <button class="seg-btn flex-1" data-b="500000"><span class="sc-c">50만</span></button>
                   <button class="seg-btn flex-1" data-b="2000000"><span class="sc-c">200만</span></button>
                   <button class="seg-btn flex-1" data-b="10000000"><span class="sc-c">1,000만</span></button>
@@ -229,90 +318,93 @@
                 </div>
               </div>
             </div>
+            <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
           </section>
         </div>
 
-        <!-- [3] 조건 매칭 무역 루트 (슬레이트 블루 #5E7288) -->
-        <section class="lcars-sec" style="--c:#5E7288">
-          <div class="lcars-sec-in">
-            <div class="sec-hd">
-              <div class="sec-tw">
-                <span class="sec-dcap"></span>
-                <h2 class="f-hd text-[19px] text-[#F8FAFC]">조건 매칭 무역 루트</h2>
-                <span id="rtCount" class="bdg mono !text-[#4AA8D8] !border-[#4AA8D8]">0건</span>
-              </div>
-              <div class="seg-bar" style="--bc:#D9633B" id="sortBar">
+        <!-- [04] 조건 매칭 무역 루트 -->
+        <section class="elb" style="--a:var(--orange)">
+          <div class="elb-side"><div class="elb-seg s1">04</div><div class="elb-seg s2">RTE</div><div class="elb-seg s3"></div></div>
+          <div class="elb-top"><span class="elb-bar short"></span><h2 class="elb-title">조건 매칭 무역 루트 <span id="rtCount" class="bdg mono !text-[#9CCBEA] !border-[#363A46]">0건</span></h2><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
+          <div class="elb-body">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <input id="inpSearch" type="text" placeholder="화물·터미널 한/영 검색 (헬륨, 꽃가루, Levski...)" class="lc-inp !h-[30px] flex-1 min-w-[200px] !text-xs" />
+              <div class="seg-bar" style="--bc:var(--orange)" id="sortBar">
                 <button class="seg-btn on" data-s="profit"><span class="sc-c">총수익순</span></button>
                 <button class="seg-btn" data-s="cph"><span class="sc-c">시간당순</span></button>
                 <button class="seg-btn" data-s="margin"><span class="sc-c">단가차익순</span></button>
                 <button class="seg-btn" data-s="roi"><span class="sc-c">ROI순</span></button>
               </div>
             </div>
-
-            <!-- 검색 + 만선·1회완판 및 시세 계산 토글 -->
             <div class="flex flex-wrap items-center gap-2 mb-3">
-              <input id="inpSearch" type="text" placeholder="화물·터미널 한/영 검색 (헬륨, 꽃가루, Levski...)" class="lc-inp !h-8 flex-1 min-w-[200px] !text-xs" />
-              <div class="seg-bar" style="--bc:#46B886" id="fullOnlyBar">
+              <div class="seg-bar" style="--bc:var(--ok)" id="fullOnlyBar">
                 <button class="seg-btn on" data-fo="0"><span class="sc-c">전체 루트 표시</span></button>
                 <button class="seg-btn" data-fo="1"><span class="sc-c" id="lblFullOnly">만선·1회완판만</span></button>
               </div>
-              <div class="seg-bar" style="--bc:#D89A52" id="capModeBar">
+              <div class="seg-bar" style="--bc:var(--amber)" id="capModeBar">
                 <button class="seg-btn on" data-cm="safe"><span class="sc-c">1회완판 안전캡</span></button>
                 <button class="seg-btn" data-cm="force"><span class="sc-c">만선강행(잔류계산)</span></button>
                 <button class="seg-btn" data-cm="uex"><span class="sc-c">함선최대(UEX기본)</span></button>
               </div>
-              <div class="seg-bar" style="--bc:#4AA8D8" id="priceBar">
+              <div class="seg-bar" style="--bc:var(--sky)" id="priceBar">
                 <button class="seg-btn on" data-pr="last"><span class="sc-c">최신가(Last)</span></button>
                 <button class="seg-btn" data-pr="avg"><span class="sc-c">평균가(Avg)</span></button>
               </div>
-              <div class="seg-bar" style="--bc:#5E7288" id="zeroBar">
+              <div class="seg-bar" style="--bc:var(--gray-lt)" id="zeroBar">
                 <button class="seg-btn on" data-zr="1"><span class="sc-c">품절(0 SCU) 제외</span></button>
                 <button class="seg-btn" data-zr="0"><span class="sc-c">품절 포함</span></button>
               </div>
             </div>
 
             <!-- 테이블 헤더 -->
-            <div class="grid grid-cols-12 gap-2 px-2.5 py-2 text-xs text-[#94A3B8] border-y border-[#1E293B]">
-              <div class="col-span-3"><span class="sc-l">화물명 (KR / EN)</span></div>
-              <div class="col-span-4"><span class="sc-l">출발 터미널 ↳ 목적지 터미널</span></div>
-              <div class="col-span-2 text-right"><span class="sc-r">구매재고 / 판매수요</span></div>
-              <div class="col-span-1 text-right"><span class="sc-r">시간</span></div>
-              <div class="col-span-2 text-right"><span class="sc-r">1회 순수익</span></div>
+            <div class="th-row grid grid-cols-12 gap-2 px-2.5 py-2">
+              <div class="col-span-3">Cargo · 화물</div>
+              <div class="col-span-4">Origin ↳ Destination</div>
+              <div class="col-span-2 text-right">Stock / Demand</div>
+              <div class="col-span-1 text-right">Time</div>
+              <div class="col-span-2 text-right">Net / Run</div>
             </div>
 
             <!-- 루트 원장 리스트 -->
-            <div id="routeList" class="max-h-[540px] overflow-y-auto divide-y divide-[#151D2B]"></div>
+            <div id="routeList" class="max-h-[560px] overflow-y-auto"></div>
           </div>
+          <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><span class="elb-cap"></span></div>
         </section>
       </div>
 
-      <!-- [4] STAR MAP (우측 sticky 고정 컬럼 · 슬레이트 블루 #5E7288) -->
-      <aside class="lg:col-span-5 lg:sticky lg:top-4">
-        <section class="lcars-sec" style="--c:#5E7288">
-          <div class="lcars-sec-in">
-            <div class="sec-hd">
-              <div class="sec-tw">
-                <span class="sec-dcap"></span>
-                <h2 class="f-hd text-[20px] text-[#F8FAFC]">STAR MAP</h2>
+      <!-- [05] STAR MAP (우측 sticky 고정 컬럼) -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-4 flex flex-col gap-3">
+        <div class="grp-lbl"><i></i><i></i><i></i>Navigation</div>
+        <section class="elb" style="--a:var(--sky)">
+          <div class="elb-side"><div class="elb-seg s1">05</div><div class="elb-seg s2">NAV</div><div class="elb-seg s3"></div></div>
+          <div class="elb-top"><span class="elb-bar short"></span><h2 class="elb-title">Star Map</h2><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
+          <div class="elb-body">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 min-h-[30px]">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="lgd"><i style="background:var(--orange)"></i>Buy</span>
+                <span class="lgd"><i style="background:var(--ok)"></i>Sell</span>
+                <span class="lgd"><i style="background:var(--amber)"></i>Gateway</span>
+                <span class="lgd"><i style="background:#9AA1B2"></i>Terminal</span>
               </div>
-              <button id="btnRefit" class="sp-btn" style="--bc:#D89A52; display:none;">
-                <span class="l">⌖</span><span class="r"><span class="sc-c">화면 맞춤</span></span>
+              <button id="btnRefit" class="sp-btn" style="--bc:var(--amber); display:none;">
+                <span class="l">⌖</span><span class="r"><span class="sc-r">화면 맞춤</span></span>
               </button>
             </div>
 
             <div id="mapWrap" class="map-box">
               <svg id="starSvg" class="w-full h-full block select-none"></svg>
               <!-- 거점 클릭 시 미니 팝업 -->
-              <div id="nodePop" class="hidden absolute z-20 bg-[#0F141D]/95 border border-[#D89A52] rounded-lg p-2 shadow-xl min-w-[185px]">
-                <div id="popTitle" class="mono text-xs text-[#F8FAFC] font-bold mb-1.5 truncate"></div>
-                <div class="flex gap-1.5">
-                  <button id="popSetFrom" class="flex-1 h-7 rounded bg-[#D9633B] text-[#070A0F] text-xs font-bold"><span class="sc-c">출발지로 지정</span></button>
-                  <button id="popSetTo" class="flex-1 h-7 rounded bg-[#D89A52] text-[#070A0F] text-xs font-bold"><span class="sc-c">목적지로 지정</span></button>
-                  <button id="popClear" class="px-2 h-7 rounded bg-[#1A2332] text-[#94A3B8] text-xs"><span class="sc-c">해제</span></button>
+              <div id="nodePop" class="hidden absolute z-20 bg-black/95 border border-[#5C6272] rounded-md p-2 shadow-xl min-w-[200px]">
+                <div id="popTitle" class="f-hd text-[13px] text-[#9CCBEA] mb-1.5 truncate"></div>
+                <div class="flex gap-1">
+                  <button id="popSetFrom" class="flex-1 h-7 rounded-l-full bg-[#E0643B] text-black text-xs font-bold"><span class="sc-c">출발지로 지정</span></button>
+                  <button id="popSetTo" class="flex-1 h-7 bg-[#E39D55] text-black text-xs font-bold"><span class="sc-c">목적지로 지정</span></button>
+                  <button id="popClear" class="px-2.5 h-7 rounded-r-full bg-[#363A46] text-[#C9CDD6] text-xs"><span class="sc-c">해제</span></button>
                 </div>
               </div>
             </div>
           </div>
+          <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><span class="elb-cap"></span></div>
         </section>
       </aside>
     </div>
@@ -344,7 +436,7 @@
     };
 
     // 2. 연속 월드맵 성계 및 7개 독립 게이트웨이 좌표계
-    const SYS_CENTERS = { Stanton: { x: -430, y: 260, c: '#4AA8D8', r: 290 }, Pyro: { x: 40, y: -270, c: '#D9633B', r: 295 }, Nyx: { x: 490, y: 120, c: '#D89A52', r: 220 } };
+    const SYS_CENTERS = { Stanton: { x: -430, y: 260, c: '#9CCBEA', r: 290 }, Pyro: { x: 40, y: -270, c: '#E0643B', r: 295 }, Nyx: { x: 490, y: 120, c: '#E39D55', r: 220 } };
     const MAP_ANCHORS = [
       { k: 'Hurston', s: 'Stanton', x: -340, y: 290, label: 'Hurston / Lorville' },
       { k: 'Everus', s: 'Stanton', x: -322, y: 268, label: 'Everus Harbor' },
@@ -446,7 +538,7 @@
     async function syncUEX(force = false) {
       const bdg = $('syncBdg');
       bdg.textContent = 'UEX 2.0 수신중...';
-      bdg.style.color = '#D89A52';
+      bdg.style.color = '#E39D55';
       try {
         let rawT, rawC, rawP;
         const cached = !force && sessionStorage.getItem('uex_live_v10');
@@ -490,11 +582,14 @@
         populateTermDropdowns();
         computeRoutes();
         bdg.textContent = `UEX LIVE (${ST.terminals.size}개 터미널)`;
-        bdg.style.color = '#46B886';
+        bdg.style.color = '#2FBF71';
       } catch (_) {
         bdg.textContent = '연결 지연 — 우측 동기화 재시도';
-        bdg.style.color = '#D9633B';
-        $('routeList').innerHTML = `<div class="p-8 text-center text-xs text-[#94A3B8]">UEX 서버 응답이 지연되었습니다. 우측 상단 <b class="text-[#4AA8D8]">[⟳ 동기화]</b> 버튼을 눌러 다시 연결해 주세요.</div>`;
+        bdg.style.color = '#E0643B';
+        $('kpiTerm').textContent = '—';
+        $('kpiBest').textContent = '—';
+        $('kpiBestFoot').textContent = 'UEX 연결 지연';
+        $('routeList').innerHTML = `<div class="p-8 text-center text-xs text-[#8A90A2]">UEX 서버 응답이 지연되었습니다. 우측 상단 <b class="text-[#9CCBEA]">[⟳ 동기화]</b> 버튼을 눌러 다시 연결해 주세요.</div>`;
       }
     }
 
@@ -604,6 +699,20 @@
       ST.routes = out.slice(0, 80);
       renderRoutes();
       drawMap();
+      updateKpis(out.length);
+    }
+
+    // KPI 스트립: 터미널 수 · 매칭 루트 · 목표 적재 · 최고 1회 순수익
+    function updateKpis(total) {
+      const sh = SHIPS[ST.shipIdx];
+      $('kpiTerm').textContent = ST.terminals.size ? fmt(ST.terminals.size) : '—';
+      $('kpiRoutes').textContent = fmt(total);
+      $('kpiRoutesFoot').textContent = total > ST.routes.length ? `상위 ${ST.routes.length}건 표시` : '조건 일치';
+      $('kpiTarget').textContent = fmt(getTargetScu());
+      $('kpiTargetFoot').textContent = ST.manualScu > 0 ? 'SCU · 수동 지정' : `SCU · ${sh.name}`;
+      const best = ST.routes.reduce((m, r) => (!m || r.profit > m.profit ? r : m), null);
+      $('kpiBest').textContent = best ? `${best.profit >= 0 ? '+' : ''}${fmt(best.profit)}` : '—';
+      $('kpiBestFoot').textContent = best ? `${best.comm.kr} · aUEC / 1회` : 'aUEC / 1회';
     }
 
     function boxSplit(scu, maxBox) {
@@ -617,53 +726,53 @@
       $('rtCount').textContent = `${ST.routes.length}건`;
       const el = $('routeList');
       if (!ST.routes.length) {
-        el.innerHTML = `<div class="p-8 text-center text-xs text-[#94A3B8]">조건에 일치하는 실시간 무역 루트가 없습니다. 필터를 완화해 보세요.</div>`;
+        el.innerHTML = `<div class="p-8 text-center text-xs text-[#8A90A2]">조건에 일치하는 실시간 무역 루트가 없습니다. 필터를 완화해 보세요.</div>`;
         return;
       }
       const maxBox = SHIPS[ST.shipIdx].box;
       el.innerHTML = ST.routes.map(r => {
         const sel = r.key === ST.selRouteKey;
         const badge = r.stock < r.targetScu
-          ? `<span class="bdg !border-[#D89A52] !text-[#D89A52]">▲ 재고부족</span>`
+          ? `<span class="bdg !border-[#E39D55] !text-[#E39D55]">▲ 재고부족</span>`
           : r.demand < r.targetScu
-          ? `<span class="bdg !border-[#D9633B] !text-[#D9633B]">⚠ 수요부족</span>`
-          : `<span class="bdg !border-[#46B886] !text-[#46B886]">✓ 만선·완판</span>`;
+          ? `<span class="bdg !border-[#E0643B] !text-[#E0643B]">⚠ 수요부족</span>`
+          : `<span class="bdg !border-[#2FBF71] !text-[#2FBF71]">✓ 만선·완판</span>`;
         const m = Math.floor(r.estMin), s = String(Math.round((r.estMin - m) * 60)).padStart(2, '0');
         return `<div class="rt-row px-2.5 py-2.5 ${sel ? 'sel' : ''}" data-rk="${r.key}">
           <div class="grid grid-cols-12 gap-2 items-center">
             <div class="col-span-3 min-w-0">
               <div class="font-bold text-sm truncate">${r.comm.kr}</div>
-              <div class="text-[11px] text-[#94A3B8] muted truncate">${r.comm.en}</div>
+              <div class="text-[11px] text-[#8A90A2] muted truncate">${r.comm.en}</div>
               <div class="mt-1">${badge}</div>
             </div>
             <div class="col-span-4 min-w-0 space-y-1 text-xs">
               <div class="truncate"><span class="bdg mr-1">${r.tB.isOrbital ? '◈ 정거장' : '▲ 지상'}</span><span class="font-semibold">${r.tB.dispName}</span></div>
-              <div class="truncate text-[#CBD5E1] muted">↳ <span class="bdg mr-1">${r.tS.isOrbital ? '◈ 정거장' : '▲ 지상'}</span><span>${r.tS.dispName}</span></div>
+              <div class="truncate text-[#C9CDD6] muted">↳ <span class="bdg mr-1">${r.tS.isOrbital ? '◈ 정거장' : '▲ 지상'}</span><span>${r.tS.dispName}</span></div>
             </div>
             <div class="col-span-2 text-right mono text-xs space-y-0.5">
-              <div class="${r.stock < r.targetScu ? 'text-[#D89A52]' : ''} muted">재고 ${fmt(r.stock)}</div>
-              <div class="${r.demand < r.targetScu ? 'text-[#D9633B]' : 'text-[#94A3B8]'} muted">수요 ${fmt(r.demand)}</div>
+              <div class="${r.stock < r.targetScu ? 'text-[#E39D55]' : ''} muted">재고 ${fmt(r.stock)}</div>
+              <div class="${r.demand < r.targetScu ? 'text-[#E0643B]' : 'text-[#8A90A2]'} muted">수요 ${fmt(r.demand)}</div>
             </div>
             <div class="col-span-1 text-right mono text-xs">
               <div>${m}:${s}</div>
-              <div class="text-[10px] text-[#94A3B8] muted">${r.tB.sys !== r.tS.sys ? '점프포함' : r.gm.toFixed(0) + 'Gm'}</div>
+              <div class="text-[10px] text-[#8A90A2] muted">${r.tB.sys !== r.tS.sys ? '점프포함' : r.gm.toFixed(0) + 'Gm'}</div>
             </div>
             <div class="col-span-2 text-right mono">
-              <div class="text-sm font-bold ${sel ? '' : (r.profit >= 0 ? 'text-[#46B886]' : 'text-[#D9633B]')}">${r.profit >= 0 ? '+' : ''}${fmt(r.profit)}</div>
-              <div class="text-[11px] text-[#94A3B8] muted">+${fmt(r.unitMargin)}/SCU · ${r.roi.toFixed(0)}%</div>
+              <div class="text-sm font-bold ${sel ? '' : (r.profit >= 0 ? 'text-[#2FBF71]' : 'text-[#E0643B]')}">${r.profit >= 0 ? '+' : ''}${fmt(r.profit)}</div>
+              <div class="text-[11px] text-[#8A90A2] muted">+${fmt(r.unitMargin)}/SCU · ${r.roi.toFixed(0)}%</div>
             </div>
           </div>
-          ${sel ? `<div class="mt-2.5 pt-2 border-t border-[#070A0F]/30 space-y-2 text-xs">
+          ${sel ? `<div class="mt-2.5 pt-2 border-t border-[#000000]/30 space-y-2 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2 mono font-semibold">
               <span>매입 ${fmt(r.buyUnit)} → 매각 ${fmt(r.sellUnit)} aUEC · 컨테이너: ${boxSplit(r.loadScu, maxBox)}</span>
               <span>QT ${r.qtMin.toFixed(1)}m · 이착륙 ${r.padMin.toFixed(1)}m · 선적 ${r.loadMin.toFixed(1)}m${r.jumpMin ? ' · 웜홀 4.0m' : ''}</span>
             </div>
-            ${r.leftover > 0 ? `<div class="mono font-bold text-[#070A0F]">⚠ 미판매 잔류 ${fmt(r.leftover)} SCU 발생 (1차 즉시정산 ${r.profit >= 0 ? '+' : ''}${fmt(r.profit)} / 전량 완판 시 +${fmt(r.fullProfit)} aUEC)</div>` : ''}
+            ${r.leftover > 0 ? `<div class="mono font-bold text-[#000000]">⚠ 미판매 잔류 ${fmt(r.leftover)} SCU 발생 (1차 즉시정산 ${r.profit >= 0 ? '+' : ''}${fmt(r.profit)} / 전량 완판 시 +${fmt(r.fullProfit)} aUEC)</div>` : ''}
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="mono font-semibold">시간당 기대수익: +${fmt(r.cph)} aUEC/hr</span>
               <div class="flex gap-1.5">
-                <button class="px-2.5 py-1 rounded bg-[#070A0F] text-[#D89A52] font-bold" data-chain="${r.tS.id}">⇄ 도착지를 새 출발지로</button>
-                <a href="https://uexcorp.space/commodities/info/name/${encodeURIComponent(r.comm.en.toLowerCase().replace(/\s+/g, '-'))}/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-[#070A0F] text-[#4AA8D8] font-bold">↗ UEX 원본 열기</a>
+                <button class="px-2.5 py-1 rounded bg-[#000000] text-[#E39D55] font-bold" data-chain="${r.tS.id}">⇄ 도착지를 새 출발지로</button>
+                <a href="https://uexcorp.space/commodities/info/name/${encodeURIComponent(r.comm.en.toLowerCase().replace(/\s+/g, '-'))}/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-[#000000] text-[#9CCBEA] font-bold">↗ UEX 원본 열기</a>
               </div>
             </div>
           </div>` : ''}
@@ -747,7 +856,7 @@
       for (const [k1, k2] of WORMHOLES) {
         const a1 = MAP_ANCHORS.find(a => a.k === k1), a2 = MAP_ANCHORS.find(a => a.k === k2);
         const p1 = w2s(a1.x, a1.y, W, H), p2 = w2s(a2.x, a2.y, W, H);
-        h += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#2A3950" stroke-width="1.4" stroke-dasharray="3 5"/>`;
+        h += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#363A46" stroke-width="1.4" stroke-dasharray="3 5"/>`;
       }
 
       const selR = ST.routes.find(r => r.key === ST.selRouteKey);
@@ -755,12 +864,12 @@
         const pts = getRouteWaypoints(selR.tB, selR.tS).map(p => ({ ...p, ...w2s(p.x, p.y, W, H) }));
         for (let i = 0; i < pts.length - 1; i++) {
           const isJump = pts[i].s !== pts[i + 1].s;
-          h += `<line x1="${pts[i].x}" y1="${pts[i].y}" x2="${pts[i + 1].x}" y2="${pts[i + 1].y}" stroke="${isJump ? '#D89A52' : '#D9633B'}" stroke-width="2.7" class="qt-anim"/>`;
+          h += `<line x1="${pts[i].x}" y1="${pts[i].y}" x2="${pts[i + 1].x}" y2="${pts[i + 1].y}" stroke="${isJump ? '#E39D55' : '#E0643B'}" stroke-width="2.7" class="qt-anim"/>`;
         }
       } else if (ST.fromTerm && !ST.toTerm) {
         for (const r of ST.routes.slice(0, 5)) {
           const p1 = w2s(r.tB.anchor.x, r.tB.anchor.y, W, H), p2 = w2s(r.tS.anchor.x, r.tS.anchor.y, W, H);
-          h += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#4AA8D855" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+          h += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#9CCBEA55" stroke-width="1.2" stroke-dasharray="4 4"/>`;
         }
       }
 
@@ -770,12 +879,12 @@
         const p = w2s(a.x, a.y, W, H);
         const isBuy = (selR && selR.tB.anchor.k === a.k) || (fromT && fromT.anchor.k === a.k);
         const isSell = (selR && selR.tS.anchor.k === a.k) || (toT && toT.anchor.k === a.k);
-        const col = isBuy ? '#D9633B' : isSell ? '#46B886' : a.gw ? '#D89A52' : '#8FA4BD';
+        const col = isBuy ? '#E0643B' : isSell ? '#2FBF71' : a.gw ? '#E39D55' : '#9AA1B2';
         if (isBuy || isSell) h += `<circle cx="${p.x}" cy="${p.y}" r="12" fill="${col}28" stroke="${col}" stroke-width="1.2"/>`;
         h += `<g class="cursor-pointer map-node" data-ak="${a.k}">
           <circle cx="${p.x}" cy="${p.y}" r="11" fill="transparent"/>
           <circle cx="${p.x}" cy="${p.y}" r="${isBuy || isSell ? 6.5 : a.gw ? 4.5 : 3.8}" fill="${col}"/>
-          <text x="${p.x + 8}" y="${p.y + 4}" fill="${isBuy || isSell ? '#FFFFFF' : '#CBD5E1'}" font-size="${isBuy || isSell ? 12 : 10.5}" font-family="S-CoreDream,sans-serif" font-weight="600">${isBuy ? '[BUY] ' : isSell ? '[SELL] ' : ''}${a.label}</text>
+          <text x="${p.x + 8}" y="${p.y + 4}" fill="${isBuy || isSell ? '#FFFFFF' : '#C9CDD6'}" font-size="${isBuy || isSell ? 13.5 : 11.5}" font-family="Antonio,S-CoreDream,sans-serif" font-weight="500" letter-spacing="0.6">${isBuy ? '[BUY] ' : isSell ? '[SELL] ' : ''}${a.label}</text>
         </g>`;
       }
       svg.innerHTML = h;
@@ -796,6 +905,8 @@
       $('selShip').innerHTML = SHIP_GROUPS.map(([grp, list]) => `<optgroup label="${grp}">${list.map(s => `<option value="${idx++}">${s[0]} — ${fmt(s[1])} SCU</option>`).join('')}</optgroup>`).join('');
       $('selShip').value = '0';
       updateShipUI();
+      $('kpiTarget').textContent = fmt(getTargetScu());
+      $('kpiTargetFoot').textContent = `SCU · ${SHIPS[0].name}`;
 
       $('selShip').onchange = e => { ST.shipIdx = Number(e.target.value); ST.manualScu = 0; $('inpScu').value = ''; updateShipUI(); computeRoutes(); };
       $('selQt').onchange = e => { ST.qtSpeed = Number(e.target.value); computeRoutes(); };
