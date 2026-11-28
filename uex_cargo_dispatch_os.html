@@ -233,6 +233,7 @@
     .pin-box .pin-cap { display: flex; align-items: center; gap: 8px; background: var(--orange); color: #000; font: 600 13px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; text-transform: uppercase; padding: 5px 10px; }
     .pin-box .pin-cap .stale { margin-left: auto; font: 600 11px/1 'S-CoreDream', sans-serif; letter-spacing: 0; text-transform: none; }
     .pin-box .rt-row { border-bottom: 0; }
+    .kq { display: inline-block; width: 1em; height: 1em; vertical-align: -0.14em; overflow: visible; }
     .bdg { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 3px; font-size: 11px; border: 1px solid var(--gray-dk); background: transparent; color: var(--gray-lt); }
 
     /* 스타맵 */
@@ -319,7 +320,7 @@
               <div class="m-body">
                 <div class="m-hd"><span class="od-lbl" style="color:var(--orange)">01 · Buy Origin 출발</span><span id="fromCnt" class="cnt">3개 성계</span></div>
                 <div class="u1">
-                  <div class="row top"><span class="cap"></span><button class="seg ant on" data-side="from" data-kind="space">◈ Space</button><button class="seg ant on" data-side="from" data-kind="city">▣ City</button><button class="seg ant on" data-side="from" data-kind="ground">▲ Ground</button></div>
+                  <div class="row top"><span class="cap"></span><button class="seg ant on" data-side="from" data-kind="space"><i class="kq-s" data-k="space"></i> Space</button><button class="seg ant on" data-side="from" data-kind="city"><i class="kq-s" data-k="city"></i> City</button><button class="seg ant on" data-side="from" data-kind="ground"><i class="kq-s" data-k="ground"></i> Ground</button></div>
                   <div class="row"><span class="cap"></span><select id="selFromTerm" class="field"><option value="">출발 터미널 전체</option></select><span class="dn">▼</span></div>
                 </div>
                 <div id="fromInfo" class="readout"></div>
@@ -336,7 +337,7 @@
               <div class="m-body">
                 <div class="m-hd"><span id="toCnt" class="cnt">전체 열림</span><span class="od-lbl" style="color:var(--amber)">02 · Sell Dest 목적지</span></div>
                 <div class="u1">
-                  <div class="row top"><span class="cap"></span><button class="seg ant on" data-side="to" data-kind="space">◈ Space</button><button class="seg ant on" data-side="to" data-kind="city">▣ City</button><button class="seg ant on" data-side="to" data-kind="ground">▲ Ground</button></div>
+                  <div class="row top"><span class="cap"></span><button class="seg ant on" data-side="to" data-kind="space"><i class="kq-s" data-k="space"></i> Space</button><button class="seg ant on" data-side="to" data-kind="city"><i class="kq-s" data-k="city"></i> City</button><button class="seg ant on" data-side="to" data-kind="ground"><i class="kq-s" data-k="ground"></i> Ground</button></div>
                   <div class="row"><span class="cap"></span><select id="selToTerm" class="field"><option value="">목적지 터미널 전체</option></select><span class="dn">▼</span></div>
                 </div>
                 <div id="toInfo" class="readout justify-end"></div>
@@ -584,10 +585,18 @@
 
     // 위치 유형: UEX 터미널의 id_space_station / id_city / id_outpost 로 구분. pad = 접근(도킹·착륙) 예상 분
     const KIND = {
-      space: { g: '◈', label: 'Space', ko: '우주 정거장', c: '#9CCBEA', pad: 1.6 },
-      city: { g: '▣', label: 'City', ko: '대도시', c: '#E39D55', pad: 3.0 },
-      ground: { g: '▲', label: 'Ground', ko: '지상 거점', c: '#E8876B', pad: 3.5 }
+      space: { g: '⊘', label: 'Space', ko: '우주 정거장', c: '#9CCBEA', pad: 1.6 },
+      city: { g: '⬠', label: 'City', ko: '대도시', c: '#E39D55', pad: 3.0 },
+      ground: { g: '○', label: 'Ground', ko: '지상 거점', c: '#E8876B', pad: 3.5 }
     };
+    // 퀀텀 마커 아이콘 (4.x HUD 모양, 게임 스크린샷을 따라 그림)
+    // 정거장 = 좌상→우하로 길게 기운 납작한 타원 + 반대 대각선(우상·좌하)으로 타원 밖에 튀어나온 짧은 선
+    const KIND_SHAPE = {
+      space: '<ellipse cx="12" cy="12" rx="8.8" ry="7" transform="rotate(45 12 12)"/><path d="M16.7 7.3L19.8 4.2M7.3 16.7L4.2 19.8" stroke-linecap="square"/>',
+      city: '<polygon points="12,21.6 1.92,14.28 5.77,2.42 18.23,2.42 22.08,14.28"/>',
+      ground: '<circle cx="12" cy="12" r="9.7"/>'
+    };
+    const kindIcon = (k, color = 'currentColor') => `<svg class="kq" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:${color}" stroke-width="2.4" stroke-linejoin="miter" aria-label="${KIND[k].ko}">${KIND_SHAPE[k]}</svg>`;
     const ALL_KINDS = ['space', 'city', 'ground'];
 
     const $ = id => document.getElementById(id);
@@ -735,7 +744,7 @@
       const fill = (el, sys, kinds, cur, def) => {
         const inSys = list.filter(t => !sys || t.sys === sys);
         const arr = inSys.filter(t => kinds.has(t.kind));
-        const opt = t => `<option value="${t.id}">${KIND[t.kind].g} ${termLabel(t)}</option>`;
+        const opt = t => `<option value="${t.id}">${termLabel(t)}</option>`;
         const sorted = arr.slice().sort((a, b) => a.sys.localeCompare(b.sys) || termLabel(a).localeCompare(termLabel(b)));
         const body = sys
           ? sorted.map(opt).join('')
@@ -763,8 +772,7 @@
       });
       const info = (term, L) => {
         const t = term ? ST.terminals.get(Number(term)) : null;
-        const head = `<span>터미널<b>${fmt(L.arr.length)}</b>곳</span>`;
-        return t ? head + `<span>${KIND[t.kind].g} ${KIND[t.kind].ko}<b>${KIND[t.kind].pad.toFixed(1)} m</b></span>` : head;
+        return t ? `<span>${kindIcon(t.kind, KIND[t.kind].c)} ${KIND[t.kind].ko}<b>${KIND[t.kind].pad.toFixed(1)} m</b></span>` : '';
       };
       $('fromInfo').innerHTML = info(ST.fromTerm, fromL);
       $('toInfo').innerHTML = info(ST.toTerm, toL);
@@ -918,7 +926,7 @@
       const m = n.match(/^admin\s*-\s*(.+)$/i);
       return m ? `${m[1]} · Admin` : n;
     }
-    const kindBdg = t => `<span class="bdg mr-1" style="color:${KIND[t.kind].c};border-color:${KIND[t.kind].c}">${KIND[t.kind].g} ${KIND[t.kind].label}</span>`;
+    const kindBdg = t => `<span class="bdg mr-1" style="color:${KIND[t.kind].c};border-color:${KIND[t.kind].c}">${kindIcon(t.kind)} ${KIND[t.kind].label}</span>`;
 
     function boxSplit(scu, maxBox) {
       const sizes = [32, 24, 16, 8, 4, 2, 1].filter(s => s <= maxBox);
@@ -940,7 +948,7 @@
     // 루트 한 줄. pinned=true 면 확정 상자 안에 항상 펼쳐서 표시
     function routeRowHtml(r, sel, pinned) {
         const maxBox = SHIPS[ST.shipIdx].box;
-        const glyph = t => `<span class="kg" style="color:${KIND[t.kind].c}">${KIND[t.kind].g}</span>`;
+        const glyph = t => `<span class="kg" style="color:${KIND[t.kind].c}">${kindIcon(t.kind)}</span>`;
         if (pinned) sel = true;
         const capped = r.loadScu < r.desired;
         const capWhy = r.stock < r.desired && (!r.demandKnown || r.stock <= r.demand) ? '매입 재고' : '판매 수요';
@@ -1460,6 +1468,7 @@
       populateTermDropdowns();
     }
 
+    document.querySelectorAll('.kq-s').forEach(el => { el.outerHTML = kindIcon(el.dataset.k); });
     loadPinned();
     init();
     fitSelection();
