@@ -1752,6 +1752,12 @@
       const SYS_TILT = 0.72;                      // 원반 기울기 (세로 압축 비율)
       const ORBIT_BODIES = { Stanton: ['Hurston', 'Crusader', 'ArcCorp', 'microTech'], Pyro: ['Monox', 'Bloom', 'Terminus', 'Pyro V'], Nyx: ['Levski'] };
       const SYS_LABEL = { Stanton: 'br', Pyro: 'tl', Nyx: 'bl' };
+      // Nyx 구현 예정 천체 (공식 Galactic Guide 배치: Nyx I·II 안쪽, Glaciem Ring(Delamar/Levski), 그 바깥 Nyx III, 가장자리 Keeger Belt)
+      // r 은 지도 단위의 궤도 반지름 (Levski 궤도 약 35, 게이트 약 190~210 사이에 배치), ang 은 그림 위치(도)
+      const PLANNED_BODIES = { Nyx: [
+        { n: 'Nyx I', r: 13, ang: 210 }, { n: 'Nyx II', r: 22, ang: 40 },
+        { n: 'Nyx III', r: 115, ang: 180, left: 1 }, { n: 'Keeger Belt', r: 175, ang: 65, belt: 1 }
+      ] };
       const sysBoxes = [];
       for (const [sys, c] of Object.entries(SYS_CENTERS)) {
         const sc = w2s(c.x, c.y, W, H), rx = c.r * z, ry = rx * SYS_TILT;
@@ -1764,6 +1770,19 @@
           rings += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${orx}" ry="${orx * SYS_TILT}"/>`;
         }
         h += `<g fill="none" stroke="${c.c}" stroke-width="1.4" opacity="0.55">${rings}</g>`;
+        // 아직 게임에 없는(구현 예정) 천체: 점선 궤도 + 속이 빈 점 + 흐린 이름. 소행성대는 굵은 점 띠
+        for (const b of PLANNED_BODIES[sys] || []) {
+          const orx = b.r * z, ory = orx * SYS_TILT;
+          if (b.belt) {
+            h += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${orx}" ry="${ory}" fill="none" stroke="${c.c}" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 7" opacity="0.35"/>`;
+          } else {
+            h += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${orx}" ry="${ory}" fill="none" stroke="${c.c}" stroke-width="1.2" stroke-dasharray="4 5" opacity="0.4"/>`;
+          }
+          const ang = b.ang * Math.PI / 180, px = sc.x + orx * Math.cos(ang), py = sc.y + ory * Math.sin(ang);
+          if (!b.belt) h += `<circle cx="${px}" cy="${py}" r="4" fill="#000" stroke="${c.c}" stroke-width="1.6" opacity="0.8"/>`;
+          // 이름은 궤도가 화면에서 충분히 클 때만 (안쪽 Nyx I·II 는 확대해야 보임)
+          if (z * b.r > 30) h += `<text x="${b.left ? px - 8 : px + 8}" y="${py + 4}" text-anchor="${b.left ? 'end' : 'start'}" fill="${MAP_C.tick}" font-family="${MAP_FONT}" font-size="11" letter-spacing="1">${b.n.toUpperCase()} 예정</text>`;
+        }
         h += sparkle(sc.x, sc.y, Math.max(9, rx * 0.08), '#F4F6FA');
 
         // 이름: 원반 바깥 대각선 모서리 (Stanton 우하단 · Pyro 좌상단 · Nyx 좌하단), 알약 박스 없이
