@@ -264,6 +264,15 @@
     .seg-bar { display: inline-flex; height: 30px; gap: 3px; }
     .seg-btn { height: 30px; padding: 0 11px; background: var(--gray-dk); color: #C9CDD6; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; transition: background .12s, color .12s; }
     .seg-btn:hover { background: #454A58; }
+    /* 묶음 이름표: 켜진 버튼과 헷갈리지 않게 같은 색을 어둡게 */
+    #fullOnlyBar .seg-btn.on { background: #7CF0A8; }   /* 물량 필터를 켰을 때는 밝은 초록 */
+    .seg-cap { display: inline-flex; align-items: center; padding: 0 11px 0 14px; border-radius: 15px 0 0 15px; background: var(--bc); color: #000; font: 600 12.5px/1 'S-CoreDream', sans-serif; white-space: nowrap; }
+    /* 계산 옵션의 숫자 칸: seg-bar 와 같은 높이의 LCARS 알약 (왼쪽 이름표, 가운데 입력, 오른쪽 단위) */
+    .opt-num { display: inline-flex; height: 30px; gap: 3px; align-items: stretch; cursor: text; }
+    .opt-num .cap { display: inline-flex; align-items: center; padding: 0 10px 0 14px; border-radius: 15px 0 0 15px; background: var(--bc); color: #000; font: 600 12.5px/1 'S-CoreDream', sans-serif; }
+    .opt-num input { width: 52px; background: var(--field); border: 1px solid var(--line); color: #F1F3F7; text-align: right; padding: 0 8px; font: 500 16px/1 'Antonio', sans-serif; letter-spacing: .04em; outline: none; }
+    .opt-num input:focus { border-color: var(--bc); }
+    .opt-num .u { display: inline-flex; align-items: center; padding: 0 12px 0 8px; border-radius: 0 15px 15px 0; background: var(--bc); color: #000; font: 600 13px/1 'Antonio', sans-serif; }
     .route-pager { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 8px; }
     .route-pager:empty { display: none; }
     .route-pager .pg-info { font: 500 12px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; color: var(--gray-lt); }
@@ -633,9 +642,11 @@
               <div class="seg-bar" style="--bc:#B7AEDC">
                 <button class="seg-btn" id="btnNoJump" aria-pressed="false" title="같은 성계 안 루트만"><span class="sc-c">점프 제외</span></button>
               </div>
+              <!-- 물량 필터: 둘 다 꺼져 있으면 전체. 만선(재고, 수요 ≥ 목표) 또는 여유(경고 기준보다 넉넉) 중 하나만 켤 수 있고, 다시 누르면 꺼짐 -->
               <div class="seg-bar" style="--bc:var(--ok)" id="fullOnlyBar">
-                <button class="seg-btn on" data-fo="0"><span class="sc-c">전체</span></button>
-                <button class="seg-btn" data-fo="1"><span class="sc-c" id="lblFullOnly">만선만</span></button>
+                <span class="seg-cap">물량</span>
+                <button class="seg-btn" data-fo="1"><span class="sc-c" id="lblFullOnly">만선</span></button>
+                <button class="seg-btn" data-fo="2" title="만선이면서 재고, 수요가 주황 경고 기준보다 넉넉한 루트만"><span class="sc-c" id="lblRoomOnly">여유</span></button>
               </div>
               <div class="seg-bar" style="--bc:var(--orange)" id="sortBar">
                 <button class="seg-btn on" data-s="profit"><span class="sc-c">순수익</span></button>
@@ -655,6 +666,10 @@
                 <button class="seg-btn on" data-pr="last"><span class="sc-c">최신가</span></button>
                 <button class="seg-btn" data-pr="avg"><span class="sc-c">평균가</span></button>
               </div>
+              <!-- 주황 경고 기준: 재고나 수요가 목표 적재의 몇 % 이하면 빠듯하다고 볼지 -->
+              <label class="opt-num" style="--bc:var(--orange)" title="재고나 수요가 목표 적재의 이 % 이하면 주황 경고">
+                <span class="cap">주황 경고</span><input id="inpNear" type="text" inputmode="numeric" autocomplete="off" aria-label="주황 경고 기준 (%)"><span class="u">%</span>
+              </label>
               <div class="seg-bar" style="--bc:var(--gray-lt)" id="zeroBar">
                 <button class="seg-btn on" data-zr="1"><span class="sc-c">품절 제외</span></button>
                 <button class="seg-btn" data-zr="0"><span class="sc-c">품절 포함</span></button>
@@ -1035,7 +1050,7 @@
       shipIdx: 0, manualScu: 0, qtSpeed: 295, tune: 1, budget: 0,
       fromSys: [], fromTerm: '', toSys: [], toTerm: '', routeClass: 'all',
       fromKinds: new Set(['space', 'city', 'ground']), toKinds: new Set(['space', 'city', 'ground']), tradeTids: new Set(),
-      sort: 'profit', commFilter: '', commQuery: '', fullOnly: false, capMode: 'safe', priceMode: 'last', hideZero: true,
+      sort: 'profit', commFilter: '', commQuery: '', fullOnly: 0, nearRatio: (() => { try { const v = Number(localStorage.getItem('uex_near_ratio_v1')); return v >= 100 && v <= 300 ? v / 100 : 1.2; } catch (_) { return 1.2; } })(), capMode: 'safe', priceMode: 'last', hideZero: true,
       selRouteKey: '', pinned: null, terminals: new Map(), commodities: new Map(), byComm: new Map(), routes: [],
       cam: { x: 15, y: 10, z: 0.42 }, targetCam: { x: 15, y: 10, z: 0.42 }, userPanned: false, popAnchor: null
     };
@@ -1376,7 +1391,8 @@
 
     function computeRoutes() {
       const targetScu = getTargetScu();
-      $('lblFullOnly').textContent = `만선만 (${fmt(targetScu)})`;
+      $('lblFullOnly').textContent = `만선 (${fmt(targetScu)})`;
+      $('lblRoomOnly').textContent = `여유 (${fmt(Math.floor(targetScu * ST.nearRatio) + 1)}+)`;
       const spd = ST.qtSpeed * ST.tune;
       const out = [];
 
@@ -1410,7 +1426,9 @@
             if (desired <= 0) continue;
 
             const demandKnown = s.demand !== null;
+            // 만선(1): 재고와 수요가 목표 적재 이상 / 여유(2): 둘 다 주황 경고 기준(목표의 nearRatio 배)보다 많을 때만
             if (ST.fullOnly && (b.stock < targetScu || !demandKnown || s.demand < targetScu)) continue;
+            if (ST.fullOnly === 2 && (b.stock <= targetScu * ST.nearRatio || s.demand <= targetScu * ST.nearRatio)) continue;
 
             // 적재는 매입 재고를, 판매는 판매 터미널 수요를 넘을 수 없음 (수요 미확인이면 전량 판매로 가정하고 표시)
             const sellCap = demandKnown ? s.demand : Infinity;
@@ -1628,8 +1646,7 @@
     }
     // 확정 루트: 사이트의 다른 섹션과 같은 LCARS 엘보 프레임 안에 리드아웃 타일·알약 입력·LCARS 버튼으로 표시
     // 재고·수요 경고 단계: 목표보다 적으면 alert(레드), 목표의 120% 이하면 warn(주황)
-    const NEAR_RATIO = 1.2;
-    const shortLevel = (v, target) => v === null || v === undefined ? '' : v < target ? 'alert' : v <= target * NEAR_RATIO ? 'warn' : '';
+    const shortLevel = (v, target) => v === null || v === undefined ? '' : v < target ? 'alert' : v <= target * ST.nearRatio ? 'warn' : '';
     // 상자 구성: 크기는 크게, ×개수는 작게
     const boxHtml = scu => shipBoxes(scu).list.map(([sz, n]) => `${sz}<small class="bx-n">×${n}</small>`).join('<span class="bx-plus">+</span>') || '1<small class="bx-n">×1</small>';
     // LCARS 경고 아이콘: 모서리를 깎은 삼각형 + 느낌표
@@ -2301,7 +2318,24 @@
         ST.selRouteKey = ''; computeRoutes();
       };
       bindSeg('sortBar', d => { ST.sort = d.s; computeRoutes(); });
-      bindSeg('fullOnlyBar', d => { ST.fullOnly = d.fo === '1'; computeRoutes(); });
+      $('fullOnlyBar').addEventListener('click', e => {
+        const b = e.target.closest('.seg-btn'); if (!b) return;
+        const v = Number(b.dataset.fo);
+        ST.fullOnly = ST.fullOnly === v ? 0 : v;   // 켜진 걸 다시 누르면 꺼져서 전체
+        $('fullOnlyBar').querySelectorAll('.seg-btn').forEach(x => x.classList.toggle('on', Number(x.dataset.fo) === ST.fullOnly));
+        computeRoutes();
+      });
+      // 주황 경고 기준(%): 100~300 사이, 비우면 120. 바꾸면 목록, 선택 루트, 비교표 경고가 같이 바뀜
+      const nearInp = $('inpNear');
+      nearInp.value = Math.round(ST.nearRatio * 100);
+      nearInp.addEventListener('input', () => { nearInp.value = nearInp.value.replace(/\D/g, '').slice(0, 3); });
+      nearInp.addEventListener('change', () => {
+        const v = Math.max(100, Math.min(300, Number(nearInp.value) || 120));
+        nearInp.value = v; ST.nearRatio = v / 100;
+        try { localStorage.setItem('uex_near_ratio_v1', String(v)); } catch (_) {}
+        computeRoutes(); renderCompare();
+      });
+      nearInp.addEventListener('keydown', e => { if (e.key === 'Enter') nearInp.blur(); });
       bindSeg('capModeBar', d => { ST.capMode = d.cm; computeRoutes(); });
       bindSeg('priceBar', d => { ST.priceMode = d.pr; computeRoutes(); });
       bindSeg('zeroBar', d => { ST.hideZero = d.zr === '1'; computeRoutes(); });
