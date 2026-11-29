@@ -4,6 +4,8 @@
 reference/*.jpg
 reference/*.jpeg
 reference/*.png
+# 정측면·상면 참고 자료 (FleetYards 렌더, 위키 평면도): 따라 그릴 때만 쓰고 앱에는 넣지 않음
+reference/orthographic/
 # 함선 렌더 도구 산출물 (용량 큼, batch.py 로 다시 생성)
 tools/ship_renders/models/
 tools/ship_renders/renders/
