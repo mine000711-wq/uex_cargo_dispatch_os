@@ -290,6 +290,11 @@
     .th-row { display: flex; gap: 6px; height: 26px; margin-bottom: 4px; font: 500 12px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #000; }
     .th-cap { flex: 0 0 44px; background: var(--orange); border-radius: 13px 0 0 13px; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 8px 5px; }
     .th-band { flex: 1; min-width: 0; background: var(--gray-lt); align-items: center; padding: 0 10px; border-radius: 0 3px 3px 0; }
+    /* 결과가 바뀌면: 루트 줄이 위에서부터 차례로 떠오르고, 바뀐 KPI 숫자는 LCARS 식으로 짧게 깜빡이며 바뀜 */
+    #routeList.rt-reveal .rt-row { animation: rise .35s cubic-bezier(.2,.7,.2,1) backwards; animation-delay: calc(var(--n, 0) * 30ms); }
+    @keyframes valFlip { 0% { opacity: .15; translate: 0 -4px; } 35% { opacity: 1; translate: 0 0; } 50% { opacity: .45; } 70% { opacity: 1; } }
+    .val-flip { animation: valFlip .45s ease-out; }
+    @media (prefers-reduced-motion: reduce) { #routeList.rt-reveal .rt-row, .val-flip { animation: none; } }
     .rt-row { cursor: pointer; margin-bottom: 3px; }
     .rt-main { display: flex; align-items: stretch; gap: 6px; }
     .rt-idx { flex: 0 0 44px; background: var(--gray-dk); border-radius: 14px 0 0 14px; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 8px 5px; font: 500 14px/1 'Antonio', sans-serif; letter-spacing: .06em; color: #000; transition: background .12s; }
@@ -1355,19 +1360,21 @@
     const kpiNum = (n, sign = false) => `${sign && n >= 0 ? '+' : ''}${fmt(n)}`.replace(/,/g, '<span class="cm">,</span>');
 
     // KPI 스트립: 필요 자본 · 목표 적재 · 시간당 최고 수익 · 최고 1회 순수익
+    // 값이 바뀐 KPI 숫자만 깜빡이며 바뀜
+    const setKpi = (id, html) => { const el = $(id); if (el.dataset.v === html) return; const first = el.dataset.v === undefined; el.dataset.v = html; el.innerHTML = html; if (!first) replay(el, 'val-flip'); };
     function updateKpis() {
       const sh = SHIPS[ST.shipIdx];
       // 판매 수요가 확인된 루트만 대상 (미확인 루트는 전량 판매를 가정한 값이라 KPI에서 제외)
       const known = ST.routes.filter(r => r.demandKnown);
       const best = known.reduce((m, r) => (!m || r.profit > m.profit ? r : m), null);
-      $('kpiCap').innerHTML = best ? kpiNum(best.loadScu * best.buyUnit) : '—';
+      setKpi('kpiCap', best ? kpiNum(best.loadScu * best.buyUnit) : '—');
       $('kpiCapFoot').textContent = best ? `ROI ${best.roi.toFixed(0)}% ${fmt(best.loadScu)} SCU 매입` : '최고 순수익 루트 매입비';
-      $('kpiTarget').innerHTML = kpiNum(getTargetScu());
+      setKpi('kpiTarget', kpiNum(getTargetScu()));
       $('kpiTargetFoot').textContent = ST.manualScu > 0 ? 'SCU 수동 지정' : `SCU ${sh.name}`;
       // 최고 순수익 루트의 SCU당 마진 (매각가 − 매입가, 시세 그대로라 어림값 아님)
-      $('kpiMargin').innerHTML = best ? `${kpiNum(best.unitMargin, true)}<span class="kpi-u">aUEC</span>` : '—';
+      setKpi('kpiMargin', best ? `${kpiNum(best.unitMargin, true)}<span class="kpi-u">aUEC</span>` : '—');
       $('kpiMarginFoot').textContent = best ? `${best.comm.kr} ${fmt(best.buyUnit)} → ${fmt(best.sellUnit)} aUEC / SCU` : 'aUEC / SCU';
-      $('kpiBest').innerHTML = best ? kpiNum(best.profit, true) : '—';
+      setKpi('kpiBest', best ? kpiNum(best.profit, true) : '—');
       $('kpiBestFoot').textContent = best ? `${best.comm.kr} ${fmt(best.soldScu)} SCU 판매${best.loadScu < best.desired ? ' (한도)' : ''}` : 'aUEC / 1회';
     }
 
@@ -1401,8 +1408,13 @@
       return shipBoxes(scu).list.map(([sz, n]) => `${sz}SCU×${n}`).join(' + ') || '1SCU×1';
     }
 
+    // 결과가 바뀌었을 때만(같은 결과를 다시 그릴 때는 말고) 줄 등장 애니메이션
+    let routeSig = '';
+    const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
     function renderRoutes() {
       const el = $('routeList');
+      const sig = ST.routes.slice(0, 30).map(r => `${r.key}:${Math.round(r.profit)}`).join('|');
+      if (sig !== routeSig) { routeSig = sig; replay(el, 'rt-reveal'); clearTimeout(renderRoutes.t); renderRoutes.t = setTimeout(() => el.classList.remove('rt-reveal'), 1200); }
       if (!ST.routes.length) {
         el.innerHTML = `<div class="p-8 text-center text-xs text-[#8A90A2]">조건에 일치하는 실시간 무역 루트가 없습니다. 필터를 완화해 보세요.</div>`;
         return;
@@ -1422,7 +1434,7 @@
         const mark = lv => !lv ? '' : lv === 'unk' ? '<span class="rt-warn unk">?</span>' : `<span class="rt-warn ${lv}">${WARN_ICON}</span>`;
         const m = Math.floor(r.estMin), s = String(Math.round((r.estMin - m) * 60)).padStart(2, '0');
         const tile = (l, v, u = '', lv = '') => `<div class="pin-tile${lv && lv !== 'unk' ? ' ' + lv : ''}">${lv && lv !== 'unk' ? WARN_ICON : ''}<span class="pl">${l}</span><span class="pv">${v}${u ? `<small>${u}</small>` : ''}</span></div>`;
-        return `<div class="rt-row ${sel ? 'sel' : ''} ${isPinned ? 'pinned' : ''}" data-rk="${r.key}">
+        return `<div class="rt-row ${sel ? 'sel' : ''} ${isPinned ? 'pinned' : ''}" style="--n:${Math.min(idx, 16)}" data-rk="${r.key}">
           <div class="rt-main">
           <div class="rt-idx">${String(idx).padStart(2, '0')}</div>
           <div class="rt-grid grid grid-cols-12 gap-2 items-center">
