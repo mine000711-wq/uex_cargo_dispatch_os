@@ -406,9 +406,9 @@
 
     /* 스타맵 */
     @media (min-width: 1024px) {
-      .map-sec { flex: 1 1 auto; }
-      .map-sec .elb-body { display: flex; flex-direction: column; }
-      .map-sec .map-box { flex: 1 1 auto; height: auto; min-height: 440px; }
+      /* 넓은 화면: 스타맵은 화면 높이에 맞춰 고정하고, 스크롤해도 오른쪽에 붙어 있음 (무역 루트를 내려가며 눌러도 항상 보임) */
+      .map-aside { position: sticky; top: 12px; align-self: start; }
+      .map-sec .map-box { height: calc(100vh - 112px); min-height: 440px; }
     }
     /* 스타맵 확대/축소: 왼쪽 위 세로 알약 한 쌍 (위는 위쪽, 아래는 아래쪽만 둥글게, 사이는 검은 틈) */
     .map-zoom { position: absolute; z-index: 10; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 3px; }
@@ -676,8 +676,8 @@
         </section>
       </div>
 
-      <!-- [05] STAR MAP (우측 컬럼: 왼쪽 보유 자본 + 무역 루트와 아래 끝을 맞춰 늘어남) -->
-      <aside class="lg:col-span-5 flex flex-col gap-3">
+      <!-- [05] STAR MAP (우측 컬럼: 넓은 화면에서는 화면 높이로 고정되어 스크롤을 따라옴) -->
+      <aside class="map-aside lg:col-span-5 flex flex-col gap-3">
         <div class="grp-lbl"><i></i><i></i><i></i>Navigation</div>
         <section class="elb map-sec" style="--a:var(--sky)">
           <div class="elb-side"><div class="elb-seg s1">05</div><div class="elb-seg s2">NAV</div><div class="elb-seg s3"></div></div>
