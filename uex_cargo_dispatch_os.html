@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UEX // CARGO DISPATCH OS</title>
+  <script>document.documentElement.classList.add('boot');</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="ship_art.js"></script>
   <script src="ship_lines.js"></script>
@@ -431,6 +432,26 @@
       .kpi-v { font-size: 22px; }
       .cm { margin: 0; }
     }
+  
+    /* ── 등장 애니메이션 (LCARS 전원 켜짐) ──
+       처음 열 때(html.boot): 헤더 조각이 왼쪽부터 차례로 켜지고, KPI 가 올라오고,
+       각 섹션은 기둥 칸이 위에서부터 깜빡이며 켜진 뒤 위아래 띠가 왼쪽에서 뻗어 나가고 내용이 떠오름.
+       선택 루트·비교 섹션은 새로 나타날 때(.elb-in)만 같은 순서로. 채움은 backwards 라 끝나면 원래 스타일 그대로 */
+    @keyframes lcOn { 0% { opacity: 0; } 30% { opacity: 1; } 45% { opacity: .25; } 62% { opacity: 1; } }
+    @keyframes sweepX { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes rise { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+    @keyframes fadeIn { from { opacity: 0; } }
+    .boot .hdr > * { animation: lcOn .5s backwards; animation-delay: calc(var(--k, 0) * 70ms); }
+    .boot .kpi { animation: rise .5s cubic-bezier(.2,.7,.2,1) backwards; animation-delay: calc(220ms + var(--k, 0) * 80ms); }
+    .boot .grp-lbl { animation: lcOn .5s backwards; animation-delay: var(--d, 0ms); }
+    .boot .elb, .elb.elb-in { animation: fadeIn .1s backwards; animation-delay: var(--d, 0ms); }
+    :is(.boot .elb, .elb.elb-in) > .elb-side > .elb-seg { animation: lcOn .45s backwards; animation-delay: calc(var(--d, 0ms) + var(--k, 0) * 80ms); }
+    :is(.boot .elb, .elb.elb-in) > :is(.elb-top, .elb-bot) { animation: sweepX .5s cubic-bezier(.3,.8,.2,1) backwards; animation-delay: calc(var(--d, 0ms) + 140ms); }
+    :is(.boot .elb, .elb.elb-in) > .elb-top .elb-title { animation: lcOn .5s backwards; animation-delay: calc(var(--d, 0ms) + 420ms); }
+    :is(.boot .elb, .elb.elb-in) > .elb-body > * { animation: rise .5s cubic-bezier(.2,.7,.2,1) backwards; animation-delay: calc(var(--d, 0ms) + 320ms); }
+    .elb-seg.s2 { --k: 1; } .elb-seg.s3 { --k: 2; }
+    html:not(.boot) .elb-in { --d: 0ms; }   /* 처음 열 때 말고 나중에 나타나면 바로 */
+    @media (prefers-reduced-motion: reduce) { .boot *, .elb-in, .elb-in * { animation: none !important; } }
   </style>
 </head>
 <body class="p-3 sm:p-5">
@@ -1476,6 +1497,7 @@
     const WARN_ICON = '<svg class="warn-ic" viewBox="0 0 24 24" aria-label="부족"><path d="M12 2.5 L22.5 20.5 H1.5 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 9 V14.2" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.5" fill="currentColor"/></svg>';
     function renderPinned() {
       const el = $('pinnedRoute');
+      const fresh = !el.firstElementChild;   // 처음 나타날 때만 등장 애니메이션
       const p = ST.pinned;
       if (!p || !p.comm || !p.tB || !p.tS) { el.innerHTML = ''; return; }
       const glyph = t => `<span style="color:${KIND[t.kind].c}">${kindIcon(t.kind)}</span>`;
@@ -1487,7 +1509,7 @@
       const short = { supply: shortLevel(p.stock, p.targetScu), demand: shortLevel(p.demand, p.targetScu) };
       const tile = (l, v, u = '', cls = '', lv = '') => `<div class="pin-tile ${cls}${lv ? ' ' + lv : ''}">${lv ? WARN_ICON : ''}<span class="pl">${l}</span><span class="pv">${v}${u ? `<small>${u}</small>` : ''}</span></div>`;
       const price = (k, l, v, ph) => `<label class="pin-price" style="--pc:${k === 'buy' ? 'var(--orange)' : 'var(--ok)'}"><span class="cap">${l}</span><input data-pinprice="${k}" inputmode="numeric" autocomplete="off" placeholder="${fmt(ph)}" value="${v ? fmt(v) : ''}"><span class="unit">aUEC</span></label>`;
-      el.innerHTML = `<section class="elb narrow pin-elb" style="--a:var(--orange)" data-pinrow="1">
+      el.innerHTML = `<section class="elb narrow pin-elb${fresh ? ' elb-in' : ''}" style="--a:var(--orange)" data-pinrow="1">
         <div class="elb-side"><div class="elb-seg s1">LK</div><div class="elb-seg s2">01</div><div class="elb-seg s3"></div></div>
         <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h3 class="elb-title">선택 루트</h3></div>
         <div class="elb-body">
@@ -1540,6 +1562,7 @@
     }
     function renderCompare() {
       const el = $('compareRoute');
+      const fresh = !el.firstElementChild;   // 처음 나타날 때만 등장 애니메이션
       const C = ST.compare;
       if (!C.length) { el.innerHTML = ''; return; }
       // 순수익은 비교표에서 고친 매입·매각가로 다시 계산
@@ -1585,7 +1608,7 @@
           : `1회 순수익은 ROUTE ${bp || '동률'}, 시간당 수익은 ROUTE ${bh || '동률'}`;
         g += `<div class="cmp-verdict">${txt}</div>`;
       }
-      el.innerHTML = `<section class="elb narrow cmp-elb" style="--a:var(--lav, #B7A6E6)">
+      el.innerHTML = `<section class="elb narrow cmp-elb${fresh ? ' elb-in' : ''}" style="--a:var(--lav, #B7A6E6)">
         <div class="elb-side"><div class="elb-seg s1">CMP</div><div class="elb-seg s2">02</div><div class="elb-seg s3"></div></div>
         <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h3 class="elb-title">루트 비교</h3></div>
         <div class="elb-body">
@@ -2200,6 +2223,13 @@
     }
 
     document.querySelectorAll('.kq-s').forEach(el => { el.outerHTML = kindIcon(el.dataset.k); });
+    // 등장 순서: 헤더 조각, KPI 는 왼쪽부터, 섹션과 그룹 이름은 화면 위에서 아래(같은 높이면 왼쪽부터)
+    document.querySelectorAll('.hdr > *').forEach((e, i) => e.style.setProperty('--k', i));
+    document.querySelectorAll('.kpi').forEach((e, i) => e.style.setProperty('--k', i));
+    [...document.querySelectorAll('.elb, .grp-lbl, #pinnedRoute, #compareRoute')].map(e => ({ e, r: e.getBoundingClientRect() }))
+      .sort((a, b) => Math.round(a.r.top / 40) - Math.round(b.r.top / 40) || a.r.left - b.r.left)
+      .forEach(({ e }, i) => e.style.setProperty('--d', `${380 + i * 110}ms`));
+    setTimeout(() => document.documentElement.classList.remove('boot'), 3200);
     loadPinned();
     init();
     fitSelection();
