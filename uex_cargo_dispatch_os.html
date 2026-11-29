@@ -240,13 +240,16 @@
     .combo-list { position: absolute; left: 29px; right: 67px; top: calc(100% + 3px); z-index: 45; max-height: 340px; overflow-y: auto; background: #000; border: 2px solid var(--bc, var(--orange)); border-top: 0; }
     .combo-list button { display: block; width: 100%; padding: 7px 12px; background: #000; border: 0; border-bottom: 1px solid var(--gray-dk); color: #F1F3F7; text-align: left; cursor: pointer; font: 600 13px/1.25 'S-CoreDream', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .combo-list button.cur { color: var(--bc, var(--orange)); }
+    /* 함선 목록의 화물량: 이름 옆에 얇고 작게 */
+    .combo-list button small { margin-left: 8px; font: 400 11px/1 'Antonio', sans-serif; letter-spacing: .08em; color: var(--gray-lt); }
+    .combo-list button.on small, .combo-list button:hover small { color: #000; }
     .combo-list button.on, .combo-list button:hover { background: var(--bc, var(--orange)); color: #000; }
     .combo-list .grp { padding: 6px 12px 3px; font: 500 11px/1 'Antonio', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--bc, var(--orange)); background: #0B0C10; }
     .combo-list .none { padding: 8px 12px; color: var(--gray-lt); font-size: 12px; }
     .lc-dd .combo-list { left: 15px; }
     .comm-sug .none { padding: 8px 12px; color: var(--gray-lt); font-size: 12px; }
     .lc-dd { position: relative; }
-    .lc-dd-arr { border: 0; cursor: pointer; width: 64px; border-radius: 0 19px 19px 0; background: var(--bc, var(--gray)); color: #000; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; pointer-events: none; flex-shrink: 0; }
+    .lc-dd-arr { border: 0; cursor: pointer; width: 64px; border-radius: 0 19px 19px 0; background: var(--bc, var(--gray)); color: #000; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; }
 
     /* LCARS 캡슐 버튼: 좌측 둥근 아이콘 캡 + 평평한 라벨 블록 */
     .sp-btn { display: inline-flex; align-items: stretch; height: 30px; gap: 3px; cursor: pointer; user-select: none; border: none; background: transparent; padding: 0; color: #000; }
@@ -1174,11 +1177,13 @@
         let h = '', any = false;
         for (const node of sel.children) {
           const opts = node.tagName === 'OPTGROUP' ? [...node.children] : [node];
-          const hit = opts.filter(o => !n || norm(o.text).includes(n) || choOf(norm(o.text)).includes(n));
+          // 검색은 이름만 ("이름 — 2,200 SCU" 의 뒤쪽 화물량은 빼고)
+          const nameOf = o => o.text.split(' — ')[0];
+          const hit = opts.filter(o => !n || norm(nameOf(o)).includes(n) || choOf(norm(nameOf(o))).includes(n));
           if (!hit.length) continue;
           any = true;
           if (node.tagName === 'OPTGROUP') h += `<div class="grp">${node.label}</div>`;
-          h += hit.map(o => `<button type="button" data-v="${o.value}" class="${o.value === sel.value ? 'cur' : ''}">${o.text}</button>`).join('');
+          h += hit.map(o => { const [nm, ...rest] = o.text.split(' — '); return `<button type="button" data-v="${o.value}" class="${o.value === sel.value ? 'cur' : ''}">${nm}${rest.length ? `<small>${rest.join(' — ')}</small>` : ''}</button>`; }).join('');
         }
         box.innerHTML = any ? h : '<div class="none">맞는 항목이 없어요</div>';
         idx = -1;
