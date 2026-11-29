@@ -423,6 +423,12 @@
     @keyframes dash { to { stroke-dashoffset: -28; } }
     @keyframes beads { to { stroke-dashoffset: -18; } }
     .qt-anim { stroke-dasharray: 8 6; animation: dash 0.9s linear infinite; }
+    /* 점프 렌즈 가로선: 출발 쪽부터 한 줄씩 두꺼워지며 지나감 */
+    @keyframes rungPulse { 0% { stroke-width: 1; opacity: .55; } 3% { stroke-width: 3.2; opacity: 1; } 9%, 100% { stroke-width: 1; opacity: .55; } }
+    .jmp-rung { stroke-width: 1; opacity: .55; animation: rungPulse 2s linear infinite; }
+    /* 퀀텀 구간 화살표: 출발 쪽부터 차례로 밝아지며 흘러가는 느낌 */
+    @keyframes chevFlow { 0% { opacity: .3; } 3% { opacity: 1; } 9%, 100% { opacity: .3; } }
+    .qt-chev { opacity: .3; animation: chevFlow 2s linear infinite; }
     .bead-anim { animation: beads 0.8s linear infinite; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--gray-dk); border-radius: 3px; }
@@ -918,28 +924,31 @@
     // 2. 연속 월드맵 성계 및 7개 독립 게이트웨이 좌표계
     const SYS_CENTERS = { Stanton: { x: -430, y: 260, c: '#9CCBEA', r: 290 }, Pyro: { x: 40, y: -270, c: '#E0643B', r: 295 }, Nyx: { x: 490, y: 120, c: '#E39D55', r: 220 } };
     const MAP_ANCHORS = [
-      { k: 'Hurston', s: 'Stanton', x: -340, y: 290, label: 'Hurston / Lorville' },
-      { k: 'Everus', s: 'Stanton', x: -322, y: 268, label: 'Everus Harbor' },
-      { k: 'Crusader', s: 'Stanton', x: -555, y: 205, label: 'Crusader / Orison' },
-      { k: 'Seraphim', s: 'Stanton', x: -535, y: 182, label: 'Seraphim' },
-      { k: 'ArcCorp', s: 'Stanton', x: -475, y: 395, label: 'ArcCorp / Area18' },
-      { k: 'Baijini', s: 'Stanton', x: -455, y: 375, label: 'Baijini Point' },
-      { k: 'microTech', s: 'Stanton', x: -310, y: 120, label: 'microTech / New Babbage' },
-      { k: 'Tressler', s: 'Stanton', x: -292, y: 98, label: 'Port Tressler' },
+      { k: 'Hurston', rad: 1000, s: 'Stanton', x: -340, y: 290, label: 'Hurston / Lorville' },
+      { k: 'Everus', st: 1, s: 'Stanton', x: -322, y: 268, label: 'Everus Harbor' },
+      { k: 'Crusader', rad: 7450, s: 'Stanton', x: -555, y: 205, label: 'Crusader / Orison' },
+      { k: 'Seraphim', st: 1, s: 'Stanton', x: -535, y: 182, label: 'Seraphim' },
+      { k: 'ArcCorp', rad: 800, s: 'Stanton', x: -475, y: 395, label: 'ArcCorp / Area18' },
+      { k: 'Baijini', st: 1, s: 'Stanton', x: -455, y: 375, label: 'Baijini Point' },
+      { k: 'microTech', rad: 1000, s: 'Stanton', x: -310, y: 120, label: 'microTech / New Babbage' },
+      { k: 'Tressler', st: 1, s: 'Stanton', x: -292, y: 98, label: 'Port Tressler' },
       { k: 'Magnus', s: 'Stanton', x: -655, y: 125, label: 'Magnus GW' },
       { k: 'Pyro Gateway (Stanton)', s: 'Stanton', x: -385, y: 465, label: 'Pyro GW (Stanton)', gw: 1 },
       { k: 'Nyx Gateway (Stanton)', s: 'Stanton', x: -645, y: 65, label: 'Nyx GW (Stanton)', gw: 1 },
       { k: 'Terra Gateway (Stanton)', s: 'Stanton', x: -175, y: 255, label: 'Terra GW (Stanton)', gw: 1 },
-      { k: 'Monox', s: 'Pyro', x: -45, y: -230, label: 'Monox / Checkmate' },
-      { k: 'Bloom', s: 'Pyro', x: 95, y: -335, label: 'Bloom / Orbituary' },
-      { k: 'Terminus', s: 'Pyro', x: 185, y: -155, label: 'Terminus / Ruin Station' },
-      { k: 'Pyro V', s: 'Pyro', x: -85, y: -395, label: 'Ignis / Gaslight' },
+      { k: 'Monox', rad: 530, s: 'Pyro', x: -45, y: -230, label: 'Monox / Checkmate' },
+      { k: 'Bloom', rad: 414, s: 'Pyro', x: 95, y: -335, label: 'Bloom / Orbituary' },
+      { k: 'Terminus', rad: 285, s: 'Pyro', x: 185, y: -155, label: 'Terminus / Ruin Station' },
+      { k: 'Pyro V', rad: 7812, s: 'Pyro', x: -85, y: -395, label: 'Ignis / Gaslight' },
       { k: 'Stanton Gateway (Pyro)', s: 'Pyro', x: -115, y: -145, label: 'Stanton GW (Pyro)', gw: 1 },
       { k: 'Nyx Gateway (Pyro)', s: 'Pyro', x: 245, y: -285, label: 'Nyx GW (Pyro)', gw: 1 },
-      { k: 'Levski', s: 'Nyx', x: 495, y: 95, label: 'Levski (Delamar)' },
+      { k: 'Levski', rad: 75, s: 'Nyx', x: 495, y: 95, label: 'Levski (Delamar)' },
       { k: 'Stanton Gateway (Nyx)', s: 'Nyx', x: 340, y: 205, label: 'Stanton GW (Nyx)', gw: 1 },
       { k: 'Pyro Gateway (Nyx)', s: 'Nyx', x: 375, y: -5, label: 'Pyro GW (Nyx)', gw: 1 }
     ];
+    // 지도 위 행성 점 크기: 실제 반지름(km, starcitizen.tools 기준)에 비례하되 지수 0.6 으로 눌러 가스 행성이 너무 커지지 않게
+    //   Crusader 7,450 / Pyro V 7,812 (가스 행성) ≈ 14px, Hurston·microTech 1,000 ≈ 5px, Terminus 285 ≈ 3.3px, Delamar 75 ≈ 2.3px
+    const bodyR = rad => rad ? 1.5 + rad ** 0.6 * 0.06 : 3;
     const WORMHOLES = [['Pyro Gateway (Stanton)', 'Stanton Gateway (Pyro)'], ['Nyx Gateway (Stanton)', 'Stanton Gateway (Nyx)'], ['Nyx Gateway (Pyro)', 'Pyro Gateway (Nyx)']];
 
     // 지도 배치: 계산(이동 시간)은 늘 원래 좌표(cx, cy)로 하고, 그림 좌표(x, y)만 배치에 따라 옮김
@@ -954,6 +963,7 @@
     const GW_TARGET = { 'Pyro Gateway (Stanton)': 'Pyro', 'Nyx Gateway (Stanton)': 'Nyx', 'Terra Gateway (Stanton)': null, 'Stanton Gateway (Pyro)': 'Stanton', 'Nyx Gateway (Pyro)': 'Nyx', 'Stanton Gateway (Nyx)': 'Stanton', 'Pyro Gateway (Nyx)': 'Pyro' };
     //  pn   = 세로 배치에서 Pyro↔Nyx 루트를 골랐을 때: Stanton 은 왼쪽으로 빠지며 사라지고 Pyro·Nyx 가 위아래로 붙음
     const PN_CENTERS = { Pyro: { x: 0, y: -250 }, Stanton: { x: -1100, y: 0 }, Nyx: { x: 0, y: 250 } };
+    const NYX_SPREAD = 2.2;
     let MAP_LAYOUT = 'tri', STANTON_A = 1, morphReq = 0, morphTo = null;
     // 옮겨 가는 중이면 도착할 자리 (화면 맞춤은 도착 자리 기준)
     const finalPos = o => (morphReq && morphTo && morphTo.get(o)) || o;
@@ -981,6 +991,8 @@
       for (const a of [...MAP_ANCHORS, ...EXTRA_ANCHORS]) {
         const o = off[a.s] || { x: 0, y: 0 };
         a.x = a.cx + o.x; a.y = a.cy + o.y;
+        // Nyx 안쪽(Levski)은 너무 오밀조밀해서 그림에서만 중심에서 2.2배 멀리 (계산은 원래 좌표)
+        if (a.s === 'Nyx' && !a.gw) { const c = SYS_CENTERS.Nyx; a.x = c.x + (a.x - c.x) * NYX_SPREAD; a.y = c.y + (a.y - c.y) * NYX_SPREAD; }
       }
       if (mode === 'tri') return snap;
       // 게이트웨이: 원래 중심에서의 거리는 그대로, 방향만 연결된 성계(휘는 웜홀은 조절점) 쪽으로
@@ -1008,6 +1020,7 @@
       };
       step();
     }
+    applyMapLayout('tri');   // 처음부터 그림 좌표 보정(Nyx 넓히기)이 들어가게
 
     // 3. 상태 관리
     const ST = {
@@ -1028,7 +1041,7 @@
     // 퀀텀 마커 아이콘 (4.x HUD 모양, 게임 스크린샷을 따라 그림)
     // 정거장 = 좌상→우하로 길게 기운 납작한 타원 + 반대 대각선(우상·좌하)으로 타원 밖에 튀어나온 짧은 선
     const KIND_SHAPE = {
-      space: '<ellipse cx="12" cy="12" rx="8.8" ry="7" transform="rotate(45 12 12)"/><path d="M16.7 7.3L19.8 4.2M7.3 16.7L4.2 19.8" stroke-linecap="square"/>',
+      space: '<ellipse cx="12" cy="12" rx="8.8" ry="7" transform="rotate(45 12 12)"/><path d="M17.6 6.4L20.4 3.6M6.4 17.6L3.6 20.4" stroke-linecap="butt"/>',
       city: '<polygon points="12,21.6 1.92,14.28 5.77,2.42 18.23,2.42 22.08,14.28"/>',
       ground: '<circle cx="12" cy="12" r="9.7"/>'
     };
@@ -1832,7 +1845,7 @@
     const w2s = (wx, wy, W, H) => ({ x: W / 2 + (wx - ST.cam.x) * ST.cam.z, y: H / 2 + (wy - ST.cam.y) * ST.cam.z });
 
     // STAR MAP 렌더링: LCARS 택티컬 맵 스타일 (월드 격자 · 브래킷 눈금 · 극좌표 성계 링 · 레티클 · 콜아웃 · 곡선 화살표)
-    const MAP_C = { buy: '#E0643B', sell: '#2FBF71', gw: '#E39D55', node: '#E6E9EF', lav: '#B7AEDC', grid: '#121725', tick: '#8E87B8', sky: '#9CCBEA' };
+    const MAP_C = { jump: '#5FB4FF', buy: '#E0643B', sell: '#2FBF71', gw: '#E39D55', node: '#E6E9EF', lav: '#B7AEDC', grid: '#121725', tick: '#8E87B8', sky: '#9CCBEA' };
     const MAP_FONT = 'Antonio,S-CoreDream,sans-serif';
 
     function arcPath(p1, p2, bend = 0.16) {
@@ -1909,7 +1922,7 @@
       // Nyx 의 거점 없는 천체 (공식 Galactic Guide 배치: Nyx I·II 안쪽, Glaciem Ring(Delamar/Levski), 그 바깥 Nyx III, 가장자리 Keeger Belt)
       // r 은 지도 단위의 궤도 반지름 (Levski 궤도 약 35, 게이트 약 190~210 사이에 배치), ang 은 그림 위치(도)
       const EXTRA_BODIES = { Nyx: [
-        { n: 'Nyx I', r: 13, ang: 200, left: 1 }, { n: 'Nyx II', r: 22, ang: 40 },
+        { n: 'Nyx I', r: 30, ang: 200, left: 1 }, { n: 'Nyx II', r: 50, ang: 40 },
         { n: 'Nyx III', r: 115, ang: 180, left: 1 }, { n: 'Keeger Belt', r: 175, ang: 65, belt: 1 }
       ] };
       const sysBoxes = [], extraNodes = [];
@@ -1950,7 +1963,11 @@
       }
 
       // 3. 웜홀 연결: 라벤더 점선 비드 곡선
+      // 선택 루트가 지나는 웜홀은 렌즈로 따로 그리니 점선은 생략
+      const selR0 = selRoute(), usedWh = new Set();
+      if (selR0) { const w = getRouteWaypoints(selR0.tB, selR0.tS); for (let i = 0; i < w.length - 1; i++) if (w[i].s !== w[i + 1].s) usedWh.add([w[i].k, w[i + 1].k].sort().join('|')); }
       for (const [k1, k2] of WORMHOLES) {
+        if (usedWh.has([k1, k2].sort().join('|'))) continue;
         const a1 = MAP_ANCHORS.find(a => a.k === k1), a2 = MAP_ANCHORS.find(a => a.k === k2);
         const fa = a1.s === 'Stanton' || a2.s === 'Stanton' ? STANTON_A : 1;
         if (fa < 0.02) continue;
@@ -1961,22 +1978,42 @@
       const selR = selRoute();
       if (selR) {
         const wps = getRouteWaypoints(selR.tB, selR.tS), pts = wps.map(p => ({ ...p, ...w2s(p.x, p.y, W, H) }));
+        // 루트 전체를 하나의 신호로: 출발점부터 도착점까지 거리 순서대로 화살표·가로선이 한 번에 하나씩 밝아짐
+        //   (주황 구간 화살표 → 점프 가로선 → 주황 구간 화살표가 이어서). 다시 그려도 박자가 끊기지 않게 시계 기준으로 위상을 맞춤
+        const segLen = [];
+        for (let i = 0; i < pts.length - 1; i++) segLen.push(pts[i].s !== pts[i + 1].s ? jumpGeom(wps[i], wps[i + 1], W, H).len : Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y));
+        const totLen = segLen.reduce((a, b) => a + b, 0) || 1, PER = Math.max(1.6, totLen / 240), nowM = (performance.now() / 1000) % PER;
+        const pulse = dist => { const x = ((nowM - dist / totLen * PER) % PER + PER) % PER; return `animation-duration:${PER.toFixed(2)}s;animation-delay:${(-x).toFixed(3)}s`; };
+        let distBefore = 0;
         for (let i = 0; i < pts.length - 1; i++) {
+          if (i > 0) distBefore += segLen[i - 1];
           const isJump = pts[i].s !== pts[i + 1].s, last = i === pts.length - 2;
           const p1 = pts[i], p2 = pts[i + 1];
           let d = `M${p1.x},${p1.y} L${p2.x},${p2.y}`;
           if (isJump) {
-            // 점프: 점선 + 가운데·끝 화살표로 진행 방향 표시 (세로 배치에서 휘는 웜홀은 곡선을 따라)
-            const g = jumpGeom(wps[i], wps[i + 1], W, H); d = g.d;   // 그림 좌표(화면 변환 전)로
-            h += `<path d="${d}" fill="none" stroke="${MAP_C.gw}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0 9" class="bead-anim"/>`;
-            for (const t of g.len > 140 ? [0.33, 0.66] : [0.5]) {
-              const m = g.at(t);
-              h += `<path d="M-5,-6 L4,0 L-5,6" transform="translate(${m.x},${m.y}) rotate(${m.ang})" fill="none" stroke="${MAP_C.gw}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+            // 점프: 푸른 오목렌즈 (양 끝은 넓고 가운데는 잘록, 옆선만 안쪽으로 휜 선으로 긋고 위아래 끝은 열어 둠)
+            //       안은 진행 방향에 직각인 얇은 가로선으로 채움. 세로 배치에서 휘는 웜홀은 곡선을 따라 휨
+            const g = jumpGeom(wps[i], wps[i + 1], W, H);   // 그림 좌표(화면 변환 전)로
+            const N = Math.max(8, Math.round(g.len / 10)), hEnd = 11, hMid = 4.5, L = [], R = [];
+            const edge = t => { const m = g.at(t), a = m.ang * Math.PI / 180, hw = hMid + (hEnd - hMid) * (2 * t - 1) ** 2, nx = -Math.sin(a) * hw, ny = Math.cos(a) * hw;
+              return [`${(m.x + nx).toFixed(1)},${(m.y + ny).toFixed(1)}`, `${(m.x - nx).toFixed(1)},${(m.y - ny).toFixed(1)}`]; };
+            for (let k = 0; k <= N; k++) { const [l, r] = edge(k / N); L.push(l); R.push(r); }
+            // 가로선은 하나씩 따로 그려서, 출발 쪽부터 차례로 두꺼워졌다 돌아오게 (그 물결로 진행 방향이 보임)
+            const nR = Math.max(3, Math.floor(g.len / 7));
+            for (let k = 1; k < nR; k++) {
+              const [l, r] = edge(k / nR);
+              h += `<path d="M${l} L${r}" fill="none" stroke="${MAP_C.jump}" class="jmp-rung" style="${pulse(distBefore + k / nR * g.len)}"/>`;
             }
-            h += `<path d="${d}" fill="none" stroke="none" marker-end="url(#arwJump)"/>`;
+            h += `<path d="M${L.join(' L')} M${R.join(' L')}" fill="none" stroke="${MAP_C.jump}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
           } else {
-            h += `<path d="${d}" fill="none" stroke="${MAP_C.buy}" stroke-width="5" stroke-linecap="round" opacity="0.92"${last ? ' marker-end="url(#arwBuy)"' : ''}/>`;
-            h += `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity="0.55" class="qt-anim"/>`;
+            h += `<path d="${d}" fill="none" stroke="${MAP_C.buy}" stroke-width="5" stroke-linecap="round" opacity="0.92"/>`;   // 끝 화살표 머리 없음
+            // 오렌지 선 위 밝은 표시: 점선 대신 진행 방향 화살표(>)가 줄지어, 출발 쪽부터 차례로 밝아짐
+            const len = Math.hypot(p2.x - p1.x, p2.y - p1.y), ang = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+            const nC = Math.floor((len - 10) / 14);
+            for (let k = 0; k < nC; k++) {
+              const t = (7 + (k + 0.5) * (len - 14) / nC) / len, mx = p1.x + (p2.x - p1.x) * t, my = p1.y + (p2.y - p1.y) * t;
+              h += `<path d="M-1.6,-2.6 L1.4,0 L-1.6,2.6" transform="translate(${mx.toFixed(1)},${my.toFixed(1)}) rotate(${ang.toFixed(1)})" fill="none" stroke="#FFF1D6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" class="qt-chev" style="${pulse(distBefore + t * len)}"/>`;
+            }
           }
         }
       } else if (ST.fromTerm && !ST.toTerm) {
@@ -2012,18 +2049,24 @@
         if (fa < 0.02) continue;
         const icon = a.gw
           ? `<path d="M${p.x},${p.y - 6} L${p.x + 6},${p.y} L${p.x},${p.y + 6} L${p.x - 6},${p.y} Z" fill="#000" stroke="${MAP_C.gw}" stroke-width="1.8"/><circle cx="${p.x}" cy="${p.y}" r="1.8" fill="${MAP_C.gw}"/>`
-          : `<line x1="${p.x}" y1="${p.y + 2}" x2="${p.x}" y2="${p.y + 11}" stroke="${MAP_C.node}" stroke-width="1" opacity="0.45"/><circle cx="${p.x}" cy="${p.y}" r="2.9" fill="${MAP_C.node}"/>`;
-        const lw = a.label.length * 5.6 + 6;
-        const showLbl = fa > 0.5 && claim({ x: p.x + 7, y: p.y - 8, w: lw, h: 14 });
-        h += `<g class="cursor-pointer map-node" data-ak="${a.k}"${fa < 1 ? ` opacity="${fa}"` : ''}><circle cx="${p.x}" cy="${p.y}" r="11" fill="transparent"/>${icon}${showLbl ? `<text x="${p.x + 9}" y="${p.y + 4}" fill="${a.gw ? MAP_C.gw : '#C9CDD6'}" font-size="11.5" font-family="${MAP_FONT}" font-weight="500" letter-spacing="0.6">${a.label}</text>` : ''}</g>`;
+          : a.st
+            // 정거장: 목록과 같은 정거장 아이콘(기울어진 타원 + 양쪽 안테나)을 크게
+            ? `<g transform="translate(${p.x - 8},${p.y - 8}) scale(${16 / 24})" fill="none" stroke="${MAP_C.node}" stroke-width="2.4">${KIND_SHAPE.space}</g>`
+            // 행성: 실제 크기 비율대로 점
+            : `<circle cx="${p.x}" cy="${p.y}" r="${bodyR(a.rad).toFixed(1)}" fill="${MAP_C.node}"/>`;
+        const lx = a.gw ? 9 : a.st ? 12 : Math.round(bodyR(a.rad) + 7), lw = a.label.length * 5.6 + 6;
+        const showLbl = fa > 0.5 && claim({ x: p.x + lx - 2, y: p.y - 8, w: lw, h: 14 });
+        h += `<g class="cursor-pointer map-node" data-ak="${a.k}"${fa < 1 ? ` opacity="${fa}"` : ''}><circle cx="${p.x}" cy="${p.y}" r="11" fill="transparent"/>${icon}${showLbl ? `<text x="${p.x + lx}" y="${p.y + 4}" fill="${a.gw ? MAP_C.gw : '#C9CDD6'}" font-size="11.5" font-family="${MAP_FONT}" font-weight="500" letter-spacing="0.6">${a.label}</text>` : ''}</g>`;
       }
       // 거점이 없는 천체: 일반 거점과 같은 점 + 이름 (클릭 없음). 소행성대는 점 없이 이름만
       for (const { b, x, y } of extraNodes) {
-        if (!b.belt) h += `<line x1="${x}" y1="${y + 2}" x2="${x}" y2="${y + 11}" stroke="${MAP_C.node}" stroke-width="1" opacity="0.45"/><circle cx="${x}" cy="${y}" r="2.9" fill="${MAP_C.node}"/>`;
-        const lw = b.n.length * 5.6 + 6, lx = b.left ? x - 9 - lw : x + 7;
+        // Nyx I~III 은 반지름 자료가 없어 중간 크기(약 600 km 가정)로
+        const br = bodyR(600);
+        if (!b.belt) h += `<circle cx="${x}" cy="${y}" r="${br.toFixed(1)}" fill="${MAP_C.node}"/>`;
+        const lw = b.n.length * 5.6 + 6, lx = b.left ? x - br - 7 - lw : x + br + 5;
         // 이름은 궤도가 화면에서 충분히 클 때만 (안쪽 Nyx I, II 는 확대해야 보임)
         if (ST.cam.z * b.r > 20 && claim({ x: lx, y: y - 8, w: lw, h: 14 }))
-          h += `<text x="${b.left ? x - 9 : x + 9}" y="${y + 4}" text-anchor="${b.left ? 'end' : 'start'}" fill="#C9CDD6" font-size="11.5" font-family="${MAP_FONT}" font-weight="500" letter-spacing="0.6">${b.n}</text>`;
+          h += `<text x="${b.left ? x - br - 7 : x + br + 7}" y="${y + 4}" text-anchor="${b.left ? 'end' : 'start'}" fill="#C9CDD6" font-size="11.5" font-family="${MAP_FONT}" font-weight="500" letter-spacing="0.6">${b.n}</text>`;
       }
       svg.innerHTML = h + top;
     }
