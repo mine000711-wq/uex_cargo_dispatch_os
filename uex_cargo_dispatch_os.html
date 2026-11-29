@@ -401,6 +401,15 @@
       .map-sec .elb-body { display: flex; flex-direction: column; }
       .map-sec .map-box { flex: 1 1 auto; height: auto; min-height: 440px; }
     }
+    /* 스타맵 확대/축소: 왼쪽 위 세로 알약 한 쌍 (위는 위쪽, 아래는 아래쪽만 둥글게, 사이는 검은 틈) */
+    .map-zoom { position: absolute; z-index: 10; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 3px; }
+    .map-zoom button { position: relative; width: 44px; height: 34px; background: var(--sky); transition: filter .12s; }
+    .map-zoom button:first-child { border-radius: 22px 22px 3px 3px; }
+    .map-zoom button:last-child { border-radius: 3px 3px 22px 22px; }
+    .map-zoom button:hover { filter: brightness(1.15); }
+    .map-zoom button:active { filter: brightness(0.85); }
+    .map-zoom button::before, .map-zoom button.zin::after { content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 3px; background: #000; transform: translate(-50%, -50%); }
+    .map-zoom button.zin::after { transform: translate(-50%, -50%) rotate(90deg); }
     .map-box { position: relative; height: 440px; background: #000; border: 1px solid var(--line); border-radius: 14px 4px 4px 4px; overflow: hidden; touch-action: none; }
     @keyframes dash { to { stroke-dashoffset: -28; } }
     @keyframes beads { to { stroke-dashoffset: -18; } }
@@ -647,6 +656,8 @@
           <div class="elb-body">
             <div id="mapWrap" class="map-box">
               <svg id="starSvg" class="w-full h-full block select-none"></svg>
+              <!-- 확대/축소 버튼 -->
+              <div class="map-zoom"><button id="btnZoomIn" class="zin" aria-label="확대"></button><button id="btnZoomOut" aria-label="축소"></button></div>
               <!-- 사용자가 지도를 움직였을 때만 나타나는 화면 맞춤 버튼 -->
               <button id="btnRefit" class="sp-btn absolute z-10 top-6 right-6" style="--bc:var(--amber); display:none;">
                 <span class="r"><span class="sc-r">화면 맞춤</span></span>
@@ -1752,13 +1763,13 @@
       const SYS_TILT = 0.72;                      // 원반 기울기 (세로 압축 비율)
       const ORBIT_BODIES = { Stanton: ['Hurston', 'Crusader', 'ArcCorp', 'microTech'], Pyro: ['Monox', 'Bloom', 'Terminus', 'Pyro V'], Nyx: ['Levski'] };
       const SYS_LABEL = { Stanton: 'br', Pyro: 'tl', Nyx: 'bl' };
-      // Nyx 구현 예정 천체 (공식 Galactic Guide 배치: Nyx I·II 안쪽, Glaciem Ring(Delamar/Levski), 그 바깥 Nyx III, 가장자리 Keeger Belt)
+      // Nyx 의 거점 없는 천체 (공식 Galactic Guide 배치: Nyx I·II 안쪽, Glaciem Ring(Delamar/Levski), 그 바깥 Nyx III, 가장자리 Keeger Belt)
       // r 은 지도 단위의 궤도 반지름 (Levski 궤도 약 35, 게이트 약 190~210 사이에 배치), ang 은 그림 위치(도)
-      const PLANNED_BODIES = { Nyx: [
-        { n: 'Nyx I', r: 13, ang: 210 }, { n: 'Nyx II', r: 22, ang: 40 },
+      const EXTRA_BODIES = { Nyx: [
+        { n: 'Nyx I', r: 13, ang: 200, left: 1 }, { n: 'Nyx II', r: 22, ang: 40 },
         { n: 'Nyx III', r: 115, ang: 180, left: 1 }, { n: 'Keeger Belt', r: 175, ang: 65, belt: 1 }
       ] };
-      const sysBoxes = [];
+      const sysBoxes = [], extraNodes = [];
       for (const [sys, c] of Object.entries(SYS_CENTERS)) {
         const sc = w2s(c.x, c.y, W, H), rx = c.r * z, ry = rx * SYS_TILT;
         // 행성(공전 천체)이 도는 궤도에만 원을 그림 (기울어진 원반과 같은 비율의 타원)
@@ -1770,18 +1781,16 @@
           rings += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${orx}" ry="${orx * SYS_TILT}"/>`;
         }
         h += `<g fill="none" stroke="${c.c}" stroke-width="1.4" opacity="0.55">${rings}</g>`;
-        // 아직 게임에 없는(구현 예정) 천체: 점선 궤도 + 속이 빈 점 + 흐린 이름. 소행성대는 굵은 점 띠
-        for (const b of PLANNED_BODIES[sys] || []) {
+        // Nyx 의 나머지 천체: 다른 행성과 같은 실선 궤도 + 점 + 이름 (이름은 5단계에서 겹침 회피와 함께). 소행성대는 굵은 점 띠
+        for (const b of EXTRA_BODIES[sys] || []) {
           const orx = b.r * z, ory = orx * SYS_TILT;
           if (b.belt) {
-            h += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${orx}" ry="${ory}" fill="none" stroke="${c.c}" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 7" opacity="0.35"/>`;
+            h += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${orx}" ry="${ory}" fill="none" stroke="${c.c}" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 7" opacity="0.6"/>`;
           } else {
-            h += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${orx}" ry="${ory}" fill="none" stroke="${c.c}" stroke-width="1.2" stroke-dasharray="4 5" opacity="0.4"/>`;
+            h += `<ellipse cx="${sc.x}" cy="${sc.y}" rx="${orx}" ry="${ory}" fill="none" stroke="${c.c}" stroke-width="1.4" opacity="0.55"/>`;
           }
-          const ang = b.ang * Math.PI / 180, px = sc.x + orx * Math.cos(ang), py = sc.y + ory * Math.sin(ang);
-          if (!b.belt) h += `<circle cx="${px}" cy="${py}" r="4" fill="#000" stroke="${c.c}" stroke-width="1.6" opacity="0.8"/>`;
-          // 이름은 궤도가 화면에서 충분히 클 때만 (안쪽 Nyx I·II 는 확대해야 보임)
-          if (z * b.r > 30) h += `<text x="${b.left ? px - 8 : px + 8}" y="${py + 4}" text-anchor="${b.left ? 'end' : 'start'}" fill="${MAP_C.tick}" font-family="${MAP_FONT}" font-size="11" letter-spacing="1">${b.n.toUpperCase()} 예정</text>`;
+          const ang = b.ang * Math.PI / 180;
+          extraNodes.push({ b, x: sc.x + orx * Math.cos(ang), y: sc.y + ory * Math.sin(ang) });
         }
         h += sparkle(sc.x, sc.y, Math.max(9, rx * 0.08), '#F4F6FA');
 
@@ -1857,6 +1866,14 @@
         const lw = a.label.length * 5.6 + 6;
         const showLbl = claim({ x: p.x + 7, y: p.y - 8, w: lw, h: 14 });
         h += `<g class="cursor-pointer map-node" data-ak="${a.k}"><circle cx="${p.x}" cy="${p.y}" r="11" fill="transparent"/>${icon}${showLbl ? `<text x="${p.x + 9}" y="${p.y + 4}" fill="${a.gw ? MAP_C.gw : '#C9CDD6'}" font-size="11.5" font-family="${MAP_FONT}" font-weight="500" letter-spacing="0.6">${a.label}</text>` : ''}</g>`;
+      }
+      // 거점이 없는 천체: 일반 거점과 같은 점 + 이름 (클릭 없음). 소행성대는 점 없이 이름만
+      for (const { b, x, y } of extraNodes) {
+        if (!b.belt) h += `<line x1="${x}" y1="${y + 2}" x2="${x}" y2="${y + 11}" stroke="${MAP_C.node}" stroke-width="1" opacity="0.45"/><circle cx="${x}" cy="${y}" r="2.9" fill="${MAP_C.node}"/>`;
+        const lw = b.n.length * 5.6 + 6, lx = b.left ? x - 9 - lw : x + 7;
+        // 이름은 궤도가 화면에서 충분히 클 때만 (안쪽 Nyx I, II 는 확대해야 보임)
+        if (ST.cam.z * b.r > 20 && claim({ x: lx, y: y - 8, w: lw, h: 14 }))
+          h += `<text x="${b.left ? x - 9 : x + 9}" y="${y + 4}" text-anchor="${b.left ? 'end' : 'start'}" fill="#C9CDD6" font-size="11.5" font-family="${MAP_FONT}" font-weight="500" letter-spacing="0.6">${b.n}</text>`;
       }
       svg.innerHTML = h + top;
     }
@@ -2114,7 +2131,7 @@
 
       const wrap = $('mapWrap');
       let drag = false, sx = 0, sy = 0, moved = 0;
-      wrap.addEventListener('pointerdown', e => { if (!e.target.closest('#nodePop, #btnRefit')) { drag = true; sx = e.clientX; sy = e.clientY; moved = 0; cancelAnimationFrame(animReq); } });
+      wrap.addEventListener('pointerdown', e => { if (!e.target.closest('#nodePop, #btnRefit, .map-zoom')) { drag = true; sx = e.clientX; sy = e.clientY; moved = 0; cancelAnimationFrame(animReq); } });
       window.addEventListener('pointermove', e => {
         if (!drag) return;
         const dx = e.clientX - sx, dy = e.clientY - sy;
@@ -2150,6 +2167,20 @@
         if (hasSelection()) { ST.userPanned = true; syncRefitBtn(); }
         drawMap();
       }, { passive: false });
+
+      // 버튼 확대/축소: 화면 가운데 기준, 부드럽게
+      let lastZoomT = 0;
+      const zoomBy = f => {
+        $('nodePop').classList.add('hidden');
+        // 연달아 누르면 진행 중인 목표 배율에서 이어서, 아니면 지금 보이는 화면 기준
+        const now = performance.now(), base = now - lastZoomT < 450 ? ST.targetCam : ST.cam;
+        lastZoomT = now;
+        ST.targetCam = { x: base.x, y: base.y, z: Math.max(0.26, Math.min(2.6, base.z * f)) };
+        if (hasSelection()) { ST.userPanned = true; syncRefitBtn(); }
+        animateCam();
+      };
+      $('btnZoomIn').onclick = () => zoomBy(1.35);
+      $('btnZoomOut').onclick = () => zoomBy(1 / 1.35);
 
       const pickAnchor = isFrom => {
         const a = ST.popAnchor; $('nodePop').classList.add('hidden'); if (!a) return;
