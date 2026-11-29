@@ -36,9 +36,9 @@
     /* ── LCARS 팔레트: 회색 프레임이 주도하고 주황·하늘색은 포인트로만 ── */
     :root {
       --bg: #000000; --panel: #000000; --field: #000000; --field2: #000000; --line: #2A2E38;
-      --gray: #5C6272; --gray-lt: #8A90A2; --gray-dk: #363A46;
-      --orange: #E0643B; --salmon: #E8876B; --amber: #E39D55; --sky: #9CCBEA; --blue: #4BA3E0;
-      --ok: #2FBF71; --alert: #E24A3B; --red: #B83E28; --text: #E6E9EF; --muted: #8A90A2;
+      --gray: #585A68; --gray-lt: #9EA5BA; --gray-dk: #363A46;
+      --orange: #FF7744; --salmon: #EA9C72; --amber: #EB943A; --sky: #99CCFF; --blue: #4BA3E0;
+      --ok: #99CC33; --lav: #BAA4E5; --alert: #CF4F4F; --red: #B83E28; --text: #F3F4F7; --muted: #9EA5BA;
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--text); font-family: 'S-CoreDream', sans-serif; overflow-x: hidden; }
@@ -72,11 +72,11 @@
     .kpi-v { font: 500 30px/1.1 'Antonio', sans-serif; letter-spacing: .02em; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cm { font-family: 'S-CoreDream', Arial, sans-serif; font-weight: 600; margin: 0 0.04em; }
     .kpi-side { grid-row: 1 / 3; grid-column: 2; background: var(--gray-dk); }
-    .kpi-foot { grid-column: 1; background: var(--gray-dk); padding: 3px 10px; font: 500 11px/1.3 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #C9CDD6; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-foot { grid-column: 1; background: var(--gray-dk); padding: 3px 10px; font: 500 11px/1.3 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #BEC2CF; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .kpi.hot { background: var(--orange); color: #000; }
     .kpi.hot .kpi-l { color: #3A1206; }
-    .kpi.hot .kpi-side { background: #B54A27; }
-    .kpi.hot .kpi-foot { background: #B54A27; color: #1E0802; }
+    .kpi.hot .kpi-side { background: #CC5500; }
+    .kpi.hot .kpi-foot { background: #CC5500; color: #1E0802; }
 
     /* ── LCARS 엘보 프레임: 사이드바 + 상단 바 + 하단 바, 안쪽 오목 모서리 ── */
     .elb { --sw: 64px; --th: 18px; --bh: 5px; --bir: 10px; --r: 30px; --ir: 16px; --f: var(--gray); --a: var(--orange);
@@ -134,7 +134,7 @@
     .m-to .m-btn { justify-content: flex-start; }
     .m-btn:hover { filter: brightness(1.1); }
     /* 선택된 칸만 밝은 톤으로 점등 (띠 색은 그대로 이어짐) */
-    .m-from .m-btn.on { background: #F7C4A6; } .m-to .m-btn.on { background: #F8DDB5; }
+    .m-from .m-btn.on { background: #FCC19F; } .m-to .m-btn.on { background: #FFE1CA; }
     /* 버튼 위·아래는 띠 색 채움 칸이 엘보 모서리를 맡음 */
     .m-fill { flex: 0 0 28px; background: var(--bc); }
     .m-from .m-side > :first-child { border-top-left-radius: 24px; } .m-from .m-side > :last-child { border-bottom-left-radius: 24px; }
@@ -152,7 +152,7 @@
     .m-to .m-body::after { right: 0; bottom: 0; width: 9px; height: 9px; background: radial-gradient(circle at 0 0, transparent 8.5px, var(--bc) 9px); }
     .m-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 9px; }
     .readout { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; font-size: 12.5px; color: var(--gray-lt); }
-    .readout b { color: #E6E9EF; font-weight: 500; font-family: 'Antonio', sans-serif; font-size: 15px; letter-spacing: .04em; margin-left: 4px; }
+    .readout b { color: #F3F4F7; font-weight: 500; font-family: 'Antonio', sans-serif; font-size: 15px; letter-spacing: .04em; margin-left: 4px; }
 
     /* U1 바 스택: 유형 버튼 줄과 터미널 입력이 같은 높이 · 같은 캡 · 3px 틈, 둥근 곳은 줄 양 끝만 */
     .u1 { display: flex; flex-direction: column; gap: 3px; }
@@ -167,7 +167,7 @@
     .u1 .row.top .seg:last-child { border-radius: 0 17px 17px 0; }
     /* ALL: 캡 옆 정사각형 버튼. 켜져 있으면 세 유형 버튼은 꺼진 모양(필터는 전부 포함) */
     .u1 .row.top .seg.seg-all { flex: 0 0 34px; width: 34px; padding: 0 4px 3px; font-size: 15px; letter-spacing: .04em; justify-content: center; }
-    .u1 .field { flex: 1; min-width: 0; appearance: none; background: #000; border: 0; box-shadow: inset 0 0 0 2px var(--bc); color: #F1F3F7; padding: 0 12px; font-family: 'S-CoreDream', sans-serif; font-size: 13px; font-weight: 600; outline: none; cursor: pointer; text-overflow: ellipsis; }
+    .u1 .field { flex: 1; min-width: 0; appearance: none; background: #000; border: 0; box-shadow: inset 0 0 0 2px var(--bc); color: #F3F4F7; padding: 0 12px; font-family: 'S-CoreDream', sans-serif; font-size: 13px; font-weight: 600; outline: none; cursor: pointer; text-overflow: ellipsis; }
     .u1 .field:focus { box-shadow: inset 0 0 0 2px #FFFFFF; }
     .u1 .field option { background: #000; }
     .u1 .row { position: relative; }
@@ -187,7 +187,7 @@
     .od-segs { display: flex; align-items: center; gap: 4px; width: 100%; height: 16px; }
     .od-segs i { height: 16px; display: block; background: var(--salmon); }
     .od-segs.idle i { background: var(--gray-dk); }
-    .od-gate { flex: 0 0 auto; height: 22px; padding: 0 8px; border-radius: 11px; background: #B7AEDC; color: #1E1440; display: flex; align-items: center; font-size: 12px; }
+    .od-gate { flex: 0 0 auto; height: 22px; padding: 0 8px; border-radius: 11px; background: #BAA4E5; color: #1E1440; display: flex; align-items: center; font-size: 12px; }
     .od-cls { font-size: 11px; text-align: center; line-height: 1.3; white-space: nowrap; letter-spacing: .05em; }
     .pill-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 14px; border: 0; border-radius: 14px; background: var(--salmon); color: #000; font-size: 13px; font-weight: 600; cursor: pointer; }
     .pill-btn:hover { filter: brightness(1.12); }
@@ -205,16 +205,16 @@
     .shp-qt-sel { appearance: none; height: 26px; border: 0; border-radius: 13px; background: var(--salmon); color: #000; padding: 0 30px 0 14px; font: 500 14px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .05em; cursor: pointer; outline: none; }
     .shp-qt-sel:hover { filter: brightness(1.1); }
     .shp-qt-sel:focus-visible { box-shadow: 0 0 0 2px #FFFFFF; }
-    .shp-qt-sel option { background: #000; color: #F1F3F7; }
+    .shp-qt-sel option { background: #000; color: #F3F4F7; }
     .shp-qt .dn { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); font-size: 9px; color: #000; pointer-events: none; }
-    .shp-legend { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #C9CDD6; }
-    .shp-legend i { width: 11px; height: 11px; background: #F2C46A; display: inline-block; }
+    .shp-legend { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #BEC2CF; }
+    .shp-legend i { width: 11px; height: 11px; background: #FFCC99; display: inline-block; }
     .shp-name { margin-left: auto; color: var(--amber); font-size: 24px; line-height: 1; letter-spacing: .08em; }
 
     /* 3단 LCARS 드롭다운 */
     .lc-dd { display: flex; align-items: stretch; height: 38px; gap: 3px; width: 100%; }
     .lc-dd-cap { width: 12px; border-radius: 19px 0 0 19px; background: var(--bc, var(--gray)); flex-shrink: 0; }
-    .lc-dd-sel { flex: 1; min-width: 0; background: var(--field); border: 1px solid var(--line); color: #F1F3F7; padding: 0 10px; font-family: 'S-CoreDream', sans-serif; font-weight: 600; font-size: 13px; appearance: none; outline: none; cursor: pointer; }
+    .lc-dd-sel { flex: 1; min-width: 0; background: var(--field); border: 1px solid var(--line); color: #F3F4F7; padding: 0 10px; font-family: 'S-CoreDream', sans-serif; font-weight: 600; font-size: 13px; appearance: none; outline: none; cursor: pointer; }
     .lc-dd-sel:focus { border-color: var(--bc, var(--gray)); }
     .lc-dd-sel optgroup, .lc-dd-sel option { background: #000; }
     /* 화물 선택칸: 정렬 버튼과 같은 30px 높이 */
@@ -223,22 +223,22 @@
     .comm-dd .lc-dd-arr { border-radius: 0 15px 15px 0; }
     .comm-dd { position: relative; }
     .comm-dd .lc-dd-sel { cursor: text; }
-    .comm-dd .lc-dd-sel::placeholder { color: #5C6272; font-weight: 500; }
+    .comm-dd .lc-dd-sel::placeholder { color: #585A68; font-weight: 500; }
     .comm-clr { width: 64px; pointer-events: auto; cursor: pointer; font: 600 12px/1 'Antonio', sans-serif; letter-spacing: .1em; }
     .comm-clr:hover { filter: brightness(1.15); }
     /* 추천 목록: 입력칸 아래 LCARS 목록 (주황 왼쪽 막대, 한국어 + 작은 영어) */
     .comm-sug { position: absolute; left: 15px; right: 67px; top: calc(100% + 3px); z-index: 40; max-height: 320px; overflow-y: auto; background: #000; border: 2px solid var(--orange); border-top: 0; }
-    .comm-sug button { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 7px 12px; background: #000; border: 0; border-bottom: 1px solid var(--gray-dk); color: #F1F3F7; text-align: left; cursor: pointer; font: 600 14px/1.2 'S-CoreDream', sans-serif; }
+    .comm-sug button { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 7px 12px; background: #000; border: 0; border-bottom: 1px solid var(--gray-dk); color: #F3F4F7; text-align: left; cursor: pointer; font: 600 14px/1.2 'S-CoreDream', sans-serif; }
     .comm-sug button small { font: 500 11px/1 'Antonio', sans-serif; letter-spacing: .1em; color: var(--gray-lt); text-transform: uppercase; }
     .comm-sug button.on, .comm-sug button:hover { background: var(--orange); color: #000; }
     .comm-sug button.on small, .comm-sug button:hover small { color: #000; }
     /* 입력 가능한 드롭다운(콤보): 원래 select는 숨기고 값만 보관. 목록은 화물 추천 목록과 같은 LCARS 모양 */
     .combo-src { display: none !important; }
     .combo-inp { cursor: text !important; }
-    .combo-inp::placeholder { color: #8A90A2; opacity: 1; }
+    .combo-inp::placeholder { color: #9EA5BA; opacity: 1; }
     .combo-inp:focus { outline: none; }
     .combo-list { position: absolute; left: 29px; right: 67px; top: calc(100% + 3px); z-index: 45; max-height: 340px; overflow-y: auto; background: #000; border: 2px solid var(--bc, var(--orange)); border-top: 0; }
-    .combo-list button { display: block; width: 100%; padding: 7px 12px; background: #000; border: 0; border-bottom: 1px solid var(--gray-dk); color: #F1F3F7; text-align: left; cursor: pointer; font: 600 13px/1.25 'S-CoreDream', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .combo-list button { display: block; width: 100%; padding: 7px 12px; background: #000; border: 0; border-bottom: 1px solid var(--gray-dk); color: #F3F4F7; text-align: left; cursor: pointer; font: 600 13px/1.25 'S-CoreDream', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .combo-list button.cur { color: var(--bc, var(--orange)); }
     /* 함선 목록의 화물량: 이름 옆에 얇고 작게 */
     .combo-list button small { margin-left: 8px; font: 400 11px/1 'Antonio', sans-serif; letter-spacing: .08em; color: var(--gray-lt); }
@@ -262,15 +262,15 @@
 
     /* 탭형 세그먼트 */
     .seg-bar { display: inline-flex; height: 30px; gap: 3px; }
-    .seg-btn { height: 30px; padding: 0 11px; background: var(--gray-dk); color: #C9CDD6; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; transition: background .12s, color .12s; }
+    .seg-btn { height: 30px; padding: 0 11px; background: var(--gray-dk); color: #BEC2CF; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; transition: background .12s, color .12s; }
     .seg-btn:hover { background: #454A58; }
     /* 묶음 이름표: 켜진 버튼과 헷갈리지 않게 같은 색을 어둡게 */
-    #fullOnlyBar .seg-btn.on { background: #7CF0A8; }   /* 물량 필터를 켰을 때는 밝은 초록 */
+    #fullOnlyBar .seg-btn.on { background: #BBDD55; }   /* 물량 필터를 켰을 때는 밝은 초록 */
     .seg-cap { display: inline-flex; align-items: center; padding: 0 11px 0 14px; border-radius: 15px 0 0 15px; background: var(--bc); color: #000; font: 600 12.5px/1 'S-CoreDream', sans-serif; white-space: nowrap; }
     /* 계산 옵션의 숫자 칸: seg-bar 와 같은 높이의 LCARS 알약 (왼쪽 이름표, 가운데 입력, 오른쪽 단위) */
     .opt-num { display: inline-flex; height: 30px; gap: 3px; align-items: stretch; cursor: text; }
     .opt-num .cap { display: inline-flex; align-items: center; padding: 0 10px 0 14px; border-radius: 15px 0 0 15px; background: var(--bc); color: #000; font: 600 12.5px/1 'S-CoreDream', sans-serif; }
-    .opt-num input { width: 52px; background: var(--field); border: 1px solid var(--line); color: #F1F3F7; text-align: right; padding: 0 8px; font: 500 16px/1 'Antonio', sans-serif; letter-spacing: .04em; outline: none; }
+    .opt-num input { width: 52px; background: var(--field); border: 1px solid var(--line); color: #F3F4F7; text-align: right; padding: 0 8px; font: 500 16px/1 'Antonio', sans-serif; letter-spacing: .04em; outline: none; }
     .opt-num input:focus { border-color: var(--bc); }
     .opt-num .u { display: inline-flex; align-items: center; padding: 0 12px 0 8px; border-radius: 0 15px 15px 0; background: var(--bc); color: #000; font: 600 13px/1 'Antonio', sans-serif; }
     .route-pager { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 8px; }
@@ -285,11 +285,11 @@
     .seg-btn:only-child { border-radius: 15px; }
     .seg-btn.on { background: var(--bc, var(--sky)); color: #000; font-weight: 700; }
 
-    .lc-inp { height: 38px; background: var(--field); border: 1px solid var(--line); color: #F8FAFC; padding: 0 12px; border-radius: 3px; outline: none; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+    .lc-inp { height: 38px; background: var(--field); border: 1px solid var(--line); color: #F3F4F7; padding: 0 12px; border-radius: 3px; outline: none; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
     .fund-pill { --pc: var(--amber); display: flex; align-items: center; height: 56px; padding: 2px; border-radius: 28px; overflow: hidden; background: var(--pc); cursor: text; }
     /* 테두리와 오른쪽 캡을 한 덩어리 색 바탕으로: 선과 채움 사이 가는 틈이 안 생김. 검은 입력부만 안쪽에 둥글게 */
     .fund-pill:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--pc) 35%, transparent); }
-    .fund-pill input { flex: 1; min-width: 0; height: 100%; background: var(--field); border-radius: 26px 0 0 26px; border: 0; outline: none; padding: 0 18px 0 24px; color: #F8FAFC; text-align: right; font: 500 30px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .04em; -moz-appearance: textfield; }
+    .fund-pill input { flex: 1; min-width: 0; height: 100%; background: var(--field); border-radius: 26px 0 0 26px; border: 0; outline: none; padding: 0 18px 0 24px; color: #F3F4F7; text-align: right; font: 500 30px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .04em; -moz-appearance: textfield; }
     .fund-pill input::-webkit-outer-spin-button, .fund-pill input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .fund-pill input::placeholder { color: #626878; }
     .fund-cap { align-self: stretch; display: flex; align-items: center; padding: 0 20px 0 18px; background: transparent; color: #000; font: 500 18px/1 'Antonio', sans-serif; letter-spacing: .08em; }
@@ -323,13 +323,18 @@
     .rt-row.pinned .rt-idx { background: var(--ok); }
     .rt-row.sel .rt-idx { background: var(--orange); }
     .rt-row.sel .rt-grid { background: #0A0B0F; border-bottom: 2px solid var(--orange); }
-    .rt-comm { font: 500 17px/1.15 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .03em; text-transform: uppercase; color: #F1F3F7; }
-    .rt-path { font-size: 12.5px; line-height: 1.55; color: #E6E9EF; }
-    .rt-path .to { color: #C9CDD6; }
+    .rt-comm { font: 500 17px/1.15 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .03em; text-transform: uppercase; color: #F3F4F7; }
+    .rt-path { font-size: 12.5px; line-height: 1.55; color: #F3F4F7; }
+    .rt-path .to { color: #BEC2CF; }
     .rt-path .arw { color: var(--orange); margin-right: 3px; }
-    .rt-num { font: 500 17px/1 'Antonio', sans-serif; letter-spacing: .04em; color: #E6E9EF; }
+    /* 이름만 말줄임되고 상자 한도 칩과 경고 아이콘은 항상 보이게 */
+    .rt-path .rt-ln { display: flex; align-items: center; min-width: 0; white-space: nowrap; }
+    .rt-path .rt-ln > * { flex-shrink: 0; }
+    .rt-path .rt-ln .nm { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .rt-path .rt-ln .kg { margin-right: 4px; }
+    .rt-num { font: 500 17px/1 'Antonio', sans-serif; letter-spacing: .04em; color: #F3F4F7; }
     .rt-net { font: 500 20px/1 'Antonio', sans-serif; letter-spacing: .03em; }
-    .rt-sub { display: block; margin-top: 3px; font: 500 10.5px/1 'Antonio', sans-serif; letter-spacing: .12em; color: #B7AEDC; }
+    .rt-sub { display: block; margin-top: 3px; font: 500 10.5px/1 'Antonio', sans-serif; letter-spacing: .12em; color: #BAA4E5; }
     .rt-row .rt-detail { margin-left: 50px; }
     .rt-warn { display: inline-flex; vertical-align: -3px; margin-left: 6px; width: 15px; height: 15px; }
     .rt-warn .warn-ic { position: static; width: 15px; height: 15px; transform: none; animation: none; }
@@ -339,20 +344,21 @@
     .pin-tile .bx-plus { margin: 0 5px; color: var(--gray-lt); font-size: 14px; }
     .rt-detail { margin-top: 10px; }
     .pin-tiles.rt-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 0; }
+    .rt-cap { display: inline-block; vertical-align: 1px; margin-left: 6px; padding: 0 6px; border-radius: 7px; background: var(--lav, #BAA4E5); color: #000; font: 600 10px/14px 'Antonio', sans-serif; letter-spacing: .08em; }
     .rt-detail .pin-foot { margin-top: 10px; }
     .rt-detail a.sp-btn { text-decoration: none; }
-    .cap-load { color: #E39D55; }
+    .cap-load { color: #EB943A; }
     .pin-elb { margin-bottom: 12px; --sw: 40px; --r: 20px; --th: 16px; }
     .pin-elb .elb-title { font-size: 19px; }
     .pin-elb .elb-body { padding: 12px 4px 12px calc(var(--ir) + 4px); cursor: pointer; }
     .pin-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--gray-dk); }
-    .pin-comm { font: 500 26px/1.05 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .04em; color: #F1F3F7; text-transform: uppercase; }
+    .pin-comm { font: 500 26px/1.05 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .04em; color: #F3F4F7; text-transform: uppercase; }
     /* 화물 이름 아래 작은 영어 원어 (LCARS 보조 라벨) */
-    .c-en { display: block; font: 500 11px/1.2 'Antonio', sans-serif; letter-spacing: .1em; color: #8A90A2; text-transform: uppercase; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .c-en { display: block; font: 500 11px/1.2 'Antonio', sans-serif; letter-spacing: .1em; color: #9EA5BA; text-transform: uppercase; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     /* 확정 상자·비교 머리: 영어는 한국어 오른쪽에 나란히 (글자 아랫선 맞춤) */
     .pin-comm .c-en, .cmp-hd .nm .c-en { display: inline; font-size: 14px; margin-left: 10px; vertical-align: baseline; }
     .cmp-hd .nm .c-en { font-size: 12px; margin-left: 8px; }
-    .pin-path { margin-top: 5px; font-size: 13px; color: #C9CDD6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pin-path { margin-top: 5px; font-size: 13px; color: #BEC2CF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pin-path .arw { color: var(--orange); margin: 0 4px; }
     .pin-path .jmp { color: var(--amber); font: 500 12px 'Antonio', sans-serif; letter-spacing: .08em; margin-left: 6px; }
     .pin-net { text-align: right; flex-shrink: 0; }
@@ -363,7 +369,7 @@
     .pin-tile { background: var(--gray-dk); padding: 6px 9px 6px; text-align: right; min-width: 0; }
     .pin-tile:first-child { border-radius: 12px 0 0 12px; }
     .pin-tile:last-child { border-radius: 0 3px 3px 0; }
-    .pin-tile .pv { display: block; margin-top: 5px; font: 500 19px/1 'Antonio', sans-serif; letter-spacing: .04em; color: #F1F3F7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pin-tile .pv { display: block; margin-top: 5px; font: 500 19px/1 'Antonio', sans-serif; letter-spacing: .04em; color: #F3F4F7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pin-tile { position: relative; }
     .pin-tile.alert { background: var(--alert); }
     .pin-tile.warn { background: var(--amber); }
@@ -378,7 +384,7 @@
     .pin-to { color: var(--gray-lt); font-size: 13px; }
     .pin-price { --pc: var(--orange); flex: 1 1 220px; display: flex; align-items: stretch; height: 34px; padding: 2px; background: var(--pc); border-radius: 17px; overflow: hidden; cursor: text; }
     .pin-price .cap { display: flex; align-items: center; padding: 0 12px 0 12px; background: transparent; color: #000; font: 500 13px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
-    .pin-price input { flex: 1; min-width: 0; background: #000; border: 0; outline: none; padding: 0 8px; color: #F8FAFC; text-align: right; font: 500 20px/1 'Antonio', sans-serif; letter-spacing: .04em; }
+    .pin-price input { flex: 1; min-width: 0; background: #000; border: 0; outline: none; padding: 0 8px; color: #F3F4F7; text-align: right; font: 500 20px/1 'Antonio', sans-serif; letter-spacing: .04em; }
     .pin-price input::placeholder { color: #626878; }
     .pin-price .unit { display: flex; align-items: center; padding: 0 12px 0 4px; background: #000; border-radius: 0 15px 15px 0; color: var(--gray-lt); font: 500 12px/1 'Antonio', sans-serif; letter-spacing: .1em; }
     /* 루트 비교: 두 루트를 나란히, 항목마다 더 나은 쪽에 초록 막대 */
@@ -393,24 +399,25 @@
     .cmp-elb .elb-body { padding: 12px 4px 12px calc(var(--ir) + 4px); }
     .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3px; row-gap: 0; }
     .cmp-hd { position: relative; padding: 6px 10px 8px; background: var(--gray-dk); min-width: 0; }
-    .cmp-hd .cmp-pick { position: absolute; top: 6px; right: 8px; height: 24px; }
-    .cmp-hd .cmp-pick .r { min-width: 64px; padding: 0 12px 2px 18px; font-size: 12px; }
-    .cmp-hd .tag { font: 500 12px/1 'Antonio', sans-serif; letter-spacing: .14em; color: #000; background: var(--sl, var(--sky)); border-radius: 10px; padding: 3px 10px; display: inline-block; }
-    .cmp-hd .nm { margin-top: 6px; font: 500 20px/1.1 'Antonio', 'S-CoreDream', sans-serif; color: #F1F3F7; text-transform: uppercase; }
-    .cmp-hd .pth { margin-top: 4px; font-size: 12px; color: #C9CDD6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cmp-hd .cmp-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; }
+    .cmp-hd .cmp-pick { height: 24px; margin-left: auto; }
+    .cmp-hd .cmp-pick .r { min-width: 64px; padding: 1px 14px 0 18px; align-items: center; font-size: 13px; }
+    .cmp-hd .tag { display: inline-flex; align-items: center; justify-content: flex-end; height: 24px; flex: 0 1 104px; min-width: max-content; padding: 1px 14px 0; border-radius: 12px; font: 600 13px/1 'Antonio', sans-serif; letter-spacing: .12em; color: #000; background: var(--sl, var(--sky)); }
+    .cmp-hd .nm { margin-top: 6px; font: 500 20px/1.1 'Antonio', 'S-CoreDream', sans-serif; color: #F3F4F7; text-transform: uppercase; }
+    .cmp-hd .pth { margin-top: 4px; font-size: 12px; color: #BEC2CF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cmp-hd .pth .arw { color: var(--orange); }
     .cmp-hd .jmp { color: var(--amber); font: 500 12px 'Antonio', sans-serif; letter-spacing: .08em; margin-left: 4px; }
     .cmp-empty { display: flex; align-items: center; justify-content: center; text-align: center; background: transparent; border: 2px dashed var(--gray-dk); color: var(--gray-lt); font-size: 12px; padding: 10px; }
     .cmp-hd { margin-bottom: 3px; }
-    .cmp-v { position: relative; display: flex; align-items: center; justify-content: flex-end; padding: 0 12px; background: #15171D; font: 500 19px/1 'Antonio', sans-serif; color: #E6E8EE; height: 37px; border-bottom: 3px solid #000; }
+    .cmp-v { position: relative; display: flex; align-items: center; justify-content: flex-end; padding: 0 12px; background: #15171D; font: 500 19px/1 'Antonio', sans-serif; color: #F3F4F7; height: 37px; border-bottom: 3px solid #000; }
     .cmp-v.last { height: 42px; border-bottom-width: 8px; }
     .cmp-v small { font-size: 11px; color: var(--gray-lt); margin-left: 4px; letter-spacing: .06em; }
     .cmp-v.win { color: var(--ok); }
     .cmp-v.win::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--ok); }
     /* 비교표 매입·매각가 직접 고치기: 값 칸 안의 밑줄 입력 */
-    .cmp-inp { width: 100%; min-width: 0; background: transparent; border: 0; border-bottom: 2px solid var(--gray-dk); color: #E6E8EE; text-align: right; font: 500 19px/1 'Antonio', sans-serif; padding: 2px 0; outline: none; }
-    .cmp-inp:focus { border-bottom-color: var(--lav, #B7A6E6); }
-    .cmp-inp.ed { color: var(--lav, #B7A6E6); }
+    .cmp-inp { width: 100%; min-width: 0; background: transparent; border: 0; border-bottom: 2px solid var(--gray-dk); color: #F3F4F7; text-align: right; font: 500 19px/1 'Antonio', sans-serif; padding: 2px 0; outline: none; }
+    .cmp-inp:focus { border-bottom-color: var(--lav, #BAA4E5); }
+    .cmp-inp.ed { color: var(--lav, #BAA4E5); }
     .cmp-v.alert { color: var(--alert); } .cmp-v.warn { color: var(--amber); }
     .cmp-verdict { grid-column: 1 / span 2; padding: 8px 12px; background: var(--ok); color: #000; font: 500 15px/1.2 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .06em; text-align: right; }
     .cmp-foot { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; }
@@ -493,7 +500,7 @@
       <h1 class="hdr-title">Cargo Dispatch OS</h1>
       <div class="hdr-bar grow" aria-hidden="true"></div>
       <div class="hdr-ctrl">
-        <span id="syncBdg" class="bdg mono text-xs !h-[30px] !px-3" style="color:#9CCBEA">UEX 2.0 연결 대기</span>
+        <span id="syncBdg" class="bdg mono text-xs !h-[30px] !px-3" style="color:#99CCFF">UEX 2.0 연결 대기</span>
         <button id="btnSync" class="sp-btn" style="--bc:var(--sky)">
           <span class="r"><span class="sc-r">동기화</span></span>
         </button>
@@ -590,7 +597,7 @@
                 <svg id="shipSvg" class="shp-svg" role="img" aria-label="함선 측면 화물 도식"></svg>
                 <div class="shp-foot">
                   <span id="kpiScu" class="shp-pill" style="background:var(--sky)">2,200 SCU</span>
-                  <span id="kpiBox" class="shp-pill" style="background:#B7AEDC">32 SCU MAX</span>
+                  <span id="kpiBox" class="shp-pill" style="background:#BAA4E5">32 SCU MAX</span>
                   <label class="shp-qt" title="퀀텀 드라이브"><select id="selQt" class="shp-qt-sel" aria-label="퀀텀 드라이브"></select><span class="dn">▼</span></label>
                   <span class="shp-legend ant"><i></i>= 1 SCU 1.25 m ×N 좌우 나란히</span>
                   <span id="shpName" class="shp-name ant"></span>
@@ -639,7 +646,7 @@
 
             <!-- 목록 필터·정렬: 목록 바로 위 -->
             <div class="flex flex-wrap items-center gap-2 mb-3">
-              <div class="seg-bar" style="--bc:#B7AEDC">
+              <div class="seg-bar" style="--bc:#BAA4E5">
                 <button class="seg-btn" id="btnNoJump" aria-pressed="false" title="같은 성계 안 루트만"><span class="sc-c">점프 제외</span></button>
               </div>
               <!-- 물량 필터: 둘 다 꺼져 있으면 전체. 만선(재고, 수요 ≥ 목표) 또는 여유(경고 기준보다 넉넉) 중 하나만 켤 수 있고, 다시 누르면 꺼짐 -->
@@ -721,12 +728,12 @@
                 <span class="r"><span class="sc-r">화면 맞춤</span></span>
               </button>
               <!-- 거점 클릭 시 미니 팝업 -->
-              <div id="nodePop" class="hidden absolute z-20 bg-black/95 border border-[#5C6272] rounded-md p-2 shadow-xl min-w-[200px]">
-                <div id="popTitle" class="f-hd text-[13px] text-[#9CCBEA] mb-1.5 truncate"></div>
+              <div id="nodePop" class="hidden absolute z-20 bg-black/95 border border-[#585A68] rounded-md p-2 shadow-xl min-w-[200px]">
+                <div id="popTitle" class="f-hd text-[13px] text-[#99CCFF] mb-1.5 truncate"></div>
                 <div class="flex gap-1">
-                  <button id="popSetFrom" class="flex-1 h-7 rounded-l-full bg-[#E0643B] text-black text-xs font-bold"><span class="sc-c">출발지로 지정</span></button>
-                  <button id="popSetTo" class="flex-1 h-7 bg-[#E39D55] text-black text-xs font-bold"><span class="sc-c">목적지로 지정</span></button>
-                  <button id="popClear" class="px-2.5 h-7 rounded-r-full bg-[#363A46] text-[#C9CDD6] text-xs"><span class="sc-c">해제</span></button>
+                  <button id="popSetFrom" class="flex-1 h-7 rounded-l-full bg-[#FF7744] text-black text-xs font-bold"><span class="sc-c">출발지로 지정</span></button>
+                  <button id="popSetTo" class="flex-1 h-7 bg-[#EB943A] text-black text-xs font-bold"><span class="sc-c">목적지로 지정</span></button>
+                  <button id="popClear" class="px-2.5 h-7 rounded-r-full bg-[#363A46] text-[#BEC2CF] text-xs"><span class="sc-c">해제</span></button>
                 </div>
               </div>
             </div>
@@ -738,19 +745,27 @@
 
     <!-- 팬 키트 고지: 공식 함선 모델 렌더 사용 -->
     <footer class="mt-6 mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5E6474]">
-      <span class="ant tracking-[.2em] text-[#8A90A2]">Made by the Community</span>
+      <span class="ant tracking-[.2em] text-[#9EA5BA]">Made by the Community</span>
       <span>Star Citizen®, ship designs © Cloud Imperium Rights LLC. 비공식 팬 제작 도구 시세 데이터 UEX Corp 외곽선 도식 Star Citizen Wiki (CC BY-SA 4.0) 화물 격자 위치 Motherlode (cryon.rocks, 게임 파일 기준)</span>
     </footer>
   </div>
 
   <script>
-    // 1. 제조사별 23종 함선 스펙 & S1~S3 퀀텀 드라이브 데이터
+    // 1. 제조사별 함선 스펙 (97종: 화물칸이 있고 퀀텀 이동이 되는 비행 가능 함선, UEX 차량 목록 + Star Citizen Wiki 화물칸)
+    //    [이름, SCU, 최대 상자, 퀀텀 드라이브 크기]. 퀀텀 S4 함선(890 Jump, Idris)은 S4 드라이브 속도 자료가 없어 S3 목록으로 계산
     const SHIP_GROUPS = [
-      ['Drake Interplanetary', [['Drake Ironclad', 2200, 32, 'S3'], ['Drake Ironclad Assault', 1440, 32, 'S3'], ['Drake Caterpillar', 576, 24, 'S3'], ['Drake Cutlass Black', 46, 16, 'S2'], ['Drake Cutter', 4, 2, 'S1']]],
-      ['MISC', [['MISC Hull C', 4608, 32, 'S3'], ['MISC Hull B', 512, 32, 'S2'], ['MISC Starlancer MAX', 224, 32, 'S2'], ['MISC Freelancer MAX', 120, 16, 'S2'], ['MISC Hull A', 64, 16, 'S1']]],
-      ['Crusader Industries', [['Crusader C2 Hercules', 696, 32, 'S3'], ['Crusader M2 Hercules', 522, 32, 'S3'], ['Crusader A2 Hercules', 216, 32, 'S3'], ['Crusader C1 Spirit', 64, 32, 'S2']]],
-      ['RSI', [['RSI Galaxy', 720, 32, 'S3'], ['RSI Hermes', 288, 32, 'S2'], ['RSI Constellation Taurus', 174, 32, 'S2'], ['RSI Zeus Mk II CL', 128, 32, 'S2']]],
-      ['Gatac / Anvil / Argo / Banu', [['Gatac Railen', 640, 32, 'S2'], ['Anvil Liberator', 400, 32, 'S3'], ['Argo RAFT', 192, 32, 'S2'], ['Banu Merchantman', 2880, 32, 'S3'], ['Anvil Carrack', 456, 16, 'S3']]]
+      ["Aegis Dynamics", [["Aegis Idris-P", 1374, 32, 'S3'], ["Aegis Idris-M", 1326, 16, 'S3'], ["Aegis Reclaimer", 420, 24, 'S3'], ["Aegis Hammerhead", 64, 16, 'S3'], ["Aegis Tiburon", 64, 32, 'S3'], ["Aegis Avenger Titan", 8, 4, 'S1'], ["Aegis Avenger Titan Renegade", 8, 4, 'S1'], ["Aegis Redeemer", 2, 1, 'S2']]],
+      ["Anvil Aerospace", [["Anvil Carrack", 456, 16, 'S3'], ["Anvil Carrack Expedition", 456, 16, 'S3'], ["Anvil Liberator", 400, 32, 'S3'], ["Anvil Asgard", 180, 32, 'S2'], ["Anvil Valkyrie", 90, 4, 'S2'], ["Anvil Valkyrie Liberator Edition", 90, 4, 'S2'], ["Anvil C8 Pisces", 4, 2, 'S1'], ["Anvil C8X Pisces Expedition", 4, 2, 'S1'], ["Anvil Paladin", 4, 2, 'S2'], ["Anvil F7C Hornet Mk II", 2, 2, 'S1']]],
+      ["Argo Astronautics", [["Argo MOTH", 224, 24, 'S2'], ["Argo RAFT", 192, 32, 'S2'], ["Argo MOLE", 32, 16, 'S2'], ["Argo SRV", 12, 4, 'S2']]],
+      ["Consolidated Outland", [["C.O. Nomad", 24, 16, 'S1'], ["C.O. Mustang Alpha", 4, 2, 'S1'], ["C.O. Mustang Alpha Vindicator", 4, 2, 'S1']]],
+      ["Crusader Industries", [["Crusader C2 Hercules", 696, 32, 'S3'], ["Crusader M2 Hercules", 522, 32, 'S3'], ["Crusader A2 Hercules", 216, 32, 'S3'], ["Crusader Mercury Star Runner", 114, 24, 'S2'], ["Crusader C1 Spirit", 64, 32, 'S2'], ["Crusader Intrepid", 8, 2, 'S1']]],
+      ["Drake Interplanetary", [["Drake Ironclad", 2200, 32, 'S3'], ["Drake Ironclad Assault", 1440, 32, 'S3'], ["Drake Caterpillar", 576, 24, 'S3'], ["Drake Caterpillar Pirate Edition", 576, 24, 'S3'], ["Drake Corsair", 72, 24, 'S2'], ["Drake Golem Ox", 64, 32, 'S1'], ["Drake Cutlass Black", 46, 16, 'S2'], ["Drake Clipper", 12, 8, 'S1'], ["Drake Cutlass Blue", 12, 2, 'S2'], ["Drake Cutlass Red", 12, 2, 'S2'], ["Drake Vulture", 12, 8, 'S1'], ["Drake Cutter", 4, 2, 'S1'], ["Drake Cutter Rambler", 2, 1, 'S1'], ["Drake Cutter Scout", 2, 1, 'S1']]],
+      ["Esperia", [["Esperia Prowler Utility", 32, 16, 'S2']]],
+      ["Gatac Manufacture", [["Gatac Railen", 640, 32, 'S2'], ["Gatac Tyilui", 96, 24, 'S2'], ["Gatac Syulen", 6, 1, 'S1']]],
+      ["Grey's Market", [["Grey's Market Shiv", 32, 32, 'S2']]],
+      ["MISC", [["MISC Hull C", 4608, 32, 'S3'], ["MISC Hull B", 512, 32, 'S2'], ["MISC Starfarer", 291, 24, 'S3'], ["MISC Starfarer Gemini", 291, 24, 'S3'], ["MISC Starlancer MAX", 224, 32, 'S2'], ["MISC Freelancer MAX", 120, 16, 'S2'], ["MISC Starlancer TAC", 96, 32, 'S2'], ["MISC Freelancer", 66, 32, 'S2'], ["MISC Hull A", 64, 16, 'S1'], ["MISC Freelancer DUR", 36, 16, 'S2'], ["MISC Freelancer MIS", 36, 16, 'S2'], ["MISC Fortune", 16, 4, 'S1'], ["MISC Reliant Kore", 6, 2, 'S1'], ["MISC Reliant Tana", 1, 1, 'S1']]],
+      ["Origin Jumpworks", [["Origin 890 Jump", 388, 32, 'S3'], ["Origin 600i Executive Edition", 44, 2, 'S2'], ["Origin 600i Explorer", 44, 2, 'S2'], ["Origin 400i", 42, 24, 'S2'], ["Origin 600i Touring", 20, 2, 'S2'], ["Origin 315p", 12, 4, 'S1'], ["Origin 300i", 8, 4, 'S1'], ["Origin 135c", 6, 2, 'S1'], ["Origin 325a", 4, 4, 'S1'], ["Origin 350r", 4, 4, 'S1'], ["Origin 100i", 2, 2, 'S1'], ["Origin 125a", 2, 2, 'S1'], ["Origin M80", 2, 1, 'S2']]],
+      ["RSI", [["RSI Galaxy", 720, 32, 'S3'], ["RSI Polaris", 576, 32, 'S3'], ["RSI Hermes", 288, 32, 'S2'], ["RSI Constellation Mk V Centaurus", 240, 32, 'S2'], ["RSI Constellation Taurus", 174, 32, 'S2'], ["RSI Zeus Mk II CL", 128, 32, 'S2'], ["RSI Constellation Mk IV Andromeda", 96, 32, 'S2'], ["RSI Constellation Mk IV Aquila", 96, 32, 'S2'], ["RSI Perseus", 96, 32, 'S3'], ["RSI Constellation Mk IV Phoenix", 80, 32, 'S2'], ["RSI Apollo Medivac", 32, 16, 'S2'], ["RSI Apollo Triage", 32, 16, 'S2'], ["RSI Zeus Mk II ES", 32, 16, 'S2'], ["RSI Aurora Mk I CL", 6, 2, 'S1'], ["RSI Aurora Mk I SE", 6, 2, 'S1'], ["RSI Salvation", 6, 4, 'S1'], ["RSI Aurora Mk I ES", 3, 2, 'S1'], ["RSI Aurora Mk I LN", 3, 2, 'S1'], ["RSI Aurora Mk I LX", 3, 2, 'S1'], ["RSI Aurora Mk I MR", 3, 2, 'S1']]]
     ];
     const SHIPS = SHIP_GROUPS.flatMap(([m, list]) => list.map(s => ({ m, name: s[0], scu: s[1], box: s[2], qt: s[3] })));
     const QT_DRIVES = {
@@ -945,7 +960,7 @@
     };
 
     // 2. 연속 월드맵 성계 및 7개 독립 게이트웨이 좌표계
-    const SYS_CENTERS = { Stanton: { x: -430, y: 260, c: '#9CCBEA', r: 290 }, Pyro: { x: 40, y: -270, c: '#E0643B', r: 295 }, Nyx: { x: 490, y: 120, c: '#E39D55', r: 220 } };
+    const SYS_CENTERS = { Stanton: { x: -430, y: 260, c: '#99CCFF', r: 290 }, Pyro: { x: 40, y: -270, c: '#FF7744', r: 295 }, Nyx: { x: 490, y: 120, c: '#EB943A', r: 220 } };
     const MAP_ANCHORS = [
       { k: 'Hurston', rad: 1000, s: 'Stanton', x: -340, y: 290, label: 'Hurston / Lorville' },
       { k: 'Everus', st: 1, s: 'Stanton', x: -322, y: 268, label: 'Everus Harbor' },
@@ -1047,7 +1062,7 @@
 
     // 3. 상태 관리
     const ST = {
-      shipIdx: 0, manualScu: 0, qtSpeed: 295, tune: 1, budget: 0,
+      shipIdx: Math.max(0, SHIPS.findIndex(sh => sh.name === 'Drake Ironclad')), manualScu: 0, qtSpeed: 295, tune: 1, budget: 0,
       fromSys: [], fromTerm: '', toSys: [], toTerm: '', routeClass: 'all',
       fromKinds: new Set(['space', 'city', 'ground']), toKinds: new Set(['space', 'city', 'ground']), tradeTids: new Set(),
       sort: 'profit', commFilter: '', commQuery: '', fullOnly: 0, nearRatio: (() => { try { const v = Number(localStorage.getItem('uex_near_ratio_v1')); return v >= 100 && v <= 300 ? v / 100 : 1.2; } catch (_) { return 1.2; } })(), capMode: 'safe', priceMode: 'last', hideZero: true,
@@ -1057,9 +1072,9 @@
 
     // 위치 유형: UEX 터미널의 id_space_station / id_city / id_outpost 로 구분. pad = 접근(도킹·착륙) 예상 분
     const KIND = {
-      space: { g: '⊘', label: 'Space', ko: '우주 정거장', c: '#9CCBEA', pad: 1.6 },
-      city: { g: '⬠', label: 'City', ko: '대도시', c: '#E39D55', pad: 3.0 },
-      ground: { g: '○', label: 'Ground', ko: '지상 거점', c: '#E8876B', pad: 3.5 }
+      space: { g: '⊘', label: 'Space', ko: '우주 정거장', c: '#99CCFF', pad: 1.6 },
+      city: { g: '⬠', label: 'City', ko: '대도시', c: '#EB943A', pad: 3.0 },
+      ground: { g: '○', label: 'Ground', ko: '지상 거점', c: '#EA9C72', pad: 3.5 }
     };
     // 퀀텀 마커 아이콘 (4.x HUD 모양, 게임 스크린샷을 따라 그림)
     // 정거장 = 좌상→우하로 길게 기운 납작한 타원 + 반대 대각선(우상·좌하)으로 타원 밖에 튀어나온 짧은 선
@@ -1154,7 +1169,7 @@
     async function syncUEX(force = false) {
       const bdg = $('syncBdg');
       bdg.textContent = 'UEX 2.0 수신중...';
-      bdg.style.color = '#E39D55';
+      bdg.style.color = '#EB943A';
       try {
         let rawT, rawC, rawP;
         const cached = !force && sessionStorage.getItem('uex_live_v10');
@@ -1177,7 +1192,8 @@
           const looksOrbital = /station|gateway|harbor|point|tressler|seraphim|orbituary|ruin|checkmate|levski|tdd|city/i.test(`${dispName} ${t.type || ''}`);
           const kind = Number(t.id_space_station) > 0 ? 'space' : Number(t.id_city) > 0 ? 'city' : Number(t.id_outpost) > 0 ? 'ground' : looksOrbital ? 'space' : 'ground';
           const isOrbital = kind !== 'ground';
-          const obj = { id, sys, dispName, rawName: t.name, kind, isOrbital, planet: t.planet_name, moon: t.moon_name, station: t.space_station_name };
+          // mcs: 이 터미널에서 사고팔 수 있는 가장 큰 상자 (UEX max_container_size, 0 = 미등록)
+          const obj = { id, sys, dispName, rawName: t.name, kind, isOrbital, planet: t.planet_name, moon: t.moon_name, station: t.space_station_name, mcs: Number(t.max_container_size) || 0 };
           obj.anchor = resolveAnchor(obj);
           ST.terminals.set(id, obj);
         }
@@ -1207,13 +1223,13 @@
         populateCommDropdown();
         computeRoutes();
         bdg.textContent = `UEX LIVE (${ST.terminals.size}개 터미널)`;
-        bdg.style.color = '#2FBF71';
+        bdg.style.color = '#99CC33';
       } catch (_) {
         bdg.textContent = '연결 지연 — 우측 동기화 재시도';
-        bdg.style.color = '#E0643B';
+        bdg.style.color = '#FF7744';
         ['kpiCap', 'kpiMargin', 'kpiBest'].forEach(id => { $(id).textContent = '—'; });
         $('kpiBestFoot').textContent = 'UEX 연결 지연';
-        $('routeList').innerHTML = `<div class="p-8 text-center text-xs text-[#8A90A2]">UEX 서버 응답이 지연되었습니다. 우측 상단 <b class="text-[#9CCBEA]">[동기화]</b> 버튼을 눌러 다시 연결해 주세요.</div>`;
+        $('routeList').innerHTML = `<div class="p-8 text-center text-xs text-[#9EA5BA]">UEX 서버 응답이 지연되었습니다. 우측 상단 <b class="text-[#99CCFF]">[동기화]</b> 버튼을 눌러 다시 연결해 주세요.</div>`;
       }
     }
 
@@ -1456,14 +1472,16 @@
             const padMin = KIND[tB.kind].pad + KIND[tS.kind].pad;
             // 상차 시간은 자동 상차 기준 (하차 시간은 없다고 봄). 상자 수에 비례:
             // 실측 Ironclad 32SCU×54 + 24SCU×18 (72상자) = 약 13분 → 상자당 약 10.8초
-            const loadMin = boxCount(loadScu) * LOAD_MIN_PER_BOX;
+            // 출발지·도착지 중 작은 상자 한도에 맞춰 사야 양쪽 엘리베이터를 다 통과함 → 상자가 잘게 나뉘면 상차 시간이 늘어남
+            const boxCap = routeCap(tB, tS);
+            const loadMin = boxCount(loadScu, boxCap) * LOAD_MIN_PER_BOX;
             const estMin = Math.max(6, qtMin + jumpMin + padMin + loadMin);
             const cph = (dispProfit / estMin) * 60;
 
             out.push({
               key: `${cid}_${b.tid}_${s.tid}`, comm, tB, tS, buyUnit, sellUnit, unitMargin,
               stock: b.stock, demand: s.demand, demandEst: s.demandEst, demandKnown, targetScu, desired, loadScu, soldScu, leftover,
-              profit: dispProfit, fullProfit, roi, estMin, qtMin, jumpMin, padMin, loadMin, gm, cph
+              profit: dispProfit, fullProfit, roi, estMin, qtMin, jumpMin, padMin, loadMin, gm, cph, boxCap
             });
           }
         }
@@ -1511,23 +1529,36 @@
     // 함선별 자동 상차 컨테이너 조합 (b: [크기, 개수] 큰 것부터, m: 자동 상차가 안 되는 내부 사물함 SCU)
     // Star Citizen Wiki API 의 화물칸 크기(가로×높이×길이)에 컨테이너(32=2×2×8, 24=2×2×6, 16=2×2×4, 8=2×2×2, 4=2×1×2, 2=1×1×2, 1)를
     // 상자 수가 가장 적게 채운 결과. Ironclad 는 실측(32×54 + 24×18)과 일치. 데이터 없는 함선은 큰 상자부터 채움.
-    const SHIP_PACK = {"Drake Ironclad":{"b":[[32,54],[24,18]],"m":40},"Drake Ironclad Assault":{"b":[[32,36],[24,12]],"m":0},"Drake Caterpillar":{"b":[[24,16],[16,3],[4,4],[2,56],[1,16]],"m":0},"Drake Cutlass Black":{"b":[[16,2],[2,6],[1,2]],"m":0},"Drake Cutter":{"b":[[2,2]],"m":0},"MISC Hull C":{"b":[[32,144]],"m":0},"MISC Hull B":{"b":[[32,16]],"m":0},"MISC Starlancer MAX":{"b":[[32,6],[4,8]],"m":0},"MISC Freelancer MAX":{"b":[[16,4],[4,8],[2,12]],"m":0},"MISC Hull A":{"b":[[16,4]],"m":0},"Crusader C2 Hercules":{"b":[[32,20],[2,28]],"m":0},"Crusader M2 Hercules":{"b":[[32,10],[4,40],[2,21]],"m":0},"Crusader A2 Hercules":{"b":[[32,6],[24,1]],"m":0},"Crusader C1 Spirit":{"b":[[32,2]],"m":0},"RSI Hermes":{"b":[[32,8],[16,2]],"m":0},"RSI Constellation Taurus":{"b":[[32,2],[24,2],[4,15],[2,1]],"m":0},"RSI Zeus Mk II CL":{"b":[[32,2],[4,8],[2,16]],"m":0},"Gatac Railen":{"b":[[32,20]],"m":0},"Anvil Liberator":{"b":[[32,10],[16,4],[2,8]],"m":0},"Argo RAFT":{"b":[[32,6]],"m":0},"Anvil Carrack":{"b":[[16,27],[2,12]],"m":0}};
+    const SHIP_PACK = {"Drake Ironclad":{"b":[[32,54],[24,18]],"m":40},"Drake Ironclad Assault":{"b":[[32,36],[24,12]],"m":0},"Drake Caterpillar":{"b":[[24,16],[16,3],[4,4],[2,56],[1,16]],"m":0},"Drake Cutlass Black":{"b":[[16,2],[2,6],[1,2]],"m":0},"Drake Cutter":{"b":[[2,2]],"m":0},"MISC Hull C":{"b":[[32,144]],"m":0},"MISC Hull B":{"b":[[32,16]],"m":0},"MISC Starlancer MAX":{"b":[[32,6],[4,8]],"m":0},"MISC Freelancer MAX":{"b":[[16,4],[4,8],[2,12]],"m":0},"MISC Hull A":{"b":[[16,4]],"m":0},"Crusader C2 Hercules":{"b":[[32,20],[2,28]],"m":0},"Crusader M2 Hercules":{"b":[[32,10],[4,40],[2,21]],"m":0},"Crusader A2 Hercules":{"b":[[32,6],[24,1]],"m":0},"Crusader C1 Spirit":{"b":[[32,2]],"m":0},"RSI Hermes":{"b":[[32,8],[16,2]],"m":0},"RSI Constellation Taurus":{"b":[[32,2],[24,2],[4,15],[2,1]],"m":0},"RSI Zeus Mk II CL":{"b":[[32,2],[4,8],[2,16]],"m":0},"Gatac Railen":{"b":[[32,20]],"m":0},"Anvil Liberator":{"b":[[32,10],[16,4],[2,8]],"m":0},"Argo RAFT":{"b":[[32,6]],"m":0},"Anvil Carrack":{"b":[[16,27],[2,12]],"m":0},"Origin 100i":{"b":[[2,1]],"m":0},"Origin 125a":{"b":[[2,1]],"m":0},"Origin 135c":{"b":[[2,3]],"m":0},"Origin 300i":{"b":[[4,2]],"m":0},"Origin 315p":{"b":[[4,3]],"m":0},"Origin 325a":{"b":[[4,1]],"m":0},"Origin 350r":{"b":[[4,1]],"m":0},"Origin 400i":{"b":[[24,1],[2,8],[1,2]],"m":0},"Origin 600i Executive Edition":{"b":[[2,20],[1,4]],"m":0},"Origin 600i Explorer":{"b":[[2,20],[1,4]],"m":0},"Origin 600i Touring":{"b":[[2,8],[1,4]],"m":0},"Origin 890 Jump":{"b":[[32,6],[24,4],[16,2],[2,28],[1,12]],"m":0},"RSI Apollo Medivac":{"b":[[16,2]],"m":0},"RSI Apollo Triage":{"b":[[16,2]],"m":0},"RSI Aurora Mk I CL":{"b":[[2,3]],"m":0},"RSI Aurora Mk I ES":{"b":[[2,1],[1,1]],"m":0},"RSI Aurora Mk I LN":{"b":[[2,1],[1,1]],"m":0},"RSI Aurora Mk I LX":{"b":[[2,1],[1,1]],"m":0},"RSI Aurora Mk I MR":{"b":[[2,1],[1,1]],"m":0},"Aegis Avenger Titan":{"b":[[4,2]],"m":0},"Aegis Avenger Titan Renegade":{"b":[[4,2]],"m":0},"Anvil C8 Pisces":{"b":[[2,2]],"m":0},"Anvil C8X Pisces Expedition":{"b":[[2,2]],"m":0},"Anvil Carrack Expedition":{"b":[[16,27],[2,12]],"m":0},"Drake Caterpillar Pirate Edition":{"b":[[24,16],[16,3],[4,4],[2,56],[1,16]],"m":0},"RSI Constellation Mk IV Andromeda":{"b":[[32,2],[4,8]],"m":0},"RSI Constellation Mk IV Aquila":{"b":[[32,2],[4,8]],"m":0},"RSI Constellation Mk IV Phoenix":{"b":[[32,2],[2,8]],"m":0},"Drake Corsair":{"b":[[24,2],[16,1],[2,4]],"m":0},"Drake Cutlass Blue":{"b":[[2,4],[1,4]],"m":0},"Drake Cutlass Red":{"b":[[2,4],[1,4]],"m":0},"Drake Cutter Scout":{"b":[[1,2]],"m":0},"Drake Cutter Rambler":{"b":[[1,2]],"m":0},"Anvil F7C Hornet Mk II":{"b":[[2,1]],"m":0},"MISC Freelancer":{"b":[[32,1],[4,4],[2,9]],"m":0},"MISC Freelancer DUR":{"b":[[16,1],[4,2],[2,6]],"m":0},"MISC Freelancer MIS":{"b":[[16,1],[4,2],[2,6]],"m":0},"Aegis Hammerhead":{"b":[[16,4]],"m":0},"Aegis Idris-M":{"b":[[16,80],[2,22],[1,2]],"m":0},"Aegis Idris-P":{"b":[[32,6],[24,2],[16,65],[8,4],[2,30],[1,2]],"m":0},"Crusader Mercury Star Runner":{"b":[[24,3],[4,9],[2,2],[1,2]],"m":0},"Argo MOLE":{"b":[[16,2]],"m":0},"C.O. Mustang Alpha":{"b":[[2,2]],"m":0},"C.O. Mustang Alpha Vindicator":{"b":[[2,2]],"m":0},"C.O. Nomad":{"b":[[16,1],[2,4]],"m":0},"RSI Perseus":{"b":[[32,3]],"m":0},"RSI Polaris":{"b":[[32,12],[24,8]],"m":0},"Aegis Reclaimer":{"b":[[24,4],[16,4],[8,8],[4,8],[2,72],[1,20]],"m":0},"Aegis Redeemer":{"b":[[1,2]],"m":0},"MISC Reliant Kore":{"b":[[2,2],[1,2]],"m":0},"MISC Reliant Tana":{"b":[[1,1]],"m":0},"Argo SRV":{"b":[[4,2],[2,2]],"m":0},"MISC Starfarer":{"b":[[24,4],[16,4],[8,2],[4,10],[2,35],[1,5]],"m":0},"MISC Starfarer Gemini":{"b":[[24,4],[16,4],[8,2],[4,10],[2,35],[1,5]],"m":0},"Gatac Syulen":{"b":[[1,6]],"m":0},"Anvil Valkyrie":{"b":[[4,18],[2,9]],"m":0},"Anvil Valkyrie Liberator Edition":{"b":[[4,18],[2,9]],"m":0},"Drake Vulture":{"b":[[8,1],[2,2]],"m":0},"RSI Zeus Mk II ES":{"b":[[16,2]],"m":0},"MISC Fortune":{"b":[[4,3],[2,2]],"m":0},"Crusader Intrepid":{"b":[[2,4]],"m":0},"Anvil Paladin":{"b":[[2,2]],"m":0},"Anvil Asgard":{"b":[[32,4],[2,24],[1,4]],"m":0},"Esperia Prowler Utility":{"b":[[16,2]],"m":0},"Grey's Market Shiv":{"b":[[32,1]],"m":0},"Drake Clipper":{"b":[[8,1],[2,2]],"m":0},"Drake Golem Ox":{"b":[[32,2]],"m":0},"RSI Salvation":{"b":[[4,1],[2,1]],"m":0},"Argo MOTH":{"b":[[24,8],[16,2]],"m":0},"RSI Aurora Mk I SE":{"b":[[2,3]],"m":0},"Origin M80":{"b":[[1,2]],"m":0},"Aegis Tiburon":{"b":[[32,2]],"m":0},"Gatac Tyilui":{"b":[[24,4]],"m":0},"RSI Constellation Mk V Centaurus":{"b":[[32,6],[24,2]],"m":0},"RSI Galaxy":{"b":[[32,19],[24,2],[16,4]],"m":0}};
+    const BOX_SIZES = [32, 24, 16, 8, 4, 2, 1];
+    // 상자 한 칸을 한도(cap) 이하 상자로 나눔. 칸은 2×2×길이라 길이만 나누면 됨 (32 → 24+8, 32 → 16+16, 24 → 16+8)
+    const splitBox = (sz, cap) => { const out = []; let r = sz; for (const s of BOX_SIZES) if (s <= cap) while (r >= s) { out.push(s); r -= s; } return out; };
+    // 터미널 상자 한도 (미등록이면 0 = 제한 없음으로 봄)
+    const termCap = t => (t && t.mcs > 0 ? t.mcs : 0);
+    // 루트 상자 한도 = 함선 최대 상자, 출발지 한도, 도착지 한도 중 가장 작은 값
+    const routeCap = (tB, tS) => Math.min(SHIPS[ST.shipIdx].box, ...[termCap(tB), termCap(tS)].filter(Boolean));
+    // 터미널 상자 한도가 함선 최대 상자보다 작을 때만 이름 옆에 칩으로 표시
+    const capChip = t => { const c = termCap(t); return c && c < SHIPS[ST.shipIdx].box ? `<span class="rt-cap">MAX ${c}</span>` : ''; };
     // 실을 양(scu)에 맞춰 이 함선 조합에서 큰 상자부터 꺼냄 → [[크기, 개수]...], auto = 자동 상차 상자 수
-    function shipBoxes(scu) {
-      const sh = SHIPS[ST.shipIdx], pk = SHIP_PACK[sh.name];
+    // cap: 터미널 상자 한도. 한도보다 큰 칸은 한도 이하 상자 여러 개로 채움
+    function shipBoxes(scu, cap = 99) {
+      const sh = SHIPS[ST.shipIdx], pk = SHIP_PACK[sh.name], lim = Math.min(sh.box, cap);
       let rem = Math.max(0, Math.round(scu)), auto = 0;
       const res = new Map(), add = (sz, n) => { if (n > 0) res.set(sz, (res.get(sz) || 0) + n); };
       if (pk) {
-        for (const [sz, cnt] of pk.b) { const n = Math.min(cnt, Math.floor(rem / sz)); add(sz, n); auto += n; rem -= n * sz; }
-        if (pk.m && rem > 0) { const n = Math.min(Math.floor(pk.m / 8), Math.floor(rem / 8)); add(8, n); rem -= n * 8; }
+        const slots = new Map();
+        for (const [sz, cnt] of pk.b) for (const q of splitBox(sz, lim)) slots.set(q, (slots.get(q) || 0) + cnt);
+        for (const [sz, cnt] of [...slots].sort((a, b) => b[0] - a[0])) { const n = Math.min(cnt, Math.floor(rem / sz)); add(sz, n); auto += n; rem -= n * sz; }
+        const lb = Math.min(8, lim);
+        if (pk.m && rem > 0) { const n = Math.min(Math.floor(pk.m / lb), Math.floor(rem / lb)); add(lb, n); rem -= n * lb; }
       }
-      for (const sz of [32, 24, 16, 8, 4, 2, 1].filter(s => s <= sh.box)) { const n = Math.floor(rem / sz); add(sz, n); auto += n; rem -= n * sz; }
+      for (const sz of BOX_SIZES.filter(s => s <= lim)) { const n = Math.floor(rem / sz); add(sz, n); auto += n; rem -= n * sz; }
       return { list: [...res.entries()].sort((a, b) => b[0] - a[0]), auto };
     }
     // 상자 수 (상차 시간용: 자동 상차 상자만)
-    function boxCount(scu) { return shipBoxes(scu).auto; }
-    function boxSplit(scu) {
-      return shipBoxes(scu).list.map(([sz, n]) => `${sz}SCU×${n}`).join(' + ') || '1SCU×1';
+    function boxCount(scu, cap) { return shipBoxes(scu, cap).auto; }
+    function boxSplit(scu, cap) {
+      return shipBoxes(scu, cap).list.map(([sz, n]) => `${sz}SCU×${n}`).join(' + ') || '1SCU×1';
     }
 
     // 결과가 바뀌었을 때만(같은 결과를 다시 그릴 때는 말고) 줄 등장 애니메이션
@@ -1546,7 +1577,7 @@
       const sig = routePage + '#' + pageRoutes.map(r => `${r.key}:${Math.round(r.profit)}`).join('|');
       if (sig !== routeSig) { routeSig = sig; replay(el, 'rt-reveal'); clearTimeout(renderRoutes.t); renderRoutes.t = setTimeout(() => el.classList.remove('rt-reveal'), 1200); }
       if (!ST.routes.length) {
-        el.innerHTML = `<div class="p-8 text-center text-xs text-[#8A90A2]">조건에 일치하는 실시간 무역 루트가 없습니다. 필터를 완화해 보세요.</div>`;
+        el.innerHTML = `<div class="p-8 text-center text-xs text-[#9EA5BA]">조건에 일치하는 실시간 무역 루트가 없습니다. 필터를 완화해 보세요.</div>`;
         $('routePager').innerHTML = '';
         return;
       }
@@ -1587,13 +1618,13 @@
               <div class="rt-comm truncate">${commName(r.comm)}</div>
             </div>
             <div class="col-span-6 min-w-0 rt-path">
-              <div class="truncate">${glyph(r.tB)} <span class="font-semibold">${termLabel(r.tB)}</span>${mark(sLv)}</div>
-              <div class="truncate to"><span class="arw">▸</span>${glyph(r.tS)} ${termLabel(r.tS)}${mark(dLv)}</div>
+              <div class="rt-ln">${glyph(r.tB)}<span class="nm font-semibold">${termLabel(r.tB)}</span>${capChip(r.tB)}${mark(sLv)}</div>
+              <div class="rt-ln to"><span class="arw">▸</span>${glyph(r.tS)}<span class="nm">${termLabel(r.tS)}</span>${capChip(r.tS)}${mark(dLv)}</div>
             </div>
             <!-- 적재량 칸은 뺌 (선택 루트, 비교표에서 확인) -->
             <div class="col-span-1 text-right rt-num">${m}:${s}${r.tB.sys !== r.tS.sys ? '<span class="rt-sub">◇ JUMP</span>' : ''}</div>
             <div class="col-span-2 text-right">
-              <div class="rt-net ${r.profit >= 0 ? 'text-[#2FBF71]' : 'text-[#E0643B]'}">${kpiNum(r.profit, true)}</div>
+              <div class="rt-net ${r.profit >= 0 ? 'text-[#99CC33]' : 'text-[#FF7744]'}">${kpiNum(r.profit, true)}</div>
             </div>
           </div>
           </div>
@@ -1607,7 +1638,7 @@
             </div>
             <div class="pin-foot">
               <button class="sp-btn" style="--bc:var(--ok)" data-pin="${r.key}"><span class="r"><span class="sc-r">선택</span></span></button>
-              <button class="sp-btn" style="--bc:var(--lav, #B7A6E6)" data-cmp="${r.key}"><span class="r"><span class="sc-r">비교에 담기</span></span></button>
+              <button class="sp-btn" style="--bc:var(--lav, #BAA4E5)" data-cmp="${r.key}"><span class="r"><span class="sc-r">비교에 담기</span></span></button>
               <button class="sp-btn" style="--bc:var(--amber)" data-chain="${r.tS.id}"><span class="r"><span class="sc-r">도착지를 새 출발지로</span></span></button>
               <a class="sp-btn" style="--bc:var(--sky)" href="https://uexcorp.space/commodities/info/name/${encodeURIComponent(r.comm.en.toLowerCase().replace(/\s+/g, '-'))}/" target="_blank" rel="noopener"><span class="r"><span class="sc-r">UEX</span></span></a>
             </div>
@@ -1648,7 +1679,7 @@
     // 재고·수요 경고 단계: 목표보다 적으면 alert(레드), 목표의 120% 이하면 warn(주황)
     const shortLevel = (v, target) => v === null || v === undefined ? '' : v < target ? 'alert' : v <= target * ST.nearRatio ? 'warn' : '';
     // 상자 구성: 크기는 크게, ×개수는 작게
-    const boxHtml = scu => shipBoxes(scu).list.map(([sz, n]) => `${sz}<small class="bx-n">×${n}</small>`).join('<span class="bx-plus">+</span>') || '1<small class="bx-n">×1</small>';
+    const boxHtml = (scu, cap) => shipBoxes(scu, cap).list.map(([sz, n]) => `${sz}<small class="bx-n">×${n}</small>`).join('<span class="bx-plus">+</span>') || '1<small class="bx-n">×1</small>';
     // LCARS 경고 아이콘: 모서리를 깎은 삼각형 + 느낌표
     const WARN_ICON = '<svg class="warn-ic" viewBox="0 0 24 24" aria-label="부족"><path d="M12 2.5 L22.5 20.5 H1.5 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 9 V14.2" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.5" fill="currentColor"/></svg>';
     function renderPinned() {
@@ -1658,7 +1689,7 @@
       if (!p || !p.comm || !p.tB || !p.tS) { el.innerHTML = ''; return; }
       const glyph = t => `<span style="color:${KIND[t.kind].c}">${kindIcon(t.kind)}</span>`;
       const m = Math.floor(p.estMin), sec = String(Math.round((p.estMin - m) * 60)).padStart(2, '0');
-      const pf = pinCalc(p).profit;
+      const pf = pinCalc(p).profit, pCap = routeCap(p.tB, p.tS);
       const dem = p.demand === null || p.demand === undefined ? '?' : `${p.demandEst ? '약 ' : ''}${kpiNum(p.demand)}`;
       const status = p.manBuy || p.manSell ? '직접 입력한 가격으로 계산' : p.live ? '실시간 값' : '현재 조건 밖 선택 당시 값';
       // 재고·수요 경고: 목표 적재보다 적으면 레드 알람, 목표의 120% 이하로 빠듯하면 주황 경고 (왼쪽 빈칸에 경고 아이콘)
@@ -1672,7 +1703,7 @@
           <div class="pin-head">
             <div class="min-w-0">
               <div class="pin-comm">${commName(p.comm)}</div>
-              <div class="pin-path">${glyph(p.tB)} ${termLabel(p.tB)} <span class="arw">▸</span> ${glyph(p.tS)} ${termLabel(p.tS)}${p.tB.sys !== p.tS.sys ? ' <span class="jmp">◇ JUMP</span>' : ''}</div>
+              <div class="pin-path">${glyph(p.tB)} ${termLabel(p.tB)}${capChip(p.tB)} <span class="arw">▸</span> ${glyph(p.tS)} ${termLabel(p.tS)}${capChip(p.tS)}${p.tB.sys !== p.tS.sys ? ' <span class="jmp">◇ JUMP</span>' : ''}</div>
             </div>
             <div class="pin-net"><span class="pl">Net 순수익</span><span id="pinProfit" class="${pf >= 0 ? 'pos' : 'neg'}">${kpiNum(pf, true)}</span></div>
           </div>
@@ -1681,12 +1712,12 @@
             ${tile('Time 소요', `${m}:${sec}`)}
             ${tile('Supply 공급', kpiNum(p.stock), 'SCU', '', short.supply)}
             ${tile('Demand 수요', dem, 'SCU', '', short.demand)}
-            ${tile('Boxes 상자', boxHtml(p.loadScu), '', 'wide')}
+            ${tile('Boxes 상자', boxHtml(p.loadScu, pCap), '', 'wide')}
           </div>
           <div class="pin-prices">${price('buy', 'Buy', p.manBuy, p.buyUnit)}<span class="pin-to">▸</span>${price('sell', 'Sell', p.manSell, p.sellUnit)}</div>
           <div class="pin-foot">
             <button class="sp-btn" style="--bc:var(--orange)" data-unpin="1"><span class="r"><span class="sc-r">선택 해제</span></span></button>
-            <button class="sp-btn" style="--bc:var(--lav, #B7A6E6)" data-cmp="pinned"><span class="r"><span class="sc-r">비교에 담기</span></span></button>
+            <button class="sp-btn" style="--bc:var(--lav, #BAA4E5)" data-cmp="pinned"><span class="r"><span class="sc-r">비교에 담기</span></span></button>
             <button class="sp-btn" style="--bc:var(--amber)" data-chain="${p.tS.id}"><span class="r"><span class="sc-r">도착지를 새 출발지로</span></span></button>
             <a class="sp-btn" style="--bc:var(--sky)" href="https://uexcorp.space/commodities/info/name/${encodeURIComponent(p.comm.en.toLowerCase().replace(/\s+/g, '-'))}/" target="_blank" rel="noopener"><span class="r"><span class="sc-r">UEX</span></span></a>
             <span class="stale">${status}</span>
@@ -1740,8 +1771,8 @@
       ];
       const priceInp = (c, k) => { const i = C.indexOf(c); const base = k === 'buy' ? c.buy0 : c.sell0; const edited = base && c[k] !== base;
         return `<input class="cmp-inp${edited ? ' ed' : ''}" data-cmpprice="${i}:${k}" inputmode="numeric" autocomplete="off" value="${fmt(c[k])}"><small>aUEC</small>`; };
-      const ic = (k) => `<span style="color:${KIND[k] ? KIND[k].c : '#8A90A2'}">${KIND[k] ? kindIcon(k) : ''}</span>`;
-      const head = (c, i) => c ? `<div class="cmp-hd"><span class="tag" style="--sl:${i ? 'var(--amber)' : 'var(--sky)'}">ROUTE ${i ? 'B' : 'A'}</span>${c.route ? `<button class="sp-btn cmp-pick" style="--bc:var(--ok)" data-cmppick="${i}"><span class="r"><span class="sc-r">선택</span></span></button>` : ''}
+      const ic = (k) => `<span style="color:${KIND[k] ? KIND[k].c : '#9EA5BA'}">${KIND[k] ? kindIcon(k) : ''}</span>`;
+      const head = (c, i) => c ? `<div class="cmp-hd"><div class="cmp-top"><span class="tag" style="--sl:${i ? 'var(--amber)' : 'var(--sky)'}">ROUTE ${i ? 'B' : 'A'}</span>${c.route ? `<button class="sp-btn cmp-pick" style="--bc:var(--ok)" data-cmppick="${i}"><span class="r"><span class="sc-r">선택</span></span></button>` : ''}</div>
           <div class="nm">${c.kr === c.en ? c.en : `${c.kr}<span class="c-en">${c.en}</span>`}</div>
           <div class="pth">${ic(c.fromKind)} ${c.from} <span class="arw">▸</span> ${ic(c.toKind)} ${c.to}${c.jump ? ' <span class="jmp">◇ JUMP</span>' : ''}</div></div>`
         : `<div class="cmp-empty">목록에서 루트를 펼치고<br>비교에 담기를 누르세요</div>`;
@@ -1764,7 +1795,7 @@
           : `1회 순수익은 ROUTE ${bp || '동률'}, 시간당 수익은 ROUTE ${bh || '동률'}`;
         g += `<div class="cmp-verdict">${txt}</div>`;
       }
-      el.innerHTML = `<section class="elb narrow cmp-elb${fresh ? ' elb-in' : ''}" style="--a:var(--lav, #B7A6E6)">
+      el.innerHTML = `<section class="elb narrow cmp-elb${fresh ? ' elb-in' : ''}" style="--a:var(--lav, #BAA4E5)">
         <div class="elb-side"><div class="elb-seg s1">CMP</div><div class="elb-seg s2">02</div><div class="elb-seg s3"></div></div>
         <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h3 class="elb-title">루트 비교</h3></div>
         <div class="elb-body">
@@ -1901,7 +1932,7 @@
     const w2s = (wx, wy, W, H) => ({ x: W / 2 + (wx - ST.cam.x) * ST.cam.z, y: H / 2 + (wy - ST.cam.y) * ST.cam.z });
 
     // STAR MAP 렌더링: LCARS 택티컬 맵 스타일 (월드 격자 · 브래킷 눈금 · 극좌표 성계 링 · 레티클 · 콜아웃 · 곡선 화살표)
-    const MAP_C = { jump: '#5FB4FF', buy: '#E0643B', sell: '#2FBF71', gw: '#E39D55', node: '#E6E9EF', lav: '#B7AEDC', grid: '#121725', tick: '#8E87B8', sky: '#9CCBEA' };
+    const MAP_C = { jump: '#70B5FF', buy: '#FF7744', sell: '#99CC33', gw: '#EB943A', node: '#F3F4F7', lav: '#BAA4E5', grid: '#1A1626', tick: '#8E87B8', sky: '#99CCFF' };
     const MAP_FONT = 'Antonio,S-CoreDream,sans-serif';
 
     function arcPath(p1, p2, bend = 0.16) {
@@ -2007,7 +2038,7 @@
           const ang = b.ang * Math.PI / 180;
           extraNodes.push({ b, x: sc.x + orx * Math.cos(ang), y: sc.y + ory * Math.sin(ang) });
         }
-        h += sparkle(sc.x, sc.y, Math.max(9, rx * 0.08), '#F4F6FA');
+        h += sparkle(sc.x, sc.y, Math.max(9, rx * 0.08), '#F3F4F7');
 
         // 이름: 원반 바깥 대각선 모서리 (Stanton 우하단 · Pyro 좌상단 · Nyx 좌하단), 알약 박스 없이
         const pos = SYS_LABEL[sys] || 'br', right = pos[1] === 'r', below = pos[0] === 'b';
@@ -2112,7 +2143,7 @@
             : `<circle cx="${p.x}" cy="${p.y}" r="${bodyR(a.rad).toFixed(1)}" fill="${MAP_C.node}"/>`;
         const lx = a.gw ? 9 : a.st ? 12 : Math.round(bodyR(a.rad) + 7), lw = a.label.length * 5.6 + 6;
         const showLbl = fa > 0.5 && claim({ x: p.x + lx - 2, y: p.y - 8, w: lw, h: 14 });
-        h += `<g class="cursor-pointer map-node" data-ak="${a.k}"${fa < 1 ? ` opacity="${fa}"` : ''}><circle cx="${p.x}" cy="${p.y}" r="11" fill="transparent"/>${icon}${showLbl ? `<text x="${p.x + lx}" y="${p.y + 4}" fill="${a.gw ? MAP_C.gw : '#C9CDD6'}" font-size="11.5" font-family="${MAP_FONT}" font-weight="500" letter-spacing="0.6">${a.label}</text>` : ''}</g>`;
+        h += `<g class="cursor-pointer map-node" data-ak="${a.k}"${fa < 1 ? ` opacity="${fa}"` : ''}><circle cx="${p.x}" cy="${p.y}" r="11" fill="transparent"/>${icon}${showLbl ? `<text x="${p.x + lx}" y="${p.y + 4}" fill="${a.gw ? MAP_C.gw : '#BEC2CF'}" font-size="11.5" font-family="${MAP_FONT}" font-weight="500" letter-spacing="0.6">${a.label}</text>` : ''}</g>`;
       }
       // 거점이 없는 천체: 일반 거점과 같은 점 + 이름 (클릭 없음). 소행성대는 점 없이 이름만
       for (const { b, x, y } of extraNodes) {
@@ -2122,7 +2153,7 @@
         const lw = b.n.length * 5.6 + 6, lx = b.left ? x - br - 7 - lw : x + br + 5;
         // 이름은 궤도가 화면에서 충분히 클 때만 (안쪽 Nyx I, II 는 확대해야 보임)
         if (ST.cam.z * b.r > 20 && claim({ x: lx, y: y - 8, w: lw, h: 14 }))
-          h += `<text x="${b.left ? x - br - 7 : x + br + 7}" y="${y + 4}" text-anchor="${b.left ? 'end' : 'start'}" fill="#C9CDD6" font-size="11.5" font-family="${MAP_FONT}" font-weight="500" letter-spacing="0.6">${b.n}</text>`;
+          h += `<text x="${b.left ? x - br - 7 : x + br + 7}" y="${y + 4}" text-anchor="${b.left ? 'end' : 'start'}" fill="#BEC2CF" font-size="11.5" font-family="${MAP_FONT}" font-weight="500" letter-spacing="0.6">${b.n}</text>`;
       }
       svg.innerHTML = h + top;
     }
@@ -2145,7 +2176,7 @@
       if (!lines) {
         // 측면 자료가 없는 함선: 도식 없이 표시만
         svg.setAttribute('viewBox', '0 0 1000 120');
-        svg.innerHTML = `<text x="500" y="66" text-anchor="middle" fill="#5C6272" font-family="Antonio,sans-serif" font-size="22" letter-spacing="4">NO SIDE PROFILE ${sh.name.toUpperCase()}</text>`;
+        svg.innerHTML = `<text x="500" y="66" text-anchor="middle" fill="#585A68" font-family="Antonio,sans-serif" font-size="22" letter-spacing="4">NO SIDE PROFILE ${sh.name.toUpperCase()}</text>`;
         return;
       }
       const W = lines.w, H = lines.h, padT = 70, padB = 100, padX = 30;
@@ -2153,8 +2184,8 @@
       // rot = 기울어진 렌더를 바로 세우는 회전 (화면 기준 도, cargo_editor.html 에서 조정)
       const rot = (art && art.rot) || 0;
       let h = `<title>Line art traced from a side view of the ship (design © Cloud Imperium Games)</title><g transform="rotate(${rot} ${W / 2} ${H / 2})"><g transform="translate(${W},0) scale(-1,1)">`;
-      h += `<g fill="none" stroke="#E39D55" stroke-width="1.2" stroke-linejoin="round" opacity="0.55">${lines.details.map(d => `<path d="${d}"/>`).join('')}</g>`;
-      h += `<g fill="none" stroke="#E0643B" stroke-width="2.4" stroke-linejoin="round">${lines.outline.map(d => `<path d="${d}"/>`).join('')}</g></g></g>`;
+      h += `<g fill="none" stroke="#EB943A" stroke-width="1.2" stroke-linejoin="round" opacity="0.55">${lines.details.map(d => `<path d="${d}"/>`).join('')}</g>`;
+      h += `<g fill="none" stroke="#FF7744" stroke-width="2.4" stroke-linejoin="round">${lines.outline.map(d => `<path d="${d}"/>`).join('')}</g></g></g>`;
 
       // 화물 격자: 실제 격자 크기를 선체 길이에 비례해 그림. 칸 하나 = 1 SCU 상자(1.25 m)의 옆면
       const blocks = (art && art.cargo) || [];
@@ -2167,15 +2198,15 @@
           const x = W - b.x * W - bw, y = b.yb * H - bh;          // 좌우 반전 (기수 오른쪽)
           const g0 = groups.get(b.g) || { scu: 0, n: b.n, x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
           if (b.behind) {   // 옆에서 보면 다른 칸 뒤에 겹치는 칸: 어긋난 테두리로만
-            h += `<rect x="${(x + 4).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="none" stroke="#F2C46A" stroke-width="1" opacity="0.45"/>`;
+            h += `<rect x="${(x + 4).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="none" stroke="#FFCC99" stroke-width="1" opacity="0.45"/>`;
             g0.scu += b.scu; groups.set(b.g, g0); return;
           }
           const cols = Math.max(1, Math.round(b.l / 1.25)), rows = Math.max(1, Math.round(b.h / 1.25));
           let cells = '';
           for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
             cells += `<rect x="${(x + c * box + gap / 2).toFixed(1)}" y="${(y + r * box + gap / 2).toFixed(1)}" width="${(box - gap).toFixed(1)}" height="${(box - gap).toFixed(1)}"/>`;
-          if (b.n > 1) h += `<rect x="${(x + 4).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="none" stroke="#F2C46A" stroke-width="1" opacity="0.45"/>`;
-          h += `<g fill="#F2C46A" opacity="0.9">${cells}</g><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="none" stroke="#F2C46A" stroke-width="1.2"/>`;
+          if (b.n > 1) h += `<rect x="${(x + 4).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="none" stroke="#FFCC99" stroke-width="1" opacity="0.45"/>`;
+          h += `<g fill="#FFCC99" opacity="0.9">${cells}</g><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="none" stroke="#FFCC99" stroke-width="1.2"/>`;
           const g = groups.get(b.g) || { scu: 0, n: b.n, x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
           g.scu += b.scu; g.n = Math.max(g.n, b.n);
           g.x0 = Math.min(g.x0, x); g.x1 = Math.max(g.x1, x + bw); g.y0 = Math.min(g.y0, y); g.y1 = Math.max(g.y1, y + bh);
@@ -2209,7 +2240,7 @@
       // 오른쪽 눈금자
       for (let t = 0; t <= 6; t++) {
         const ty = (H / 6) * t;
-        h += `<rect x="${W + 26}" y="${ty - 1.5}" width="${t % 2 ? 10 : 18}" height="3" fill="${t % 2 ? '#B7AEDC' : '#E8876B'}"/><text x="${W + 50}" y="${ty + 5}" fill="#9CCBEA" font-family="Antonio,sans-serif" font-size="13">${(t + 1) * 10}</text>`;
+        h += `<rect x="${W + 26}" y="${ty - 1.5}" width="${t % 2 ? 10 : 18}" height="3" fill="${t % 2 ? '#BAA4E5' : '#EA9C72'}"/><text x="${W + 50}" y="${ty + 5}" fill="#99CCFF" font-family="Antonio,sans-serif" font-size="13">${(t + 1) * 10}</text>`;
       }
       const top = 44 + nUp * 22, bot = 26 + nDn * 22;
       svg.setAttribute('viewBox', `${-padX} ${-top} ${W + padX * 2 + 40} ${H + top + bot}`);
@@ -2229,7 +2260,7 @@
     function init() {
       let idx = 0;
       $('selShip').innerHTML = SHIP_GROUPS.map(([grp, list]) => `<optgroup label="${grp}">${list.map(s => `<option value="${idx++}">${s[0]} — ${fmt(s[1])} SCU</option>`).join('')}</optgroup>`).join('');
-      $('selShip').value = '0';
+      $('selShip').value = String(ST.shipIdx);   // 기본 함선(Ironclad)이 목록 맨 앞이 아니어도 맞게
       makeCombo($('selShip'), $('selShip').parentNode.querySelector('.lc-dd-arr'));
       makeCombo($('selFromTerm'), $('selFromTerm').parentNode.querySelector('.dn'));
       makeCombo($('selToTerm'), $('selToTerm').parentNode.querySelector('.dn'));
