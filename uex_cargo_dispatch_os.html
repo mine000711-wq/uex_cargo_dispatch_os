@@ -1771,7 +1771,6 @@
 
       if (selR) {
         pts = getRouteWaypoints(selR.tB, selR.tS);
-        if (MAP_LAYOUT === 'pn') pushSys(['Pyro', 'Nyx']);   // 붙인 두 성계가 이름까지 다 보이게
       } else if (ST.fromTerm && ST.toTerm) {
         const t1 = ST.terminals.get(Number(ST.fromTerm)), t2 = ST.terminals.get(Number(ST.toTerm));
         if (t1 && t2) pts = getRouteWaypoints(t1, t2);
@@ -1805,7 +1804,13 @@
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
       for (const p of pts) { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); }
       const spanX = Math.max(220, maxX - minX), spanY = Math.max(220, maxY - minY);
-      ST.targetCam = { x: (minX + maxX) / 2, y: (minY + maxY) / 2, z: Math.max(0.26, Math.min(2.1, Math.min(W / (spanX * pad), H / (spanY * pad)))) };
+      let zz = Math.min(W / (spanX * pad), H / (spanY * pad));
+      if (selR) {
+        // 루트: 화면을 꽉 채움. 가장자리는 BUY·SELL 지시선 이름이 들어갈 만큼만(좌우 110px, 위아래 60px) 남김
+        const sx = Math.max(60, maxX - minX), sy = Math.max(60, maxY - minY);
+        zz = Math.min((W - 220) / sx, (H - 120) / sy);
+      }
+      ST.targetCam = { x: (minX + maxX) / 2, y: (minY + maxY) / 2, z: Math.max(0.26, Math.min(2.6, zz)) };
       if (instant) { cancelAnimationFrame(animReq); ST.cam = { ...ST.targetCam }; }
       else animateCam();
       if (snap) startMorph(snap);
