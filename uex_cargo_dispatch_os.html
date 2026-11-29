@@ -264,6 +264,13 @@
     .seg-bar { display: inline-flex; height: 30px; gap: 3px; }
     .seg-btn { height: 30px; padding: 0 11px; background: var(--gray-dk); color: #C9CDD6; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; transition: background .12s, color .12s; }
     .seg-btn:hover { background: #454A58; }
+    .route-pager { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+    .route-pager:empty { display: none; }
+    .route-pager .pg-info { font: 500 12px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; color: var(--gray-lt); }
+    .route-pager .seg-btn { min-width: 40px; }
+    .route-pager .seg-btn:disabled { opacity: .35; cursor: default; }
+    .route-pager .seg-btn:disabled:hover { background: var(--gray-dk); }
+    .route-pager .seg-btn.pg-gap { min-width: 26px; padding: 0 6px; opacity: .6; }
     .seg-btn:first-child { border-radius: 15px 0 0 15px; padding-left: 14px; }
     .seg-btn:last-child { border-radius: 0 15px 15px 0; padding-right: 14px; }
     .seg-btn:only-child { border-radius: 15px; }
@@ -668,15 +675,16 @@
               <div class="th-cap">No</div>
               <div class="th-band grid grid-cols-12 gap-2">
                 <div class="col-span-3">Cargo 화물</div>
-                <div class="col-span-5">Route 경로</div>
-                <div class="col-span-1 text-right">Load</div>
+                <div class="col-span-6">Route 경로</div>
                 <div class="col-span-1 text-right">Time</div>
                 <div class="col-span-2 text-right">Net 순수익</div>
               </div>
             </div>
 
             <!-- 루트 원장 리스트 -->
-            <div id="routeList" class="max-h-[560px] overflow-y-auto"></div>
+            <div id="routeList"></div>
+            <!-- 페이지 이동 -->
+            <div id="routePager" class="route-pager"></div>
           </div>
           <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><span class="elb-cap"></span></div>
         </section>
@@ -1273,11 +1281,12 @@
         box.classList.remove('hidden');
         const cur = box.querySelector('.cur'); if (cur && !n) cur.scrollIntoView({ block: 'nearest' });
       };
-      const close = () => { box.classList.add('hidden'); };
+      let byArrow = false;   // 화살표로 연 목록이면 입력칸 blur 때 닫지 않음
+      const close = () => { box.classList.add('hidden'); byArrow = false; };
       const pick = v => { close(); inp.blur(); if (sel.value !== v) { sel.value = v; sel.dispatchEvent(new Event('change')); } inp.value = curText(); };
-      inp.addEventListener('focus', () => inp.select());
+      inp.addEventListener('focus', () => { byArrow = false; inp.select(); });
       inp.addEventListener('input', () => render(inp.value));
-      inp.addEventListener('blur', () => setTimeout(() => { close(); inp.value = curText(); }, 120));
+      inp.addEventListener('blur', () => setTimeout(() => { if (!byArrow) close(); inp.value = curText(); }, 120));
       inp.addEventListener('keydown', e => {
         const bs = [...box.querySelectorAll('button')];
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -1291,9 +1300,16 @@
       });
       box.addEventListener('mousedown', e => { const b = e.target.closest('[data-v]'); e.preventDefault(); if (b) pick(b.dataset.v); });
       arrow.addEventListener('mousedown', e => e.preventDefault());
+      // 화살표: 입력칸에 커서를 넣지 않고(휴대폰 키보드도 안 뜨게) 목록만 열고 닫음
       arrow.addEventListener('click', () => {
-        if (!box.classList.contains('hidden')) { close(); inp.blur(); return; }
-        inp.focus(); render('');
+        if (!box.classList.contains('hidden')) { close(); return; }
+        if (document.activeElement === inp) inp.blur();
+        render(''); byArrow = true;
+      });
+      // 목록이 열린 채 바깥을 누르면 닫음 (입력칸에 포커스가 없을 때도)
+      document.addEventListener('pointerdown', e => {
+        if (box.classList.contains('hidden') || box.contains(e.target) || arrow.contains(e.target) || e.target === inp) return;
+        close();
       });
       sync();
     }
@@ -1499,22 +1515,45 @@
     // 결과가 바뀌었을 때만(같은 결과를 다시 그릴 때는 말고) 줄 등장 애니메이션
     let routeSig = '';
     const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+    // 목록은 10개씩 페이지로 나눔. 결과 목록(루트 순서)이 바뀌면 1페이지로 돌아감
+    const PAGE_SIZE = 10;
+    let routePage = 0, routeOrderSig = '';
     function renderRoutes() {
       const el = $('routeList');
-      const sig = ST.routes.slice(0, 30).map(r => `${r.key}:${Math.round(r.profit)}`).join('|');
+      const orderSig = ST.routes.map(r => r.key).join('|');
+      if (orderSig !== routeOrderSig) { routeOrderSig = orderSig; routePage = 0; }
+      const pages = Math.max(1, Math.ceil(ST.routes.length / PAGE_SIZE));
+      routePage = Math.min(routePage, pages - 1);
+      const start = routePage * PAGE_SIZE, pageRoutes = ST.routes.slice(start, start + PAGE_SIZE);
+      const sig = routePage + '#' + pageRoutes.map(r => `${r.key}:${Math.round(r.profit)}`).join('|');
       if (sig !== routeSig) { routeSig = sig; replay(el, 'rt-reveal'); clearTimeout(renderRoutes.t); renderRoutes.t = setTimeout(() => el.classList.remove('rt-reveal'), 1200); }
       if (!ST.routes.length) {
         el.innerHTML = `<div class="p-8 text-center text-xs text-[#8A90A2]">조건에 일치하는 실시간 무역 루트가 없습니다. 필터를 완화해 보세요.</div>`;
+        $('routePager').innerHTML = '';
         return;
       }
-      el.innerHTML = ST.routes.map((r, i) => routeRowHtml(r, r.key === ST.selRouteKey, i + 1)).join('');
+      el.innerHTML = pageRoutes.map((r, i) => routeRowHtml(r, r.key === ST.selRouteKey, start + i + 1)).join('');
+      renderPager(pages);
+    }
+    // 페이지 버튼: LCARS 알약 묶음 (이전, 번호, 다음). 페이지가 많으면 처음, 끝, 지금 앞뒤 2개만
+    function renderPager(pages) {
+      const box = $('routePager');
+      if (pages <= 1) { box.innerHTML = ''; return; }
+      const nums = [];
+      for (let p = 0; p < pages; p++) if (pages <= 9 || p === 0 || p === pages - 1 || Math.abs(p - routePage) <= 2) nums.push(p);
+      let btns = `<button class="seg-btn" data-pg="${routePage - 1}"${routePage === 0 ? ' disabled' : ''}><span class="sc-c">이전</span></button>`;
+      nums.forEach((p, i) => {
+        if (i && p - nums[i - 1] > 1) btns += `<button class="seg-btn pg-gap" disabled><span class="sc-c">...</span></button>`;
+        btns += `<button class="seg-btn${p === routePage ? ' on' : ''}" data-pg="${p}"><span class="sc-c">${String(p + 1).padStart(2, '0')}</span></button>`;
+      });
+      btns += `<button class="seg-btn" data-pg="${routePage + 1}"${routePage === pages - 1 ? ' disabled' : ''}><span class="sc-c">다음</span></button>`;
+      const a = routePage * PAGE_SIZE + 1, b = Math.min(ST.routes.length, a + PAGE_SIZE - 1);
+      box.innerHTML = `<span class="pg-info">${fmt(ST.routes.length)}개 중 ${a}-${b}</span><div class="seg-bar" style="--bc:var(--orange)">${btns}</div>`;
     }
 
     // 루트 한 줄. 선택하면 LCARS 식으로: 왼쪽 주황 막대 + 아래에 리드아웃 타일과 LCARS 버튼
     function routeRowHtml(r, sel, idx = 1) {
         const glyph = t => `<span class="kg" style="color:${KIND[t.kind].c}">${kindIcon(t.kind)}</span>`;
-        const capped = r.loadScu < r.desired;
-        const capWhy = r.stock < r.desired && (!r.demandKnown || r.stock <= r.demand) ? '매입 재고' : '판매 수요';
         // 문제가 있을 때만 표시
         const isPinned = ST.pinned && ST.pinned.key === r.key;
         // 확정 상자와 같은 기준: 공급(출발지)·수요(도착지) 옆에 레드/주황 경고 아이콘, 수요를 모르면 회색 ?
@@ -1529,11 +1568,11 @@
             <div class="col-span-3 min-w-0" title="${r.comm.en}">
               <div class="rt-comm truncate">${commName(r.comm)}</div>
             </div>
-            <div class="col-span-5 min-w-0 rt-path">
+            <div class="col-span-6 min-w-0 rt-path">
               <div class="truncate">${glyph(r.tB)} <span class="font-semibold">${termLabel(r.tB)}</span>${mark(sLv)}</div>
               <div class="truncate to"><span class="arw">▸</span>${glyph(r.tS)} ${termLabel(r.tS)}${mark(dLv)}</div>
             </div>
-            <div class="col-span-1 text-right rt-num ${capped ? 'cap-load' : ''}" title="${capped ? `${capWhy} 한도 목표 ${fmt(r.desired)} SCU` : ''}">${kpiNum(r.loadScu)}</div>
+            <!-- 적재량 칸은 뺌 (선택 루트, 비교표에서 확인) -->
             <div class="col-span-1 text-right rt-num">${m}:${s}${r.tB.sys !== r.tS.sys ? '<span class="rt-sub">◇ JUMP</span>' : ''}</div>
             <div class="col-span-2 text-right">
               <div class="rt-net ${r.profit >= 0 ? 'text-[#2FBF71]' : 'text-[#E0643B]'}">${kpiNum(r.profit, true)}</div>
@@ -2288,6 +2327,11 @@
         renderRoutes(); drawMap(); fitSelection();
       };
       $('routeList').addEventListener('click', onRouteClick);
+      $('routePager').addEventListener('click', e => {
+        const b = e.target.closest('[data-pg]'); if (!b || b.disabled) return;
+        routePage = Number(b.dataset.pg); renderRoutes();
+        const head = document.querySelector('.th-row'); if (head.getBoundingClientRect().top < 0) head.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      });
       $('pinnedRoute').addEventListener('click', onRouteClick);
       // 비교표 가격 입력: 고치는 즉시 다시 계산하고, 다시 그린 뒤 같은 칸·커서 위치로 돌아감
       $('compareRoute').addEventListener('input', e => {
