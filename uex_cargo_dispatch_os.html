@@ -272,6 +272,16 @@
     .opt-num .cap { display: inline-flex; align-items: center; padding: 0 10px 0 14px; border-radius: 15px 0 0 15px; background: var(--bc); color: #000; font: 600 12.5px/1 'S-CoreDream', sans-serif; }
     .opt-num input { width: 52px; background: var(--field); border: 1px solid var(--line); color: #F3F4F7; text-align: right; padding: 0 8px; font: 500 16px/1 'Antonio', sans-serif; letter-spacing: .04em; outline: none; }
     .opt-num input:focus { border-color: var(--bc); }
+    /* 여유 기준 슬라이더: 알약과 같은 높이의 정사각형 11칸(20%마다 한 칸). 값까지 오렌지, 값과 같은 칸은 살구색 */
+    .near-sq { display: inline-flex; gap: 3px; cursor: pointer; touch-action: none; outline: none; }
+    .near-sq i { display: block; width: 30px; border-radius: 4px; background: var(--gray-dk); }
+    .near-sq i.on { background: var(--bc); }
+    .near-sq i.cur { background: #FFCC99; }
+    .near-sq:hover i:not(.on) { background: #41465A; }
+    .near-sq:focus-visible i.cur, .near-sq:focus-visible i.on:last-of-type { outline: 2px solid #F3F4F7; outline-offset: -2px; }
+    .opt-num .u.near-val { gap: 1px; padding: 0 12px 0 6px; min-width: 66px; justify-content: flex-end; font-size: 17px; }
+    .opt-num .near-val input { width: 38px; padding: 0; background: transparent; border: 0; color: #000; font: 600 17px/1 'Antonio', sans-serif; text-align: right; }
+    .opt-num .near-val input:focus { border: 0; outline: none; text-decoration: underline; text-underline-offset: 3px; }
     .opt-num .u { display: inline-flex; align-items: center; padding: 0 12px 0 8px; border-radius: 0 15px 15px 0; background: var(--bc); color: #000; font: 600 13px/1 'Antonio', sans-serif; }
     .route-pager { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 8px; }
     .route-pager:empty { display: none; }
@@ -653,7 +663,7 @@
               <div class="seg-bar" style="--bc:var(--ok)" id="fullOnlyBar">
                 <span class="seg-cap">물량</span>
                 <button class="seg-btn" data-fo="1"><span class="sc-c" id="lblFullOnly">만선</span></button>
-                <button class="seg-btn" data-fo="2" title="만선이면서 재고, 수요가 주황 경고 기준보다 넉넉한 루트만"><span class="sc-c" id="lblRoomOnly">여유</span></button>
+                <button class="seg-btn" data-fo="2" title="만선이면서 재고, 수요가 여유 기준보다 넉넉한 루트만"><span class="sc-c" id="lblRoomOnly">여유</span></button>
               </div>
               <div class="seg-bar" style="--bc:var(--orange)" id="sortBar">
                 <button class="seg-btn on" data-s="profit"><span class="sc-c">순수익</span></button>
@@ -673,10 +683,10 @@
                 <button class="seg-btn on" data-pr="last"><span class="sc-c">최신가</span></button>
                 <button class="seg-btn" data-pr="avg"><span class="sc-c">평균가</span></button>
               </div>
-              <!-- 주황 경고 기준: 재고나 수요가 목표 적재의 몇 % 이하면 빠듯하다고 볼지 -->
-              <label class="opt-num" style="--bc:var(--orange)" title="재고나 수요가 목표 적재의 이 % 이하면 주황 경고">
-                <span class="cap">주황 경고</span><input id="inpNear" type="text" inputmode="numeric" autocomplete="off" aria-label="주황 경고 기준 (%)"><span class="u">%</span>
-              </label>
+              <!-- 여유 기준: 재고나 수요가 목표 적재의 몇 % 이하면 빠듯하다고(주황 경고) 볼지. 슬라이더와 숫자 칸이 같이 움직임 -->
+              <div class="opt-num" style="--bc:var(--orange)" title="재고나 수요가 목표 적재의 이 % 이하면 빠듯하다고 보고 주황 경고">
+                <span class="cap">여유 기준</span><span class="near-sq" id="sqNear" role="slider" tabindex="0" aria-label="여유 기준 (%)" aria-valuemin="100" aria-valuemax="300"></span><span class="u near-val"><input id="inpNear" type="text" inputmode="numeric" autocomplete="off" aria-label="여유 기준 (%) 직접 입력">%</span>
+              </div>
               <div class="seg-bar" style="--bc:var(--gray-lt)" id="zeroBar">
                 <button class="seg-btn on" data-zr="1"><span class="sc-c">품절 제외</span></button>
                 <button class="seg-btn" data-zr="0"><span class="sc-c">품절 포함</span></button>
@@ -2356,15 +2366,37 @@
         $('fullOnlyBar').querySelectorAll('.seg-btn').forEach(x => x.classList.toggle('on', Number(x.dataset.fo) === ST.fullOnly));
         computeRoutes();
       });
-      // 주황 경고 기준(%): 100~300 사이, 비우면 120. 바꾸면 목록, 선택 루트, 비교표 경고가 같이 바뀜
-      const nearInp = $('inpNear');
-      nearInp.value = Math.round(ST.nearRatio * 100);
+      // 여유 기준(%): 100~300 사이, 비우면 120. 슬라이더와 숫자 칸이 서로 맞춰지고, 바꾸면 목록, 선택 루트, 비교표 경고가 같이 바뀜
+      const nearInp = $('inpNear'), nearSq = $('sqNear');
+      nearSq.innerHTML = Array.from({ length: 11 }, (_, i) => `<i data-v="${100 + i * 20}"></i>`).join('');
+      let nearRaf = 0;
+      const setNear = (raw, save) => {
+        const v = Math.max(100, Math.min(300, Math.round(Number(raw)) || 120));
+        nearInp.value = v;
+        nearSq.setAttribute('aria-valuenow', v);
+        nearSq.querySelectorAll('i').forEach(c => { const cv = Number(c.dataset.v); c.classList.toggle('on', cv <= v); c.classList.toggle('cur', cv === v); });
+        if (v / 100 !== ST.nearRatio) {
+          ST.nearRatio = v / 100;
+          cancelAnimationFrame(nearRaf);
+          nearRaf = requestAnimationFrame(() => { computeRoutes(); renderCompare(); });
+        }
+        if (save) try { localStorage.setItem('uex_near_ratio_v1', String(v)); } catch (_) {}
+      };
+      setNear(ST.nearRatio * 100, false);
       nearInp.addEventListener('input', () => { nearInp.value = nearInp.value.replace(/\D/g, '').slice(0, 3); });
-      nearInp.addEventListener('change', () => {
-        const v = Math.max(100, Math.min(300, Number(nearInp.value) || 120));
-        nearInp.value = v; ST.nearRatio = v / 100;
-        try { localStorage.setItem('uex_near_ratio_v1', String(v)); } catch (_) {}
-        computeRoutes(); renderCompare();
+      nearInp.addEventListener('change', () => setNear(nearInp.value, true));
+      // 칸을 누르거나 누른 채로 끌면 그 칸 값(20% 단위), 손을 떼면 저장. 키보드 ←→ 는 20%씩
+      const sqVal = e => { const r = nearSq.getBoundingClientRect(); const i = Math.max(0, Math.min(10, Math.floor((e.clientX - r.left) / (r.width / 11)))); return 100 + i * 20; };
+      let nearDrag = false;
+      nearSq.addEventListener('pointerdown', e => { nearDrag = true; try { nearSq.setPointerCapture(e.pointerId); } catch (_) {} setNear(sqVal(e), false); });
+      nearSq.addEventListener('pointermove', e => { if (nearDrag) setNear(sqVal(e), false); });
+      const endDrag = () => { if (nearDrag) { nearDrag = false; setNear(nearInp.value, true); } };
+      nearSq.addEventListener('pointerup', endDrag); nearSq.addEventListener('pointercancel', endDrag);
+      nearSq.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
+        if (!d) return; e.preventDefault();
+        const cur = Number(nearInp.value) || 120, next = d > 0 ? Math.floor(cur / 20) * 20 + 20 : Math.ceil(cur / 20) * 20 - 20;
+        setNear(next, true);
       });
       nearInp.addEventListener('keydown', e => { if (e.key === 'Enter') nearInp.blur(); });
       bindSeg('capModeBar', d => { ST.capMode = d.cm; computeRoutes(); });
