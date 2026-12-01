@@ -194,10 +194,12 @@
 
     /* 운용 함선: 측면 화물 도식 */
     .shp-sch { border: 1px solid var(--line); border-radius: 14px 4px 4px 4px; padding: 12px 16px 10px; }
-    .shp-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; }
+    .shp-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 6px 14px; }
     .shp-data { display: grid; grid-template-columns: repeat(3, auto); gap: 1px 16px; font: 500 11.5px/1.35 'Antonio', sans-serif; letter-spacing: .06em; color: var(--amber); white-space: nowrap; }
     .shp-data span:nth-child(3n) { color: var(--sky); }
-    .shp-class { color: var(--amber); font-size: 22px; line-height: 1; text-align: right; }
+    .shp-class { margin-left: auto; color: var(--amber); font-size: clamp(16px, 1.5vw, 22px); line-height: 1; text-align: right; white-space: nowrap; }
+    /* 아주 넓은 화면(QHD 이상): 가운데 1660px 에 갇히지 않게 폭을 넓힘 */
+    @media (min-width: 1920px) { .page-wrap { max-width: min(2300px, 94vw) !important; } }
     .shp-svg { display: block; width: 100%; height: auto; max-height: 320px; margin: 8px 0 6px; }
     .shp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .shp-pill { display: inline-flex; align-items: center; justify-content: flex-end; height: 26px; min-width: 96px; padding: 0 14px; border-radius: 13px; color: #000; font: 500 14px/1 'Antonio', sans-serif; letter-spacing: .06em; }
@@ -262,6 +264,50 @@
 
     /* 탭형 세그먼트 */
     .seg-bar { display: inline-flex; height: 30px; gap: 3px; }
+    /* 화면 탭: LCARS 띠 (왼쪽 둥근 끝 + 탭 버튼 + 남은 폭을 채우는 띠) */
+    .tabs { display: flex; gap: 4px; height: 48px; margin: 0 0 16px; }
+    .tabs .t-cap { width: 56px; border-radius: 24px 0 0 24px; background: var(--gray); }
+    .tabs .t-btn { min-width: 210px; padding: 0 20px 6px; display: flex; align-items: flex-end; justify-content: flex-end; border: 0; background: var(--gray-dk); color: var(--gray-lt); font: 600 20px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .06em; cursor: pointer; }
+    .tabs .t-btn:hover { filter: brightness(1.2); }
+    .tabs .t-btn.on { background: var(--orange); color: #000; }
+    .tabs .t-fill { flex: 1; border-radius: 0 24px 24px 0; background: var(--gray-dk); }
+    /* 지역 탭: 스타맵을 먼저(좁은 화면은 위, 넓은 화면은 왼쪽 7칸으로 크게), 지역 정보는 그다음(오른쪽 5칸) */
+    body[data-tab="loc"] .map-aside { order: -1; }
+    @media (min-width: 1024px) {
+      body[data-tab="loc"] .map-aside { order: -1; grid-column: span 7 / span 7; }
+      body[data-tab="loc"] #locPanel { grid-column: span 5 / span 5; }
+    }
+    body:not([data-tab="loc"]) .tab-loc, body[data-tab="loc"] .tab-route { display: none !important; }
+    /* 지역 정보 */
+    .loc-hits { margin-top: 10px; }
+    .loc-sys + .loc-sys { margin-top: 10px; }
+    .loc-sys h4 { margin: 0 0 5px 2px; font: 500 12px/1 'Antonio', sans-serif; letter-spacing: .24em; color: var(--sc); }
+    .loc-chips { display: flex; flex-wrap: wrap; gap: 3px; }
+    .loc-chip { height: 28px; padding: 0 12px 3px; display: inline-flex; align-items: flex-end; gap: 6px; border: 0; border-radius: 3px; background: var(--gray-dk); color: #F3F4F7; font: 500 13px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .03em; cursor: pointer; }
+    .loc-chip small { color: var(--gray-lt); font-size: 11px; }
+    .loc-chip:hover { filter: brightness(1.25); }
+    .loc-chip.on { background: var(--sky); color: #000; } .loc-chip.on small { color: #1A2A3A; }
+    .loc-chip .hit { display: block; color: var(--gray-lt); font-size: 11px; }
+    .loc-none { padding: 10px 4px; color: var(--gray-lt); font-size: 13px; }
+    .loc-detail:empty { display: none; }
+    .loc-detail { margin-top: 14px; }
+    .loc-hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 0 2px 8px; border-bottom: 2px solid var(--gray-dk); }
+    .loc-hd .nm { font: 500 24px/1.05 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .03em; color: #F3F4F7; }
+    .loc-hd .sub { margin-top: 4px; font: 500 12px/1 'Antonio', sans-serif; letter-spacing: .16em; color: var(--gray-lt); }
+    .loc-term { margin-top: 12px; }
+    .loc-term-hd { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px 0 14px; border-radius: 15px 0 0 0; background: var(--gray-dk); font: 600 14px/1 'S-CoreDream', sans-serif; color: #F3F4F7; }
+    .loc-term-hd .kg { display: inline-flex; }
+    .loc-term-hd .rt-cap { margin-left: 0; }
+    .loc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 3px; }
+    .loc-col h5 { margin: 0; height: 24px; padding: 0 10px 3px; display: flex; align-items: flex-end; justify-content: space-between; background: var(--hc); color: #000; font: 600 12px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; }
+    .loc-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 62px; gap: 8px; align-items: baseline; width: 100%; padding: 6px 10px; border: 0; border-bottom: 2px solid #000; background: #15171D; color: #F3F4F7; text-align: left; font: 500 13px/1.2 'S-CoreDream', sans-serif; cursor: pointer; }
+    .loc-row:hover { background: #1F2330; }
+    .loc-row .cn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .loc-row .pr { font: 500 15px/1 'Antonio', sans-serif; letter-spacing: .03em; color: var(--hc); }
+    .loc-row .q { font: 500 12px/1 'Antonio', sans-serif; color: var(--gray-lt); text-align: right; }
+    .loc-empty { padding: 8px 10px; background: #15171D; color: var(--gray); font-size: 12px; }
+    .loc-tip { margin-top: 10px; color: var(--gray-lt); font-size: 12px; }
+    @media (max-width: 640px) { .loc-cols { grid-template-columns: 1fr; } .tabs { height: 42px; } .tabs .t-cap { width: 28px; } .tabs .t-btn { min-width: 0; flex: 1; font-size: 17px; padding: 0 14px 5px; } .tabs .t-fill { flex: 0 0 24px; } }
     .seg-btn { height: 30px; padding: 0 11px; background: var(--gray-dk); color: #BEC2CF; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; transition: background .12s, color .12s; }
     .seg-btn:hover { background: #454A58; }
     /* 묶음 이름표: 켜진 버튼과 헷갈리지 않게 같은 색을 어둡게 */
@@ -474,6 +520,19 @@
       .hdr-title { font-size: 24px; }
       .hdr-bar.short { display: none; }
       .tag { min-width: 0; }
+      /* 루트 줄 (휴대폰): 12칸 격자 대신 두 줄. 윗줄 화물과 순수익, 아랫줄 경로와 시간 */
+      .shp-head { flex-wrap: wrap; }
+      .rt-idx { flex-basis: 34px; padding: 0 6px 5px; }
+      .rt-row .rt-grid { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "comm net" "path time"; row-gap: 4px; column-gap: 10px; padding: 7px 8px; }
+      .rt-grid > div { grid-column: auto !important; }
+      .rt-grid > div:first-child { grid-area: comm; }
+      .rt-grid > .rt-path { grid-area: path; }
+      .rt-grid > .rt-num { grid-area: time; align-self: end; }
+      .rt-grid > div:last-child { grid-area: net; }
+      .rt-net { font-size: 18px; }
+      .th-row .th-band { grid-template-columns: minmax(0, 1fr) auto; }
+      .th-band > div:nth-child(2), .th-band > div:nth-child(3) { display: none; }
+      .th-band > div { grid-column: auto !important; }
       .kpi { grid-template-columns: minmax(0, 1fr) 12px; min-height: 76px; }
       .kpi-main { padding: 7px 8px 5px; }
       .kpi-v { font-size: 22px; }
@@ -487,6 +546,23 @@
     @keyframes lcOn { 0% { opacity: 0; } 30% { opacity: 1; } 45% { opacity: .25; } 62% { opacity: 1; } }
     @keyframes sweepX { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
     @keyframes rise { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+    /* 스타맵 강조 표시 등장: 레티클이 크게 돌며 조여 들고, 점이 튀어나온 뒤 지시선이 그어지고 글자가 깜빡이며 켜짐 */
+    @keyframes retIn { 0% { opacity: 0; transform: scale(2.6) rotate(-90deg); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+    @keyframes dotIn { 0% { transform: scale(0); } 70% { transform: scale(1.7); } 100% { transform: none; } }
+    @keyframes coDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    .hot-in .hot-ret, .hot-in .hot-dot { transform-box: fill-box; transform-origin: center; }
+    .hot-in .hot-ret { animation: retIn .55s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: var(--ad); }
+    .hot-in .hot-dot { animation: dotIn .4s ease-out backwards; animation-delay: calc(var(--ad) + 200ms); }
+    .hot-in .co-ln { stroke-dasharray: 1; animation: coDraw .4s ease-out backwards; animation-delay: calc(var(--ad) + 300ms); }
+    .hot-in .co-sq { animation: lcOn .4s backwards; animation-delay: calc(var(--ad) + 650ms); }
+    .hot-in .co-tx { animation: lcOn .5s backwards; animation-delay: calc(var(--ad) + 600ms); }
+    .hot-in .co-sub { animation: lcOn .5s backwards; animation-delay: calc(var(--ad) + 740ms); }
+    /* 지역 표 등장: 이름이 깜빡이며 켜지고, 터미널 칸이 차례로 떠오르고, 화물 줄이 위에서부터 하나씩 미끄러져 들어옴 */
+    @keyframes rowIn { from { opacity: 0; translate: -10px 0; } to { opacity: 1; translate: 0 0; } }
+    .loc-in .loc-hd { animation: lcOn .45s backwards; }
+    .loc-in .loc-term { animation: rise .45s cubic-bezier(.2,.7,.2,1) backwards; animation-delay: calc(var(--i, 0) * 80ms + 60ms); }
+    .loc-in .loc-row, .loc-in .loc-empty { animation: rowIn .32s ease-out backwards; animation-delay: calc(var(--i, 0) * 80ms + var(--r, 0) * 24ms + 220ms); }
+    @media (prefers-reduced-motion: reduce) { .hot-in *, .loc-in * { animation: none !important; } }
     @keyframes fadeIn { from { opacity: 0; } }
     .boot .hdr > * { animation: lcOn .5s backwards; animation-delay: calc(var(--k, 0) * 70ms); }
     .boot .kpi { animation: rise .5s cubic-bezier(.2,.7,.2,1) backwards; animation-delay: calc(220ms + var(--k, 0) * 80ms); }
@@ -502,7 +578,7 @@
   </style>
 </head>
 <body class="p-3 sm:p-5">
-  <div class="max-w-[1660px] mx-auto">
+  <div class="page-wrap max-w-[1660px] mx-auto">
     <!-- 상단 LCARS 헤더 -->
     <header class="hdr">
       <div class="hdr-cap">UEX</div>
@@ -518,8 +594,16 @@
       <div class="hdr-end" aria-hidden="true"></div>
     </header>
 
+    <!-- 화면 탭: 무역 루트 / 지역 정보 (스타맵은 두 탭이 같이 씀) -->
+    <nav class="tabs" id="tabBar" aria-label="화면">
+      <span class="t-cap" aria-hidden="true"></span>
+      <button class="t-btn on" data-tab="route"><span class="sc-r">무역 루트</span></button>
+      <button class="t-btn" data-tab="loc"><span class="sc-r">지역 정보</span></button>
+      <span class="t-fill" aria-hidden="true"></span>
+    </nav>
+
     <!-- KPI 스트립 -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-4">
+    <div class="tab-route grid grid-cols-2 lg:grid-cols-4 gap-2 mb-4">
       <div class="kpi">
         <div class="kpi-main"><div class="kpi-l">Capital 필요 자본</div><div id="kpiCap" class="kpi-v">—</div></div>
         <div class="kpi-side"></div>
@@ -542,9 +626,9 @@
       </div>
     </div>
 
-    <div class="grp-lbl"><i></i><i></i><i></i>Route Planner</div>
+    <div class="tab-route grp-lbl"><i></i><i></i><i></i>Route Planner</div>
       <!-- 윗줄: 좌측 7컬럼 [01] 터미널 지정 / 우측 5컬럼 [02] 운용 함선 (아래 STAR MAP 과 폭 맞춤) -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start mb-4">
+      <div class="tab-route grid grid-cols-1 lg:grid-cols-12 gap-4 items-start mb-4">
       <!-- [01] 출발지 · 목적지 터미널 지정 -->
       <section class="elb lg:col-span-7" style="--a:var(--orange)">
         <div class="elb-side"><div class="elb-seg s1">01</div><div class="elb-seg s2">LOC</div><div class="elb-seg s3"></div></div>
@@ -622,7 +706,7 @@
     <!-- 메인 2단 그리드: 좌측 7컬럼 워크플로우 / 우측 5컬럼 상시 STAR MAP -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start lg:items-stretch">
       <!-- [03] 보유 자본 + [04] 무역 루트: LCARS 이중 엘보처럼 위·아래 칸이 기둥을 공유하고 가는 띠 두 줄로 나뉨 -->
-      <div class="lg:col-span-7 flex flex-col gap-1">
+      <div class="tab-route lg:col-span-7 flex flex-col gap-1">
         <!-- 오른쪽 NAVIGATION 라벨과 같은 높이만큼 내려서 스타맵 윗선과 맞춤 (넓은 화면에서만) -->
         <div class="grp-lbl grp-spacer" aria-hidden="true"><i></i><i></i><i></i>&nbsp;</div>
 
@@ -719,6 +803,25 @@
             <div id="routePager" class="route-pager"></div>
           </div>
           <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><span class="elb-cap"></span></div>
+        </section>
+      </div>
+
+      <!-- [06] 지역 정보 (지역 탭): 검색하거나 스타맵에서 누른 지역의 터미널별 사고파는 화물 -->
+      <div id="locPanel" class="tab-loc lg:col-span-7 flex flex-col gap-1">
+        <div class="grp-lbl"><i></i><i></i><i></i>Location Index</div>
+        <section class="elb" id="locSec" style="--a:var(--sky)">
+          <div class="elb-side"><div class="elb-seg s1">06</div><div class="elb-seg s2">LOC</div><div class="elb-seg s3"></div></div>
+          <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">지역 정보</h2></div>
+          <div class="elb-body">
+            <div class="lc-dd comm-dd" style="--bc:var(--sky)">
+              <span class="lc-dd-cap"></span>
+              <input id="inpLoc" class="lc-dd-sel" type="text" autocomplete="off" spellcheck="false" placeholder="지역, 정거장, 터미널 이름" aria-label="지역 검색" />
+              <span id="locClear" class="lc-dd-arr comm-clr" title="지우기">CLR</span>
+            </div>
+            <div id="locHits" class="loc-hits"></div>
+            <div id="locDetail" class="loc-detail"></div>
+          </div>
+          <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
         </section>
       </div>
 
@@ -988,9 +1091,19 @@
       { k: 'Bloom', rad: 414, s: 'Pyro', x: 95, y: -335, label: 'Bloom / Orbituary' },
       { k: 'Terminus', rad: 285, s: 'Pyro', x: 185, y: -155, label: 'Terminus / Ruin Station' },
       { k: 'Pyro V', rad: 7812, s: 'Pyro', x: -85, y: -395, label: 'Ignis / Gaslight' },
+      // Pyro I: 항성에 가장 가까운 행성 (반지름 411.7 km). Pyro IV: Pyro V 를 도는 위성 (321.4 km), Pyro V 옆에 둠
+      // Endgame: Pyro VI(Terminus) 의 L3 정거장. L3 은 항성 건너편 Terminus 궤도 위인데 그 자리가 Pyro V 와 겹쳐 궤도를 따라 조금 비켜 놓음
+      { k: 'Pyro I', rad: 412, s: 'Pyro', x: 88, y: -250, label: 'Pyro I' },
+      { k: 'Pyro IV', rad: 321, s: 'Pyro', x: -115, y: -425, label: 'Pyro IV' },
+      { k: 'Endgame', st: 1, s: 'Pyro', x: -147, y: -348, label: 'Endgame (Terminus L3)' },
       { k: 'Stanton Gateway (Pyro)', s: 'Pyro', x: -115, y: -145, label: 'Stanton GW (Pyro)', gw: 1 },
       { k: 'Nyx Gateway (Pyro)', s: 'Pyro', x: 245, y: -285, label: 'Nyx GW (Pyro)', gw: 1 },
       { k: 'Levski', rad: 75, s: 'Nyx', x: 495, y: 95, label: 'Levski (Delamar)' },
+      // People's Service Station 4곳: UEX 와 위키 모두 "닉스 항성 궤도"라는 것만 있고 좌표가 없어서 Nyx III 와 Keeger Belt 사이에 고르게 놓은 추정 위치 (est)
+      { k: 'PSS Alpha', st: 1, est: 1, s: 'Nyx', x: 550, y: 136, label: 'PSS Alpha (추정)' },
+      { k: 'PSS Theta', st: 1, est: 1, s: 'Nyx', x: 468, y: 163, label: 'PSS Theta (추정)' },
+      { k: 'PSS Lambda', st: 1, est: 1, s: 'Nyx', x: 430, y: 104, label: 'PSS Lambda (추정)' },
+      { k: 'PSS Delta', st: 1, est: 1, s: 'Nyx', x: 512, y: 77, label: 'PSS Delta (추정)' },
       { k: 'Stanton Gateway (Nyx)', s: 'Nyx', x: 340, y: 205, label: 'Stanton GW (Nyx)', gw: 1 },
       { k: 'Pyro Gateway (Nyx)', s: 'Nyx', x: 375, y: -5, label: 'Pyro GW (Nyx)', gw: 1 }
     ];
@@ -1000,17 +1113,21 @@
     const WORMHOLES = [['Pyro Gateway (Stanton)', 'Stanton Gateway (Pyro)'], ['Nyx Gateway (Stanton)', 'Stanton Gateway (Nyx)'], ['Nyx Gateway (Pyro)', 'Pyro Gateway (Nyx)']];
 
     // 지도 배치: 계산(이동 시간)은 늘 원래 좌표(cx, cy)로 하고, 그림 좌표(x, y)만 배치에 따라 옮김
-    //  tri  = 원래 삼각형 배치 (지도 칸이 가로로 넓을 때)
-    //  vert = 세로로 쌓은 배치 (지도 칸이 세로로 길 때): 위 Pyro, 가운데 Stanton(왼쪽으로 조금), 아래 Nyx.
-    //         Pyro↔Nyx 웜홀은 Stanton 을 피해 오른쪽으로 휘어 그림, 게이트웨이는 연결된 쪽을 바라보게 성계 가장자리에서 돌려 놓음
+    //  tri  = 가로로 넓은 지도 칸: 왼쪽 위 Nyx, 가운데 Pyro, 오른쪽 아래 Stanton
+    //  vert = 세로로 긴 지도 칸: 위 Nyx(왼쪽으로), 가운데 Pyro, 아래 Stanton.
+    //         Stanton↔Nyx 웜홀은 가운데 Pyro 를 피해 휘어 그림. 게이트웨이는 연결된 쪽을 바라보게 성계 가장자리에서 돌려 놓음
     const SYS_TILT = 0.72;                      // 원반 기울기 (세로 압축 비율)
     for (const c of Object.values(SYS_CENTERS)) { c.cx = c.x; c.cy = c.y; }
     for (const a of MAP_ANCHORS) { a.cx = a.x; a.cy = a.y; }
     const EXTRA_ANCHORS = [];                   // 위치를 모르는 터미널용으로 만든 임시 점
-    const VERT_CENTERS = { Pyro: { x: 70, y: -520 }, Stanton: { x: -70, y: 0 }, Nyx: { x: 70, y: 500 } };
+    // 그림 배치는 공식 스타맵(Star Citizen Wiki starsystems 좌표 x, y) 방향을 따름:
+    //   Stanton (49.5, -2.6) → Pyro (40.1, 8.4) → Nyx (26.5, 27.1). Pyro 는 Stanton 의 11시, Nyx 는 그보다 더 왼쪽 위.
+    //   셋이 거의 한 줄이라 그대로 그리면 너무 길어서, 순서와 방향만 지키고 간격은 지도 칸에 맞춤
+    const TRI_CENTERS = { Nyx: { x: -560, y: -230 }, Pyro: { x: 40, y: -150 }, Stanton: { x: 520, y: 270 } };
+    const VERT_CENTERS = { Nyx: { x: -150, y: -560 }, Pyro: { x: 70, y: -20 }, Stanton: { x: -20, y: 560 } };
     const GW_TARGET = { 'Pyro Gateway (Stanton)': 'Pyro', 'Nyx Gateway (Stanton)': 'Nyx', 'Terra Gateway (Stanton)': null, 'Stanton Gateway (Pyro)': 'Stanton', 'Nyx Gateway (Pyro)': 'Nyx', 'Stanton Gateway (Nyx)': 'Stanton', 'Pyro Gateway (Nyx)': 'Pyro' };
     //  pn   = 세로 배치에서 Pyro↔Nyx 루트를 골랐을 때: Stanton 은 왼쪽으로 빠지며 사라지고 Pyro·Nyx 가 위아래로 붙음
-    const PN_CENTERS = { Pyro: { x: 0, y: -250 }, Stanton: { x: -1100, y: 0 }, Nyx: { x: 0, y: 250 } };
+    const PN_CENTERS = { Nyx: { x: 0, y: -250 }, Pyro: { x: 0, y: 250 }, Stanton: { x: 1100, y: 300 } };
     const NYX_SPREAD = 2.2;
     let MAP_LAYOUT = 'tri', STANTON_A = 1, morphReq = 0, morphTo = null;
     // 옮겨 가는 중이면 도착할 자리 (화면 맞춤은 도착 자리 기준)
@@ -1022,9 +1139,14 @@
       const sel = selRoute();
       return sel && [sel.tB.sys, sel.tS.sys].sort().join('_') === 'Nyx_Pyro' ? 'pn' : 'vert';
     }
-    // 세로 배치에서 휘어 그리는 웜홀의 조절점 (그림 좌표)
-    const whBend = (s1, s2) => MAP_LAYOUT === 'vert' && [s1, s2].sort().join('_') === 'Nyx_Pyro'
-      ? { x: Math.max(SYS_CENTERS.Pyro.x, SYS_CENTERS.Nyx.x) + 470, y: (SYS_CENTERS.Pyro.y + SYS_CENTERS.Nyx.y) / 2 } : null;
+    // 휘어 그리는 웜홀의 조절점 (그림 좌표): Stanton↔Nyx 는 가운데 Pyro 를 피해 돌아감 (세로 배치는 왼쪽, 가로 배치는 아래쪽)
+    const whBend = (s1, s2) => {
+      if ([s1, s2].sort().join('_') !== 'Nyx_Stanton') return null;
+      const S = SYS_CENTERS.Stanton, N = SYS_CENTERS.Nyx, P = SYS_CENTERS.Pyro;
+      if (MAP_LAYOUT === 'vert') return { x: Math.min(S.x, N.x) - 470, y: (S.y + N.y) / 2 };
+      if (MAP_LAYOUT === 'tri') return { x: (S.x + N.x) / 2, y: P.y + 400 };
+      return null;
+    };
     // 배치를 바꾸고, 바꾸기 전 그림 좌표를 돌려줌 (부드럽게 옮겨 가는 데 씀)
     function applyMapLayout(mode) {
       const snap = new Map([...Object.values(SYS_CENTERS), ...MAP_ANCHORS, ...EXTRA_ANCHORS].map(o => [o, { x: o.x, y: o.y }]));
@@ -1033,7 +1155,7 @@
       STANTON_A = mode === 'pn' ? 0 : 1;
       const off = {};
       for (const [k, c] of Object.entries(SYS_CENTERS)) {
-        const v = mode === 'vert' ? VERT_CENTERS[k] : mode === 'pn' ? PN_CENTERS[k] : { x: c.cx, y: c.cy };
+        const v = mode === 'vert' ? VERT_CENTERS[k] : mode === 'pn' ? PN_CENTERS[k] : TRI_CENTERS[k];
         off[k] = { x: v.x - c.cx, y: v.y - c.cy }; c.x = v.x; c.y = v.y;
       }
       for (const a of [...MAP_ANCHORS, ...EXTRA_ANCHORS]) {
@@ -1042,7 +1164,6 @@
         // Nyx 안쪽(Levski)은 너무 오밀조밀해서 그림에서만 중심에서 2.2배 멀리 (계산은 원래 좌표)
         if (a.s === 'Nyx' && !a.gw) { const c = SYS_CENTERS.Nyx; a.x = c.x + (a.x - c.x) * NYX_SPREAD; a.y = c.y + (a.y - c.y) * NYX_SPREAD; }
       }
-      if (mode === 'tri') return snap;
       // 게이트웨이: 원래 중심에서의 거리는 그대로, 방향만 연결된 성계(휘는 웜홀은 조절점) 쪽으로
       for (const a of MAP_ANCHORS) {
         if (!a.gw || !(a.k in GW_TARGET) || !GW_TARGET[a.k]) continue;
@@ -1076,7 +1197,7 @@
       fromSys: [], fromTerm: '', toSys: [], toTerm: '', routeClass: 'all',
       fromKinds: new Set(['space', 'city', 'ground']), toKinds: new Set(['space', 'city', 'ground']), tradeTids: new Set(),
       sort: 'profit', commFilter: '', commQuery: '', fullOnly: 0, nearRatio: (() => { try { const v = Number(localStorage.getItem('uex_near_ratio_v1')); return v >= 100 && v <= 300 ? v / 100 : 1.2; } catch (_) { return 1.2; } })(), capMode: 'safe', priceMode: 'last', hideZero: true,
-      selRouteKey: '', pinned: null, terminals: new Map(), commodities: new Map(), byComm: new Map(), routes: [],
+      selRouteKey: '', tab: 'route', locAnchor: '', pinned: null, terminals: new Map(), commodities: new Map(), byComm: new Map(), routes: [],
       cam: { x: 15, y: 10, z: 0.42 }, targetCam: { x: 15, y: 10, z: 0.42 }, userPanned: false, popAnchor: null
     };
 
@@ -1124,10 +1245,15 @@
       if (s.includes('nyx gateway') && term.sys === 'Pyro') return find('Nyx Gateway (Pyro)');
       if (s.includes('stanton gateway') && term.sys === 'Nyx') return find('Stanton Gateway (Nyx)');
       if (s.includes('pyro gateway') && term.sys === 'Nyx') return find('Pyro Gateway (Nyx)');
+      const pss = s.match(/people's service station (alpha|theta|lambda|delta)/);
+      if (pss) return find(`PSS ${pss[1][0].toUpperCase()}${pss[1].slice(1)}`);
       if (s.includes('levski') || s.includes('delamar')) return find('Levski');
       if (s.includes('ruin') || s.includes('terminus')) return find('Terminus');
       if (s.includes('orbituary') || s.includes('bloom')) return find('Bloom');
       if (s.includes('checkmate') || s.includes('monox')) return find('Monox');
+      if (s.includes('endgame')) return find('Endgame');
+      if (s.includes('pyro iv')) return find('Pyro IV');
+      if (/\bpyro i\b/.test(s)) return find('Pyro I');
       if (s.includes('gaslight') || s.includes('ignis') || s.includes('pyro v')) return find('Pyro V');
       if (s.includes('everus')) return find('Everus');
       if (/hurston|lorville|aberdeen|arial|magda|ita/.test(s)) return find('Hurston');
@@ -1234,6 +1360,7 @@
         computeRoutes();
         bdg.textContent = `UEX LIVE (${ST.terminals.size}개 터미널)`;
         bdg.style.color = '#99CC33';
+        if (ST.tab === 'loc') { renderLocHits(); renderLocDetail(); }
       } catch (_) {
         bdg.textContent = '연결 지연 — 우측 동기화 재시도';
         bdg.style.color = '#FF7744';
@@ -1658,7 +1785,63 @@
 
     // 확정 루트: 고른 루트를 고정해서 목록 위에 계속 보여 줌 (브라우저에 저장, 새로고침해도 유지)
     const PIN_KEY = 'uex_pinned_route_v1';
-    const selRoute = () => ST.routes.find(r => r.key === ST.selRouteKey) || (ST.pinned && ST.pinned.tB ? ST.pinned : null);
+    // 지도에 그릴 선택 루트 (지역 탭에서는 루트를 그리지 않음)
+    const selRoute = () => ST.tab === 'loc' ? null : ST.routes.find(r => r.key === ST.selRouteKey) || (ST.pinned && ST.pinned.tB ? ST.pinned : null);
+
+    // ── 지역 정보 탭: 지도 거점(행성, 정거장 묶음) 단위로 검색하고, 고른 지역의 터미널별로 여기서 사는 화물과 파는 화물을 보여 줌
+    const locAnchor = () => [...MAP_ANCHORS, ...EXTRA_ANCHORS].find(a => a.k === ST.locAnchor) || null;
+    const locTerms = a => [...ST.terminals.values()].filter(t => t.anchor === a && ST.tradeTids.has(t.id)).sort((x, y) => termLabel(x).localeCompare(termLabel(y)));
+    function locMatches(q) {
+      const all = [...MAP_ANCHORS, ...EXTRA_ANCHORS].map(a => ({ a, ts: locTerms(a) })).filter(x => x.ts.length);
+      if (!q) return all.map(x => ({ ...x, hits: [] }));
+      const has = v => String(v || '').toLowerCase().includes(q);
+      return all.map(x => {
+        const hits = x.ts.filter(t => has(termLabel(t)) || has(t.dispName) || has(t.planet) || has(t.moon) || has(t.station));
+        return { ...x, hits, ok: hits.length || has(x.a.label) || has(x.a.k) || has(x.a.s) };
+      }).filter(x => x.ok);
+    }
+    function renderLocHits() {
+      const q = $('inpLoc').value.trim().toLowerCase();
+      const res = locMatches(q);
+      if (!res.length) { $('locHits').innerHTML = '<div class="loc-none">맞는 지역이 없어요</div>'; return; }
+      const chip = x => `<button class="loc-chip${x.a.k === ST.locAnchor ? ' on' : ''}" data-loc="${x.a.k}">${x.a.label}<small>${x.ts.length}</small>${x.hits.length && q ? `<span class="hit">${x.hits.slice(0, 2).map(termLabel).join(', ')}${x.hits.length > 2 ? ` 외 ${x.hits.length - 2}` : ''}</span>` : ''}</button>`;
+      $('locHits').innerHTML = ['Stanton', 'Pyro', 'Nyx'].map(sys => {
+        const xs = res.filter(x => x.a.s === sys);
+        return xs.length ? `<div class="loc-sys" style="--sc:${SYS_CENTERS[sys].c}"><h4>${sys.toUpperCase()}</h4><div class="loc-chips">${xs.map(chip).join('')}</div></div>` : '';
+      }).join('');
+    }
+    function renderLocDetail() {
+      const a = locAnchor(), el = $('locDetail');
+      if (!a) { el.innerHTML = ''; ST.locShown = ''; return; }
+      const ts = locTerms(a), idx = new Map(ts.map(t => [t.id, { buys: [], sells: [] }]));
+      for (const [cid, { buys, sells }] of ST.byComm.entries()) {
+        const c = ST.commodities.get(cid); if (!c) continue;
+        for (const b of buys) { const o = idx.get(b.tid); const pr = ST.priceMode === 'avg' ? b.pba : b.pb; if (o && pr > 0) o.buys.push({ c, pr, q: b.stock }); }
+        for (const x of sells) { const o = idx.get(x.tid); const pr = ST.priceMode === 'avg' ? x.psa : x.ps; if (o && pr > 0) o.sells.push({ c, pr, q: x.demand, est: x.demandEst }); }
+      }
+      const name = c => c.kr === c.en ? c.en : `${c.kr} <small class="text-[#9EA5BA]">${c.en}</small>`;
+      const rows = (list, kind, t) => list.length ? list.sort((u, v) => v.pr - u.pr).map((r, ri) => `<button class="loc-row" style="--r:${Math.min(ri, 14)}" data-locgo="${kind}:${t.id}:${r.c.id}" title="${kind === 'buy' ? '여기서 사서 팔 곳 찾기' : '여기에 팔 화물을 살 곳 찾기'}"><span class="cn">${name(r.c)}</span><span class="pr">${fmt(r.pr)}</span><span class="q">${r.q === null || r.q === undefined ? '?' : `${r.est ? '약 ' : ''}${fmt(r.q)}`}</span></button>`).join('') : '<div class="loc-empty">없음</div>';
+      el.innerHTML = `<div class="loc-hd"><div class="nm">${a.label}</div></div>`
+        + ts.map((t, ti) => { const o = idx.get(t.id);
+          return `<div class="loc-term" style="--i:${Math.min(ti, 8)}"><div class="loc-term-hd"><span class="kg" style="color:${KIND[t.kind].c}">${kindIcon(t.kind)}</span>${termLabel(t)}${termCap(t) ? `<span class="rt-cap">MAX ${termCap(t)}</span>` : ''}</div>
+            <div class="loc-cols">
+              <div class="loc-col" style="--hc:var(--orange)"><h5><span>BUY 여기서 삼</span><span>aUEC / 재고</span></h5>${rows(o.buys, 'buy', t)}</div>
+              <div class="loc-col" style="--hc:var(--ok)"><h5><span>SELL 여기서 팜</span><span>aUEC / 수요</span></h5>${rows(o.sells, 'sell', t)}</div>
+            </div></div>`; }).join('');
+      // 다른 지역을 골랐을 때만 등장 애니메이션 (같은 지역 값만 새로 고칠 때는 그대로)
+      if (ST.locShown !== a.k) { ST.locShown = a.k; replay(el, 'loc-in'); }
+    }
+    function selectLoc(k) {
+      ST.locAnchor = ST.locAnchor === k ? '' : k;
+      renderLocHits(); renderLocDetail(); drawMap(); fitSelection();
+    }
+    function setTab(t) {
+      ST.tab = t; document.body.dataset.tab = t;
+      document.querySelectorAll('#tabBar .t-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+      $('nodePop').classList.add('hidden');
+      if (t === 'loc') { renderLocHits(); renderLocDetail(); replay($('locSec'), 'elb-in'); }
+      drawMap(); fitSelection();
+    }
     function savePinned() {
       try {
         if (!ST.pinned) { localStorage.removeItem(PIN_KEY); return; }
@@ -1879,7 +2062,11 @@
       const selR = selRoute();
       const pushSys = ss => [].concat(ss).forEach(s => { const c0 = SYS_CENTERS[s], c = c0 && { ...finalPos(c0), r: c0.r }; if (c) pts.push({ x: c.x - c.r, y: c.y - c.r * SYS_TILT - 40 }, { x: c.x + c.r, y: c.y + c.r * SYS_TILT + 40 }); });   // 원반은 기울어 세로가 납작함 (+이름 자리)
 
-      if (selR) {
+      if (ST.tab === 'loc') {
+        // 지역 탭: 고른 지역이 있는 성계를 보여 줌 (없으면 전체)
+        const la = locAnchor();
+        if (la) { pushSys(la.s); pad = 1.08; } else { pushSys(Object.keys(SYS_CENTERS)); pad = 1.18; }
+      } else if (selR) {
         pts = getRouteWaypoints(selR.tB, selR.tS);
       } else if (ST.fromTerm && ST.toTerm) {
         const t1 = ST.terminals.get(Number(ST.fromTerm)), t2 = ST.terminals.get(Number(ST.toTerm));
@@ -1901,7 +2088,7 @@
       } else {
         // 전체 보기: 세 성계와 (세로 배치면) 휘는 웜홀까지 다 들어오게
         pushSys(Object.keys(SYS_CENTERS)); pad = 1.18;
-        const bw = whBend('Pyro', 'Nyx'); if (bw) pts.push({ x: bw.x - 200, y: bw.y });
+        const bw = whBend('Stanton', 'Nyx'); if (bw) pts.push({ x: bw.x + (MAP_LAYOUT === 'vert' ? 200 : 0), y: bw.y - (MAP_LAYOUT === 'tri' ? 200 : 0) });
       }
 
       if (!pts.length) return;
@@ -1961,17 +2148,24 @@
       return `<path d="M${x - s + k},${y - s} H${x - s} V${y + s} H${x - s + k} M${x + s - k},${y - s} H${x + s} V${y + s} H${x + s - k}" fill="none" stroke="${c}" stroke-width="2.2"/>`;
     }
     // 꺾인 지시선 + 끝 사각 마커 + 2줄 라벨
-    function callout(p, col, tag, name, sub, W) {
-      const right = p.x < W - 200, up = p.y > 80;
-      const sx = right ? 1 : -1, sy = up ? -1 : 1;
-      const x1 = p.x + sx * 12, y1 = p.y + sy * 12, x2 = x1 + sx * 18, y2 = y1 + sy * 18;
+    // avoid: 피할 상자들(항성, 이미 놓인 콜아웃). 기본 방향(오른쪽 위)이 겹치면 위아래, 좌우를 바꿔 가며 빈 쪽을 고름
+    function callout(p, col, tag, name, sub, W, avoid = []) {
       const tw = Math.max((tag.length + name.length + 1) * 6.6, sub.length * 5.8, 70) + 10;
-      const x3 = x2 + sx * tw, tx = x2 + sx * 4, anchor = right ? 'start' : 'end';
-      let s = `<path d="M${x1},${y1} L${x2},${y2} H${x3}" fill="none" stroke="${col}" stroke-width="1.4"/>`;
-      s += `<rect x="${right ? x3 : x3 - 7}" y="${y2 - 3.5}" width="7" height="7" fill="${col}"/>`;
-      s += `<text x="${tx}" y="${y2 - 6}" text-anchor="${anchor}" fill="#FFFFFF" font-family="${MAP_FONT}" font-size="14" letter-spacing="0.6"><tspan fill="${col}">${tag}</tspan> ${name}</text>`;
-      if (sub) s += `<text x="${tx}" y="${y2 + 15}" text-anchor="${anchor}" fill="${MAP_C.lav}" font-family="${MAP_FONT}" font-size="11.5" letter-spacing="0.8">${sub}</text>`;
-      return { s, box: { x: Math.min(x2, x3) - 8, y: y2 - 22, w: tw + 16, h: 44 } };
+      const geo = (sx, sy) => {
+        const x1 = p.x + sx * 12, y1 = p.y + sy * 12, x2 = x1 + sx * 18, y2 = y1 + sy * 18, x3 = x2 + sx * tw;
+        return { sx, sy, x1, y1, x2, y2, x3, box: { x: Math.min(x2, x3) - 8, y: y2 - 22, w: tw + 16, h: 44 } };
+      };
+      const hit = b => avoid.some(o => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
+      const inside = b => b.x >= 0 && b.x + b.w <= W && b.y >= 0;
+      const dx0 = p.x < W - 200 ? 1 : -1, dy0 = p.y > 80 ? -1 : 1;
+      const tries = [[dx0, dy0], [dx0, -dy0], [-dx0, dy0], [-dx0, -dy0]].map(([a, b]) => geo(a, b));
+      const g = tries.find(t => inside(t.box) && !hit(t.box)) || tries.find(t => !hit(t.box)) || tries[0];
+      const right = g.sx > 0, tx = g.x2 + g.sx * 4, anchor = right ? 'start' : 'end';
+      let s = `<path class="co-ln" pathLength="1" d="M${g.x1},${g.y1} L${g.x2},${g.y2} H${g.x3}" fill="none" stroke="${col}" stroke-width="1.4"/>`;
+      s += `<rect class="co-sq" x="${right ? g.x3 : g.x3 - 7}" y="${g.y2 - 3.5}" width="7" height="7" fill="${col}"/>`;
+      s += `<text class="co-tx" x="${tx}" y="${g.y2 - 6}" text-anchor="${anchor}" fill="#FFFFFF" font-family="${MAP_FONT}" font-size="14" letter-spacing="0.6"><tspan fill="${col}">${tag}</tspan> ${name}</text>`;
+      if (sub) s += `<text class="co-sub" x="${tx}" y="${g.y2 + 15}" text-anchor="${anchor}" fill="${MAP_C.lav}" font-family="${MAP_FONT}" font-size="11.5" letter-spacing="0.8">${sub}</text>`;
+      return { s, box: g.box };
     }
 
     // 점프 선 모양 (화면 좌표): 곧은 선, 또는 세로 배치의 Pyro↔Nyx 처럼 조절점을 지나는 곡선. at(t) = 그 지점 위치와 진행 각도
@@ -2014,8 +2208,8 @@
       h = h.replace('</defs>', `</defs><path d="${grid}" stroke="${MAP_C.grid}" stroke-width="1" fill="none"/><path d="${ticks}" stroke="${MAP_C.tick}" stroke-width="2" fill="none" opacity="0.8"/>`);
 
       // 2. 성계: 행성 공전 궤도만 기울어진 타원으로 + 가운데 항성 + 모서리 라벨
-      const ORBIT_BODIES = { Stanton: ['Hurston', 'Crusader', 'ArcCorp', 'microTech'], Pyro: ['Monox', 'Bloom', 'Terminus', 'Pyro V'], Nyx: ['Levski'] };
-      const SYS_LABEL = MAP_LAYOUT !== 'tri' ? { Stanton: 'tl', Pyro: 'tl', Nyx: 'bl' } : { Stanton: 'br', Pyro: 'tl', Nyx: 'bl' };
+      const ORBIT_BODIES = { Stanton: ['Hurston', 'Crusader', 'ArcCorp', 'microTech'], Pyro: ['Pyro I', 'Monox', 'Bloom', 'Terminus', 'Pyro V'], Nyx: ['Levski'] };
+      const SYS_LABEL = MAP_LAYOUT !== 'tri' ? { Stanton: 'bl', Pyro: 'tr', Nyx: 'tl' } : { Stanton: 'br', Pyro: 'tr', Nyx: 'tl' };
       // Nyx 의 거점 없는 천체 (공식 Galactic Guide 배치: Nyx I·II 안쪽, Glaciem Ring(Delamar/Levski), 그 바깥 Nyx III, 가장자리 Keeger Belt)
       // r 은 지도 단위의 궤도 반지름 (Levski 궤도 약 35, 게이트 약 190~210 사이에 배치), ang 은 그림 위치(도)
       const EXTRA_BODIES = { Nyx: [
@@ -2113,7 +2307,7 @@
             }
           }
         }
-      } else if (ST.fromTerm && !ST.toTerm) {
+      } else if (ST.tab !== 'loc' && ST.fromTerm && !ST.toTerm) {
         for (const r of ST.routes.slice(0, 5)) {
           const q1 = w2s(r.tB.anchor.x, r.tB.anchor.y, W, H), q2 = w2s(r.tS.anchor.x, r.tS.anchor.y, W, H);
           h += `<path d="M${q1.x},${q1.y} L${q2.x},${q2.y}" fill="none" stroke="${MAP_C.sky}66" stroke-width="1.4" stroke-dasharray="4 4"/>`;
@@ -2121,23 +2315,31 @@
       }
 
       // 5. 거점: 핀(지형 터미널) · 다이아몬드(게이트웨이) · 레티클+콜아웃(BUY/SELL), 라벨 겹침 회피
-      const fromT = ST.fromTerm ? ST.terminals.get(Number(ST.fromTerm)) : null;
-      const toT = ST.toTerm ? ST.terminals.get(Number(ST.toTerm)) : null;
+      const onRouteTab = ST.tab !== 'loc';
+      const fromT = onRouteTab && ST.fromTerm ? ST.terminals.get(Number(ST.fromTerm)) : null;
+      const toT = onRouteTab && ST.toTerm ? ST.terminals.get(Number(ST.toTerm)) : null;
       const placed = [...sysBoxes];
       const claim = b => { if (placed.some(o => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y)) return false; placed.push(b); return true; };
       const hot = [], plain = [];
       for (const a of MAP_ANCHORS) {
         const isBuy = (selR && selR.tB.anchor.k === a.k) || (fromT && fromT.anchor.k === a.k);
         const isSell = !isBuy && ((selR && selR.tS.anchor.k === a.k) || (toT && toT.anchor.k === a.k));
-        (isBuy || isSell ? hot : plain).push({ a, p: w2s(a.x, a.y, W, H), isBuy, isSell });
+        const isLoc = !onRouteTab && ST.locAnchor === a.k;
+        (isBuy || isSell || isLoc ? hot : plain).push({ a, p: w2s(a.x, a.y, W, H), isBuy, isSell, isLoc });
       }
+      // 항성 그림 자리 (콜아웃이 덮지 않게)
+      const starBoxes = Object.values(SYS_CENTERS).map(c => { const q = w2s(c.x, c.y, W, H); return { x: q.x - 22, y: q.y - 26, w: 44, h: 52 }; });
       let top = '';
-      for (const n of hot) {
-        const col = n.isBuy ? MAP_C.buy : MAP_C.sell;
-        const price = selR ? `${fmt(n.isBuy ? selR.buyUnit : selR.sellUnit)} aUEC/SCU ${n.a.s.toUpperCase()}` : n.a.s.toUpperCase();
-        const co = callout(n.p, col, n.isBuy ? 'BUY' : 'SELL', n.a.label, price, W);
+      // 강조 표시(BUY, SELL, LOC)가 바뀐 순간부터 등장 애니메이션. 지도를 다시 그려도 이어지게 경과 시간만큼 음수 지연을 줌
+      const hotSig = hot.map(n => n.a.k + (n.isLoc ? 'L' : n.isBuy ? 'B' : 'S')).join('|');
+      if (hotSig !== ST.hotSig) { ST.hotSig = hotSig; ST.hotAt = performance.now(); }
+      const hotAge = performance.now() - ST.hotAt;
+      for (const [hi, n] of hot.sort((u, v) => (v.isBuy ? 1 : 0) - (u.isBuy ? 1 : 0)).entries()) {
+        const col = n.isLoc ? MAP_C.sky : n.isBuy ? MAP_C.buy : MAP_C.sell;
+        const price = n.isLoc ? n.a.s.toUpperCase() : selR ? `${fmt(n.isBuy ? selR.buyUnit : selR.sellUnit)} aUEC/SCU ${n.a.s.toUpperCase()}` : n.a.s.toUpperCase();
+        const co = callout(n.p, col, n.isLoc ? 'LOC' : n.isBuy ? 'BUY' : 'SELL', n.a.label, price, W, [...placed, ...starBoxes]);
         placed.push(co.box, { x: n.p.x - 13, y: n.p.y - 13, w: 26, h: 26 });
-        top += `<g class="cursor-pointer map-node" data-ak="${n.a.k}">${reticle(n.p.x, n.p.y, 11, col)}<circle cx="${n.p.x}" cy="${n.p.y}" r="4" fill="${col}"/></g>${co.s}`;
+        top += `<g class="hot-in" style="--ad:${(hi * 180 - hotAge).toFixed(0)}ms"><g class="cursor-pointer map-node" data-ak="${n.a.k}"><g class="hot-ret">${reticle(n.p.x, n.p.y, 11, col)}</g><circle class="hot-dot" cx="${n.p.x}" cy="${n.p.y}" r="4" fill="${col}"/></g>${co.s}</g>`;
       }
       plain.sort((u, v) => (v.a.gw ? 1 : 0) - (u.a.gw ? 1 : 0));
       for (const n of plain) {
@@ -2402,6 +2604,21 @@
       bindSeg('capModeBar', d => { ST.capMode = d.cm; computeRoutes(); });
       bindSeg('priceBar', d => { ST.priceMode = d.pr; computeRoutes(); });
       bindSeg('zeroBar', d => { ST.hideZero = d.zr === '1'; computeRoutes(); });
+      // 화면 탭과 지역 정보
+      document.querySelectorAll('#tabBar .t-btn').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+      $('inpLoc').addEventListener('input', renderLocHits);
+      $('locClear').addEventListener('click', () => { $('inpLoc').value = ''; renderLocHits(); });
+      $('locHits').addEventListener('click', e => { const b = e.target.closest('[data-loc]'); if (b) selectLoc(b.dataset.loc); });
+      $('locDetail').addEventListener('click', e => {
+        const b = e.target.closest('[data-locgo]'); if (!b) return;
+        const [kind, tid, cid] = b.dataset.locgo.split(':'), t = ST.terminals.get(Number(tid));
+        if (!t) return;
+        // 여기서 사는 화물 → 이 터미널을 출발지로, 여기서 파는 화물 → 이 터미널을 목적지로. 반대쪽은 전체
+        if (kind === 'buy') { ST.fromSys = [t.sys]; ST.fromTerm = String(t.id); ST.toSys = []; ST.toTerm = ''; }
+        else { ST.toSys = [t.sys]; ST.toTerm = String(t.id); ST.fromSys = []; ST.fromTerm = ''; }
+        ST.selRouteKey = ''; populateTermDropdowns(); setTab('route'); pickComm(cid);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
 
       const onRouteClick = e => {
         if (e.target.closest('input, label')) return;
@@ -2485,6 +2702,7 @@
           if (!g) { $('nodePop').classList.add('hidden'); return; }
           const a = MAP_ANCHORS.find(x => x.k === g.dataset.ak);
           if (!a) return;
+          if (ST.tab === 'loc') { $('inpLoc').value = ''; selectLoc(a.k); return; }
           ST.popAnchor = a;
           const r = wrap.getBoundingClientRect();
           const pop = $('nodePop');
