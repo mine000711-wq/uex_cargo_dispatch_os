@@ -272,22 +272,37 @@
     .tabs .t-btn.on { background: var(--orange); color: #000; }
     .tabs .t-fill { flex: 1; border-radius: 0 24px 24px 0; background: var(--gray-dk); }
     /* 지역 탭: 스타맵을 먼저(좁은 화면은 위, 넓은 화면은 왼쪽 7칸으로 크게), 지역 정보는 그다음(오른쪽 5칸) */
-    body[data-tab="loc"] .map-aside { order: -1; }
+    body:is([data-tab="loc"], [data-tab="comm"]) .map-aside { order: -1; }
     @media (min-width: 1024px) {
-      body[data-tab="loc"] .map-aside { order: -1; grid-column: span 7 / span 7; }
-      body[data-tab="loc"] #locPanel { grid-column: span 5 / span 5; }
+      body:is([data-tab="loc"], [data-tab="comm"]) .map-aside { order: -1; grid-column: span 7 / span 7; }
+      body[data-tab="loc"] #locPanel, body[data-tab="comm"] #cpPanel { grid-column: span 5 / span 5; }
     }
-    body:not([data-tab="loc"]) .tab-loc, body[data-tab="loc"] .tab-route { display: none !important; }
+    body:not([data-tab="loc"]) .tab-loc, body:not([data-tab="comm"]) .tab-comm, body:is([data-tab="loc"], [data-tab="comm"]) .tab-route { display: none !important; }
     /* 지역 정보 */
-    .loc-hits { margin-top: 10px; }
-    .loc-sys + .loc-sys { margin-top: 10px; }
-    .loc-sys h4 { margin: 0 0 5px 2px; font: 500 12px/1 'Antonio', sans-serif; letter-spacing: .24em; color: var(--sc); }
-    .loc-chips { display: flex; flex-wrap: wrap; gap: 3px; }
-    .loc-chip { height: 28px; padding: 0 12px 3px; display: inline-flex; align-items: flex-end; gap: 6px; border: 0; border-radius: 3px; background: var(--gray-dk); color: #F3F4F7; font: 500 13px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .03em; cursor: pointer; }
-    .loc-chip small { color: var(--gray-lt); font-size: 11px; }
-    .loc-chip:hover { filter: brightness(1.25); }
-    .loc-chip.on { background: var(--sky); color: #000; } .loc-chip.on small { color: #1A2A3A; }
-    .loc-chip .hit { display: block; color: var(--gray-lt); font-size: 11px; }
+    .loc-hits { margin-top: 12px; }
+    .loc-sys + .loc-sys { margin-top: 14px; }
+    /* 성계 묶음은 LCARS 엘보 하나: 왼쪽 위 둥근 모서리의 이름 칸이 위로는 가로 띠로, 아래로는 종류 기둥(행성, 정거장, 게이트)으로 이어짐.
+       이름 칸과 가로 띠 사이 안쪽 모서리는 오목하게 깎음. 기둥 칸은 성계 색 바탕에 검은 글씨, 마지막 칸은 왼쪽 아래를 둥글게 */
+    .loc-sys-hd { display: flex; align-items: flex-start; height: 28px; }
+    .loc-sys-hd .cap { position: relative; flex: 0 0 96px; height: 28px; padding: 0 10px 5px; display: flex; align-items: flex-end; justify-content: flex-end; border-radius: 14px 0 0 0; background: var(--sc); color: #000; font: 600 14px/1 'Antonio', sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+    .loc-sys-hd .cap::after { content: ''; position: absolute; left: 100%; top: 14px; width: 14px; height: 14px; background: radial-gradient(circle at 100% 100%, transparent 13.5px, var(--sc) 14px); }
+    .loc-sys-hd .bar { flex: 1; height: 14px; background: var(--sc); }
+    .loc-sys-hd .ttl { height: 14px; padding: 0 2px 0 8px; display: flex; align-items: center; color: var(--sc); font: 500 20px/14px 'Antonio', sans-serif; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+    .loc-grp { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 3px; margin-top: 3px; }
+    .loc-sys-hd + .loc-grp { margin-top: 0; }
+    .loc-grp-l { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; padding: 4px 10px 6px; background: var(--sc); color: rgba(0, 0, 0, .62); font: 600 11px/1.15 'S-CoreDream', sans-serif; text-align: right; }
+    .loc-grp-l span { margin-bottom: 2px; color: #000; font: 600 13px/1 'Antonio', sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+    .loc-grp:last-child .loc-grp-l { border-radius: 0 0 0 14px; }
+    .loc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 3px; }
+    /* 지역 버튼: 왼쪽 숫자 칸(터미널 수) + 오른쪽 아래 정렬 이름 (LCARS 버튼 문법) */
+    .loc-chip { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 38px; padding: 0; border: 0; background: transparent; cursor: pointer; text-align: right; }
+    .loc-chip .t { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; min-width: 0; padding: 4px 10px 5px; background: var(--gray-dk); color: #F3F4F7; }
+    .loc-chip b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 15px/1.25 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .03em; }
+    .loc-chip small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 0; line-height: 1.15 !important; color: var(--gray-lt); font: 500 11px/1 'Antonio', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    .loc-chip .hit { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3px; color: var(--sky); font: 500 11px/1 'S-CoreDream', sans-serif; }
+    .loc-chip:hover .t { filter: brightness(1.3); }
+    .loc-chip.on .t { background: var(--sc); color: #000; }
+    .loc-chip.on small, .loc-chip.on .hit { color: #1A1A22; }
     .loc-none { padding: 10px 4px; color: var(--gray-lt); font-size: 13px; }
     .loc-detail:empty { display: none; }
     .loc-detail { margin-top: 14px; }
@@ -300,12 +315,41 @@
     .loc-term-hd .rt-cap { margin-left: 0; }
     .loc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 3px; }
     .loc-col h5 { margin: 0; height: 24px; padding: 0 10px 3px; display: flex; align-items: flex-end; justify-content: space-between; background: var(--hc); color: #000; font: 600 12px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; }
-    .loc-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 62px; gap: 8px; align-items: baseline; width: 100%; padding: 6px 10px; border: 0; border-bottom: 2px solid #000; background: #15171D; color: #F3F4F7; text-align: left; font: 500 13px/1.2 'S-CoreDream', sans-serif; cursor: pointer; }
+    .loc-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 56px auto; gap: 6px; align-items: center; width: 100%; padding: 6px 6px 6px 10px; border: 0; border-bottom: 2px solid #000; background: #15171D; color: #F3F4F7; text-align: left; font: 500 13px/1.2 'S-CoreDream', sans-serif; cursor: pointer; }
     .loc-row:hover { background: #1F2330; }
     .loc-row .cn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .loc-row .pr { font: 500 15px/1 'Antonio', sans-serif; letter-spacing: .03em; color: var(--hc); }
     .loc-row .q { font: 500 12px/1 'Antonio', sans-serif; color: var(--gray-lt); text-align: right; }
     .loc-empty { padding: 8px 10px; background: #15171D; color: var(--gray); font-size: 12px; }
+    /* 화물 시세: 고른 화물을 살 수 있는 곳(싼 순)과 팔 수 있는 곳(비싼 순) */
+    .cp-hits .loc-chip { min-height: 34px; }
+    .cp-hits .loc-chip b { font-size: 14px; font-family: 'S-CoreDream', 'Antonio', sans-serif; font-weight: 600; }
+    .cp-hits .loc-grp-l span { font-size: 18px; letter-spacing: 0; }
+    .cp-hd .nm small { margin-left: 8px; font: 500 14px/1 'Antonio', sans-serif; letter-spacing: .1em; color: var(--gray-lt); text-transform: uppercase; }
+    .cp-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin-top: 10px; }
+    .cp-kpi { display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; min-height: 54px; padding: 6px 12px 7px; border-left: 8px solid var(--kc); background: #15171D; }
+    .cp-kpi .l { font: 600 11px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; color: var(--gray-lt); }
+    .cp-kpi .v { font: 500 22px/1 'Antonio', sans-serif; letter-spacing: .03em; color: var(--kc); white-space: nowrap; }
+    .cp-kpi .v small { margin-left: 4px; font-size: 11px; color: var(--gray-lt); }
+    .cp-sec { margin-top: 12px; }
+    .cp-sec h5 { margin: 0; height: 28px; padding: 0 12px 4px 14px; display: flex; align-items: flex-end; justify-content: space-between; border-radius: 14px 0 0 0; background: var(--hc); color: #000; font: 600 13px/1 'Antonio', 'S-CoreDream', sans-serif; letter-spacing: .1em; }
+    .cp-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto 64px auto; gap: 10px; align-items: center; width: 100%; min-height: 40px; padding: 0 10px 0 0; border: 0; border-bottom: 2px solid #000; background: #15171D; color: #F3F4F7; text-align: left; cursor: pointer; }
+    .cp-row:hover { background: #1F2330; }
+    .cp-row .sy { align-self: stretch; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 7px 5px; background: var(--sc); color: #000; font: 600 11px/1 'Antonio', sans-serif; letter-spacing: .1em; }
+    .cp-row .tn { min-width: 0; padding: 5px 0; display: flex; flex-direction: column; gap: 3px; }
+    .cp-row .tn b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 13px/1.2 'S-CoreDream', sans-serif; }
+    .cp-row .tn small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 11px/1.1 'Antonio', sans-serif; letter-spacing: .08em; color: var(--gray-lt); text-transform: uppercase; }
+    .cp-row .pr { font: 500 17px/1 'Antonio', sans-serif; letter-spacing: .03em; color: var(--hc); text-align: right; }
+    .cp-row .q { font: 500 12px/1 'Antonio', sans-serif; color: var(--gray-lt); text-align: right; }
+    .cp-row:first-of-type .pr { font-size: 19px; }
+    .cp-row:first-of-type .pr::before { content: 'BEST '; font-size: 10px; letter-spacing: .12em; vertical-align: 3px; }
+    .loc-in .cp-sum, .loc-in .cp-sec h5 { animation: lcOn .45s backwards; }
+    .loc-in .cp-row { animation: rowIn .32s ease-out backwards; animation-delay: calc(var(--r, 0) * 24ms + 200ms); }
+    @media (max-width: 640px) { .cp-row { grid-template-columns: 52px minmax(0, 1fr) auto auto; } .cp-row .q { display: none; } .cp-kpi .v { font-size: 18px; } }
+    /* 줄 끝 이동 버튼: 지역 정보 줄은 화물 시세로, 화물 시세 줄은 지역 정보로 */
+    .go-btn { height: 22px; padding: 0 7px; border: 0; border-radius: 0 11px 11px 0; background: var(--gc); color: #000; font: 600 11px/1 'S-CoreDream', sans-serif; letter-spacing: .02em; white-space: nowrap; cursor: pointer; }
+    .go-btn:hover { filter: brightness(1.2); }
+    .loc-row:focus-visible, .cp-row:focus-visible { outline: 2px solid var(--sky); outline-offset: -2px; }
     .loc-tip { margin-top: 10px; color: var(--gray-lt); font-size: 12px; }
     @media (max-width: 640px) { .loc-cols { grid-template-columns: 1fr; } .tabs { height: 42px; } .tabs .t-cap { width: 28px; } .tabs .t-btn { min-width: 0; flex: 1; font-size: 17px; padding: 0 14px 5px; } .tabs .t-fill { flex: 0 0 24px; } }
     .seg-btn { height: 30px; padding: 0 11px; background: var(--gray-dk); color: #BEC2CF; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; transition: background .12s, color .12s; }
@@ -599,6 +643,7 @@
       <span class="t-cap" aria-hidden="true"></span>
       <button class="t-btn on" data-tab="route"><span class="sc-r">무역 루트</span></button>
       <button class="t-btn" data-tab="loc"><span class="sc-r">지역 정보</span></button>
+      <button class="t-btn" data-tab="comm"><span class="sc-r">화물 시세</span></button>
       <span class="t-fill" aria-hidden="true"></span>
     </nav>
 
@@ -820,6 +865,25 @@
             </div>
             <div id="locHits" class="loc-hits"></div>
             <div id="locDetail" class="loc-detail"></div>
+          </div>
+          <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
+        </section>
+      </div>
+
+      <!-- [07] 화물 시세 (화물 탭): 화물을 고르면 살 수 있는 곳과 팔 수 있는 곳, 가격과 재고, 수요 -->
+      <div id="cpPanel" class="tab-comm lg:col-span-7 flex flex-col gap-1">
+        <div class="grp-lbl"><i></i><i></i><i></i>Commodity Index</div>
+        <section class="elb" id="cpSec" style="--a:var(--lav)">
+          <div class="elb-side"><div class="elb-seg s1">07</div><div class="elb-seg s2">CMD</div><div class="elb-seg s3"></div></div>
+          <div class="elb-top"><span class="elb-bar grow"></span><span class="elb-bar acc"></span><h2 class="elb-title">화물 시세</h2></div>
+          <div class="elb-body">
+            <div class="lc-dd comm-dd" style="--bc:var(--lav)">
+              <span class="lc-dd-cap"></span>
+              <input id="inpCp" class="lc-dd-sel" type="text" autocomplete="off" spellcheck="false" placeholder="화물 이름 (한글, 영문, 초성)" aria-label="화물 검색" />
+              <span id="cpClear" class="lc-dd-arr comm-clr" title="지우기">CLR</span>
+            </div>
+            <div id="cpHits" class="loc-hits cp-hits"></div>
+            <div id="cpDetail" class="loc-detail"></div>
           </div>
           <div class="elb-bot"><span class="elb-bar grow"></span><span class="elb-cap"></span></div>
         </section>
@@ -1197,7 +1261,7 @@
       fromSys: [], fromTerm: '', toSys: [], toTerm: '', routeClass: 'all',
       fromKinds: new Set(['space', 'city', 'ground']), toKinds: new Set(['space', 'city', 'ground']), tradeTids: new Set(),
       sort: 'profit', commFilter: '', commQuery: '', fullOnly: 0, nearRatio: (() => { try { const v = Number(localStorage.getItem('uex_near_ratio_v1')); return v >= 100 && v <= 300 ? v / 100 : 1.2; } catch (_) { return 1.2; } })(), capMode: 'safe', priceMode: 'last', hideZero: true,
-      selRouteKey: '', tab: 'route', locAnchor: '', pinned: null, terminals: new Map(), commodities: new Map(), byComm: new Map(), routes: [],
+      selRouteKey: '', tab: 'route', locAnchor: '', cpId: '', pinned: null, terminals: new Map(), commodities: new Map(), byComm: new Map(), routes: [],
       cam: { x: 15, y: 10, z: 0.42 }, targetCam: { x: 15, y: 10, z: 0.42 }, userPanned: false, popAnchor: null
     };
 
@@ -1361,6 +1425,7 @@
         bdg.textContent = `UEX LIVE (${ST.terminals.size}개 터미널)`;
         bdg.style.color = '#99CC33';
         if (ST.tab === 'loc') { renderLocHits(); renderLocDetail(); }
+        if (ST.tab === 'comm') renderCp();
       } catch (_) {
         bdg.textContent = '연결 지연 — 우측 동기화 재시도';
         bdg.style.color = '#FF7744';
@@ -1786,7 +1851,7 @@
     // 확정 루트: 고른 루트를 고정해서 목록 위에 계속 보여 줌 (브라우저에 저장, 새로고침해도 유지)
     const PIN_KEY = 'uex_pinned_route_v1';
     // 지도에 그릴 선택 루트 (지역 탭에서는 루트를 그리지 않음)
-    const selRoute = () => ST.tab === 'loc' ? null : ST.routes.find(r => r.key === ST.selRouteKey) || (ST.pinned && ST.pinned.tB ? ST.pinned : null);
+    const selRoute = () => ST.tab !== 'route' ? null : ST.routes.find(r => r.key === ST.selRouteKey) || (ST.pinned && ST.pinned.tB ? ST.pinned : null);
 
     // ── 지역 정보 탭: 지도 거점(행성, 정거장 묶음) 단위로 검색하고, 고른 지역의 터미널별로 여기서 사는 화물과 파는 화물을 보여 줌
     const locAnchor = () => [...MAP_ANCHORS, ...EXTRA_ANCHORS].find(a => a.k === ST.locAnchor) || null;
@@ -1804,10 +1869,18 @@
       const q = $('inpLoc').value.trim().toLowerCase();
       const res = locMatches(q);
       if (!res.length) { $('locHits').innerHTML = '<div class="loc-none">맞는 지역이 없어요</div>'; return; }
-      const chip = x => `<button class="loc-chip${x.a.k === ST.locAnchor ? ' on' : ''}" data-loc="${x.a.k}">${x.a.label}<small>${x.ts.length}</small>${x.hits.length && q ? `<span class="hit">${x.hits.slice(0, 2).map(termLabel).join(', ')}${x.hits.length > 2 ? ` 외 ${x.hits.length - 2}` : ''}</span>` : ''}</button>`;
+      // 이름 "Hurston / Lorville", "Endgame (Terminus L3)" → 큰 글씨 앞부분 + 작은 글씨 뒷부분
+      const split = l => { const m = l.match(/^(.*?)\s*(?:\/\s*|\()(.*?)\)?$/); return m ? [m[1], m[2]] : [l, '']; };
+      const chip = x => { const [main, sub] = x.a.gw ? [x.a.label.replace(/\s*\(.*\)$/, ''), ''] : split(x.a.label);
+        return `<button class="loc-chip${x.a.k === ST.locAnchor ? ' on' : ''}" data-loc="${x.a.k}"><span class="t"><b>${main}</b>${sub ? `<small>${sub}</small>` : ''}${x.hits.length && q ? `<span class="hit">${x.hits.slice(0, 2).map(termLabel).join(', ')}${x.hits.length > 2 ? ` 외 ${x.hits.length - 2}` : ''}</span>` : ''}</span></button>`; };
+      const kindOf = a => a.gw ? 'gw' : a.st ? 'st' : 'pl';
+      const GROUPS = [['pl', 'Planet', '행성'], ['st', 'Station', '정거장'], ['gw', 'Gateway', '게이트']];
       $('locHits').innerHTML = ['Stanton', 'Pyro', 'Nyx'].map(sys => {
         const xs = res.filter(x => x.a.s === sys);
-        return xs.length ? `<div class="loc-sys" style="--sc:${SYS_CENTERS[sys].c}"><h4>${sys.toUpperCase()}</h4><div class="loc-chips">${xs.map(chip).join('')}</div></div>` : '';
+        if (!xs.length) return '';
+        const grp = GROUPS.map(([k, en, ko]) => { const g = xs.filter(x => kindOf(x.a) === k); return g.length
+          ? `<div class="loc-grp"><div class="loc-grp-l"><span>${en}</span>${ko}</div><div class="loc-grid">${g.map(chip).join('')}</div></div>` : ''; }).join('');
+        return `<div class="loc-sys" style="--sc:${SYS_CENTERS[sys].c}"><div class="loc-sys-hd"><span class="cap"></span><span class="bar"></span><span class="ttl">${sys}</span></div>${grp}</div>`;
       }).join('');
     }
     function renderLocDetail() {
@@ -1820,7 +1893,7 @@
         for (const x of sells) { const o = idx.get(x.tid); const pr = ST.priceMode === 'avg' ? x.psa : x.ps; if (o && pr > 0) o.sells.push({ c, pr, q: x.demand, est: x.demandEst }); }
       }
       const name = c => c.kr === c.en ? c.en : `${c.kr} <small class="text-[#9EA5BA]">${c.en}</small>`;
-      const rows = (list, kind, t) => list.length ? list.sort((u, v) => v.pr - u.pr).map((r, ri) => `<button class="loc-row" style="--r:${Math.min(ri, 14)}" data-locgo="${kind}:${t.id}:${r.c.id}" title="${kind === 'buy' ? '여기서 사서 팔 곳 찾기' : '여기에 팔 화물을 살 곳 찾기'}"><span class="cn">${name(r.c)}</span><span class="pr">${fmt(r.pr)}</span><span class="q">${r.q === null || r.q === undefined ? '?' : `${r.est ? '약 ' : ''}${fmt(r.q)}`}</span></button>`).join('') : '<div class="loc-empty">없음</div>';
+      const rows = (list, kind, t) => list.length ? list.sort((u, v) => v.pr - u.pr).map((r, ri) => `<div class="loc-row" role="button" tabindex="0" style="--r:${Math.min(ri, 14)}" data-locgo="${kind}:${t.id}:${r.c.id}" title="${kind === 'buy' ? '여기서 사서 팔 곳 찾기' : '여기에 팔 화물을 살 곳 찾기'}"><span class="cn">${name(r.c)}</span><span class="pr">${fmt(r.pr)}</span><span class="q">${r.q === null || r.q === undefined ? '?' : `${r.est ? '약 ' : ''}${fmt(r.q)}`}</span><button class="go-btn" style="--gc:var(--lav)" data-gocp="${r.c.id}" title="이 화물의 전체 시세 보기">시세</button></div>`).join('') : '<div class="loc-empty">없음</div>';
       el.innerHTML = `<div class="loc-hd"><div class="nm">${a.label}</div></div>`
         + ts.map((t, ti) => { const o = idx.get(t.id);
           return `<div class="loc-term" style="--i:${Math.min(ti, 8)}"><div class="loc-term-hd"><span class="kg" style="color:${KIND[t.kind].c}">${kindIcon(t.kind)}</span>${termLabel(t)}${termCap(t) ? `<span class="rt-cap">MAX ${termCap(t)}</span>` : ''}</div>
@@ -1831,6 +1904,58 @@
       // 다른 지역을 골랐을 때만 등장 애니메이션 (같은 지역 값만 새로 고칠 때는 그대로)
       if (ST.locShown !== a.k) { ST.locShown = a.k; replay(el, 'loc-in'); }
     }
+    // ── 화물 시세 탭: 화물 하나를 고르면 그 화물을 살 수 있는 터미널(싼 순)과 팔 수 있는 터미널(비싼 순)
+    function cpData() {
+      const c = ST.cpId && ST.commodities.get(Number(ST.cpId)), v = c && ST.byComm.get(c.id);
+      if (!v) return null;
+      const avg = ST.priceMode === 'avg';
+      const buys = v.buys.map(b => ({ t: ST.terminals.get(b.tid), pr: avg ? b.pba : b.pb, q: b.stock })).filter(r => r.t && r.pr > 0).sort((u, w) => u.pr - w.pr);
+      const sells = v.sells.map(x => ({ t: ST.terminals.get(x.tid), pr: avg ? x.psa : x.ps, q: x.demand, est: x.demandEst })).filter(r => r.t && r.pr > 0).sort((u, w) => w.pr - u.pr);
+      return { c, buys, sells };
+    }
+    // 지도 거점별로 살 곳, 팔 곳이 있는지
+    function cpMarks(d) {
+      const m = new Map();
+      for (const [list, k] of [[d.buys, 'buy'], [d.sells, 'sell']]) for (const r of list) { const a = r.t.anchor; if (!a) continue; const o = m.get(a.k) || {}; o[k] = true; m.set(a.k, o); }
+      return m;
+    }
+    // 가나다 첫 자음으로 묶음 (쌍자음은 홑자음에, 한글이 아니면 A-Z)
+    const cpInitial = c => { const ch = choOf(String(c.kr).trim().charAt(0)); const i = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'.indexOf(ch); return i < 0 ? 'A-Z' : 'ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ'[i]; };
+    function renderCpHits() {
+      const q = $('inpCp').value.trim(), el = $('cpHits');
+      // 화물을 고른 뒤에는 검색할 때만 목록을 보여 줌
+      if (ST.cpId && !q) { el.innerHTML = ''; return; }
+      const list = [...ST.byComm.entries()].filter(([, v]) => v.buys.length || v.sells.length)
+        .map(([cid]) => ST.commodities.get(cid)).filter(c => c && commMatch(c, q))
+        .sort((a, b) => a.kr.localeCompare(b.kr, 'ko'));
+      if (!list.length) { el.innerHTML = '<div class="loc-none">맞는 화물이 없어요</div>'; return; }
+      const order = [...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ', 'A-Z'];
+      const chip = c => `<button class="loc-chip${String(c.id) === ST.cpId ? ' on' : ''}" data-cp="${c.id}"><span class="t"><b>${c.kr}</b>${c.kr === c.en ? '' : `<small>${c.en}</small>`}</span></button>`;
+      const grp = order.map(k => { const g = list.filter(c => cpInitial(c) === k); return g.length
+        ? `<div class="loc-grp"><div class="loc-grp-l"><span>${k}</span></div><div class="loc-grid">${g.map(chip).join('')}</div></div>` : ''; }).join('');
+      el.innerHTML = `<div class="loc-sys" style="--sc:var(--lav)"><div class="loc-sys-hd"><span class="cap"></span><span class="bar"></span><span class="ttl">Commodities</span></div>${grp}</div>`;
+    }
+    function renderCpDetail() {
+      const el = $('cpDetail'), d = cpData();
+      if (!d) { el.innerHTML = ''; ST.cpShown = ''; return; }
+      const { c, buys, sells } = d;
+      const qty = r => r.q === null || r.q === undefined ? '?' : `${r.est ? '약 ' : ''}${fmt(r.q)}`;
+      const row = (r, kind, ri) => { const a = r.t.anchor, sub = a ? a.label : '';
+        return `<div class="cp-row" role="button" tabindex="0" style="--r:${Math.min(ri, 16)};--sc:${SYS_CENTERS[r.t.sys] ? SYS_CENTERS[r.t.sys].c : 'var(--gray)'}" data-locgo="${kind}:${r.t.id}:${c.id}" title="${kind === 'buy' ? '여기서 사서 팔 곳 찾기' : '여기에 팔 화물을 살 곳 찾기'}"><span class="sy">${String(r.t.sys).toUpperCase()}</span><span class="tn"><b>${termLabel(r.t)}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="pr">${fmt(r.pr)}</span><span class="q">${qty(r)}</span>${a ? `<button class="go-btn" style="--gc:var(--sky)" data-goloc="${a.k}" title="이 지역에서 사고파는 화물 보기">지역</button>` : '<span></span>'}</div>`; };
+      const sec = (list, kind, title, qh, col) => `<div class="cp-sec" style="--hc:${col}"><h5><span>${title}</span><span>aUEC / ${qh}</span></h5>${list.length ? list.map((r, i) => row(r, kind, i)).join('') : '<div class="loc-empty">없음</div>'}</div>`;
+      const lo = buys[0], hi = sells[0], gap = lo && hi ? hi.pr - lo.pr : null;
+      const kpi = (l, v, col) => `<div class="cp-kpi" style="--kc:${col}"><span class="l">${l}</span><span class="v">${v === null || v === undefined ? '—' : `${fmt(v)}<small>aUEC</small>`}</span></div>`;
+      el.innerHTML = `<div class="loc-hd cp-hd"><div class="nm">${c.kr}${c.kr === c.en ? '' : `<small>${c.en}</small>`}</div></div>
+        <div class="cp-sum">${kpi('최저 구매가', lo && lo.pr, 'var(--orange)')}${kpi('최고 판매가', hi && hi.pr, 'var(--ok)')}${kpi('SCU당 차익', gap, gap !== null && gap < 0 ? 'var(--alert)' : 'var(--sky)')}</div>
+        ${sec(buys, 'buy', 'BUY 살 수 있는 곳', '재고', 'var(--orange)')}${sec(sells, 'sell', 'SELL 팔 수 있는 곳', '수요', 'var(--ok)')}`;
+      if (ST.cpShown !== String(c.id)) { ST.cpShown = String(c.id); replay(el, 'loc-in'); }
+    }
+    const renderCp = () => { renderCpHits(); renderCpDetail(); };
+    function selectCp(cid) {
+      ST.cpId = String(cid); $('inpCp').value = '';
+      renderCp(); drawMap(); fitSelection();
+      if (window.innerWidth < 1024) $('cpDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     function selectLoc(k) {
       ST.locAnchor = ST.locAnchor === k ? '' : k;
       renderLocHits(); renderLocDetail(); drawMap(); fitSelection();
@@ -1840,6 +1965,7 @@
       document.querySelectorAll('#tabBar .t-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
       $('nodePop').classList.add('hidden');
       if (t === 'loc') { renderLocHits(); renderLocDetail(); replay($('locSec'), 'elb-in'); }
+      if (t === 'comm') { renderCp(); replay($('cpSec'), 'elb-in'); }
       drawMap(); fitSelection();
     }
     function savePinned() {
@@ -2066,6 +2192,10 @@
         // 지역 탭: 고른 지역이 있는 성계를 보여 줌 (없으면 전체)
         const la = locAnchor();
         if (la) { pushSys(la.s); pad = 1.08; } else { pushSys(Object.keys(SYS_CENTERS)); pad = 1.18; }
+      } else if (ST.tab === 'comm') {
+        // 화물 탭: 그 화물을 사고팔 수 있는 성계 전체
+        const d = cpData(), ss = d ? [...new Set([...d.buys, ...d.sells].map(r => r.t.sys).filter(s => SYS_CENTERS[s]))] : [];
+        pushSys(ss.length ? ss : Object.keys(SYS_CENTERS)); pad = ss.length === 1 ? 1.08 : 1.18;
       } else if (selR) {
         pts = getRouteWaypoints(selR.tB, selR.tS);
       } else if (ST.fromTerm && ST.toTerm) {
@@ -2307,7 +2437,7 @@
             }
           }
         }
-      } else if (ST.tab !== 'loc' && ST.fromTerm && !ST.toTerm) {
+      } else if (ST.tab === 'route' && ST.fromTerm && !ST.toTerm) {
         for (const r of ST.routes.slice(0, 5)) {
           const q1 = w2s(r.tB.anchor.x, r.tB.anchor.y, W, H), q2 = w2s(r.tS.anchor.x, r.tS.anchor.y, W, H);
           h += `<path d="M${q1.x},${q1.y} L${q2.x},${q2.y}" fill="none" stroke="${MAP_C.sky}66" stroke-width="1.4" stroke-dasharray="4 4"/>`;
@@ -2315,16 +2445,19 @@
       }
 
       // 5. 거점: 핀(지형 터미널) · 다이아몬드(게이트웨이) · 레티클+콜아웃(BUY/SELL), 라벨 겹침 회피
-      const onRouteTab = ST.tab !== 'loc';
+      const onRouteTab = ST.tab === 'route';
+      // 화물 탭: 가장 싸게 사는 곳은 BUY, 가장 비싸게 파는 곳은 SELL 로 강조하고, 나머지 사고파는 곳은 고리로 표시
+      const cpd = ST.tab === 'comm' ? cpData() : null, cpm = cpd ? cpMarks(cpd) : null;
+      const cpBuyK = cpd && cpd.buys[0] && cpd.buys[0].t.anchor ? cpd.buys[0].t.anchor.k : '', cpSellK = cpd && cpd.sells[0] && cpd.sells[0].t.anchor ? cpd.sells[0].t.anchor.k : '';
       const fromT = onRouteTab && ST.fromTerm ? ST.terminals.get(Number(ST.fromTerm)) : null;
       const toT = onRouteTab && ST.toTerm ? ST.terminals.get(Number(ST.toTerm)) : null;
       const placed = [...sysBoxes];
       const claim = b => { if (placed.some(o => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y)) return false; placed.push(b); return true; };
       const hot = [], plain = [];
       for (const a of MAP_ANCHORS) {
-        const isBuy = (selR && selR.tB.anchor.k === a.k) || (fromT && fromT.anchor.k === a.k);
-        const isSell = !isBuy && ((selR && selR.tS.anchor.k === a.k) || (toT && toT.anchor.k === a.k));
-        const isLoc = !onRouteTab && ST.locAnchor === a.k;
+        const isBuy = (selR && selR.tB.anchor.k === a.k) || (fromT && fromT.anchor.k === a.k) || cpBuyK === a.k;
+        const isSell = !isBuy && ((selR && selR.tS.anchor.k === a.k) || (toT && toT.anchor.k === a.k) || cpSellK === a.k);
+        const isLoc = ST.tab === 'loc' && ST.locAnchor === a.k;
         (isBuy || isSell || isLoc ? hot : plain).push({ a, p: w2s(a.x, a.y, W, H), isBuy, isSell, isLoc });
       }
       // 항성 그림 자리 (콜아웃이 덮지 않게)
@@ -2336,7 +2469,7 @@
       const hotAge = performance.now() - ST.hotAt;
       for (const [hi, n] of hot.sort((u, v) => (v.isBuy ? 1 : 0) - (u.isBuy ? 1 : 0)).entries()) {
         const col = n.isLoc ? MAP_C.sky : n.isBuy ? MAP_C.buy : MAP_C.sell;
-        const price = n.isLoc ? n.a.s.toUpperCase() : selR ? `${fmt(n.isBuy ? selR.buyUnit : selR.sellUnit)} aUEC/SCU ${n.a.s.toUpperCase()}` : n.a.s.toUpperCase();
+        const price = n.isLoc ? n.a.s.toUpperCase() : cpd ? `${fmt(n.isBuy ? cpd.buys[0].pr : cpd.sells[0].pr)} aUEC/SCU ${n.a.s.toUpperCase()}` : selR ? `${fmt(n.isBuy ? selR.buyUnit : selR.sellUnit)} aUEC/SCU ${n.a.s.toUpperCase()}` : n.a.s.toUpperCase();
         const co = callout(n.p, col, n.isLoc ? 'LOC' : n.isBuy ? 'BUY' : 'SELL', n.a.label, price, W, [...placed, ...starBoxes]);
         placed.push(co.box, { x: n.p.x - 13, y: n.p.y - 13, w: 26, h: 26 });
         top += `<g class="hot-in" style="--ad:${(hi * 180 - hotAge).toFixed(0)}ms"><g class="cursor-pointer map-node" data-ak="${n.a.k}"><g class="hot-ret">${reticle(n.p.x, n.p.y, 11, col)}</g><circle class="hot-dot" cx="${n.p.x}" cy="${n.p.y}" r="4" fill="${col}"/></g>${co.s}</g>`;
@@ -2355,7 +2488,11 @@
             : `<circle cx="${p.x}" cy="${p.y}" r="${bodyR(a.rad).toFixed(1)}" fill="${MAP_C.node}"/>`;
         const lx = a.gw ? 9 : a.st ? 12 : Math.round(bodyR(a.rad) + 7), lw = a.label.length * 5.6 + 6;
         const showLbl = fa > 0.5 && claim({ x: p.x + lx - 2, y: p.y - 8, w: lw, h: 14 });
-        h += `<g class="cursor-pointer map-node" data-ak="${a.k}"${fa < 1 ? ` opacity="${fa}"` : ''}><circle cx="${p.x}" cy="${p.y}" r="11" fill="transparent"/>${icon}${showLbl ? `<text x="${p.x + lx}" y="${p.y + 4}" fill="${a.gw ? MAP_C.gw : '#BEC2CF'}" font-size="11.5" font-family="${MAP_FONT}" font-weight="500" letter-spacing="0.6">${a.label}</text>` : ''}</g>`;
+        // 화물 탭: 살 곳은 오렌지 고리, 팔 곳은 초록 고리(바깥). 둘 다 아니면 흐리게
+        const mk = cpm && cpm.get(a.k), ir = a.gw ? 6 : a.st ? 8 : bodyR(a.rad);
+        const rings = mk ? `${mk.buy ? `<circle cx="${p.x}" cy="${p.y}" r="${(ir + 3).toFixed(1)}" fill="none" stroke="${MAP_C.buy}" stroke-width="1.8"/>` : ''}${mk.sell ? `<circle cx="${p.x}" cy="${p.y}" r="${(ir + 6).toFixed(1)}" fill="none" stroke="${MAP_C.sell}" stroke-width="1.8"/>` : ''}` : '';
+        const op = fa * (cpm && !mk ? 0.3 : 1);
+        h += `<g class="cursor-pointer map-node" data-ak="${a.k}"${op < 1 ? ` opacity="${op.toFixed(2)}"` : ''}><circle cx="${p.x}" cy="${p.y}" r="11" fill="transparent"/>${icon}${rings}${showLbl ? `<text x="${p.x + lx}" y="${p.y + 4}" fill="${a.gw ? MAP_C.gw : '#BEC2CF'}" font-size="11.5" font-family="${MAP_FONT}" font-weight="500" letter-spacing="0.6">${a.label}</text>` : ''}</g>`;
       }
       // 거점이 없는 천체: 일반 거점과 같은 점 + 이름 (클릭 없음). 소행성대는 점 없이 이름만
       for (const { b, x, y } of extraNodes) {
@@ -2609,7 +2746,15 @@
       $('inpLoc').addEventListener('input', renderLocHits);
       $('locClear').addEventListener('click', () => { $('inpLoc').value = ''; renderLocHits(); });
       $('locHits').addEventListener('click', e => { const b = e.target.closest('[data-loc]'); if (b) selectLoc(b.dataset.loc); });
-      $('locDetail').addEventListener('click', e => {
+      $('inpCp').addEventListener('input', renderCpHits);
+      $('cpClear').addEventListener('click', () => { $('inpCp').value = ''; ST.cpId = ''; renderCp(); drawMap(); fitSelection(); });
+      $('cpHits').addEventListener('click', e => { const b = e.target.closest('[data-cp]'); if (b) selectCp(b.dataset.cp); });
+      const locGo = e => {
+        // 줄 끝 버튼: 지역 정보 → 화물 시세, 화물 시세 → 지역 정보
+        const gc = e.target.closest('[data-gocp]'), gl = e.target.closest('[data-goloc]');
+        const toTop = el => window.innerWidth < 1024 ? el.scrollIntoView({ behavior: 'smooth', block: 'start' }) : window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (gc) { setTab('comm'); selectCp(gc.dataset.gocp); toTop($('cpDetail')); return; }
+        if (gl) { setTab('loc'); $('inpLoc').value = ''; ST.locAnchor = ''; selectLoc(gl.dataset.goloc); toTop($('locDetail')); return; }
         const b = e.target.closest('[data-locgo]'); if (!b) return;
         const [kind, tid, cid] = b.dataset.locgo.split(':'), t = ST.terminals.get(Number(tid));
         if (!t) return;
@@ -2618,7 +2763,10 @@
         else { ST.toSys = [t.sys]; ST.toTerm = String(t.id); ST.fromSys = []; ST.fromTerm = ''; }
         ST.selRouteKey = ''; populateTermDropdowns(); setTab('route'); pickComm(cid);
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
+      };
+      // 줄은 div 라서 Enter, Space 로도 누를 수 있게
+      const locKey = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-locgo]')) { e.preventDefault(); locGo(e); } };
+      for (const id of ['locDetail', 'cpDetail']) { $(id).addEventListener('click', locGo); $(id).addEventListener('keydown', locKey); }
 
       const onRouteClick = e => {
         if (e.target.closest('input, label')) return;
@@ -2703,6 +2851,7 @@
           const a = MAP_ANCHORS.find(x => x.k === g.dataset.ak);
           if (!a) return;
           if (ST.tab === 'loc') { $('inpLoc').value = ''; selectLoc(a.k); return; }
+          if (ST.tab === 'comm') return;
           ST.popAnchor = a;
           const r = wrap.getBoundingClientRect();
           const pop = $('nodePop');
